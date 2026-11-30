@@ -33,19 +33,7 @@ After seeding demo data (`python manage.py seed_demo_data`), sign in at `/accoun
 
 ---
 
-## 3. Run Locally (Docker Compose + PostgreSQL 17)
 
-```bash
-git clone https://github.com/<your-org-or-username>/campushub.git
-cd campushub
-docker compose up --build
-```
-- App URL: `http://localhost:8000`
-- Health check: `http://localhost:8000/health/`
-- Run full test suite against PostgreSQL:
-  ```bash
-  docker compose exec web pytest -q
-  ```
 
 ---
 
@@ -66,7 +54,7 @@ docker compose up --build
 
 ---
 
-## 5. How to Contribute (Two-Developer Protected-`main` Workflow)
+## 3. How to Contribute (Two-Developer Protected-`main` Workflow)
 
 1. Never push directly to `main`. Create a short-lived branch (`feature/<issue>-short-name` or `fix/<issue>-short-name`).
 2. Follow `SEQUENTIAL_COMMIT_GUIDE.md` so **Abdullah Al Shahriar Shobuj (`Shahriar-786`)** and **Md Alamin (`alaminbdf`)** alternate commits cleanly across their respective modules.
