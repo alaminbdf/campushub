@@ -54,13 +54,14 @@ docker compose up --build
 1. **Create a Free PostgreSQL Database on Neon (`https://neon.com`):**
    - Sign up (no credit card required), create a project in **AWS Asia Pacific (Singapore)**, and copy the pooled **Connection String** (`postgresql://...?sslmode=require`).
 2. **Deploy the Web Service on Render (`https://render.com`):**
-   - Push this repository to GitHub (see `SEQUENTIAL_COMMIT_GUIDE.md` for your two-developer commit workflow).
+   - Push this repository to GitHub (make sure `build.sh`, `render.yaml`, and your latest code are pushed).
    - In Render Dashboard, click **New → Blueprint**, select your GitHub repository (Render auto-reads `render.yaml`).
-   - Fill in the 3 prompted environment variables:
+   - Fill in the prompted environment variables (`SECRET_KEY`, `ALLOWED_HOSTS`, and `CSRF_TRUSTED_ORIGINS` are auto-configured on Render via `render.yaml` and `RENDER_EXTERNAL_HOSTNAME`):
      - `DATABASE_URL`: your Neon PostgreSQL connection string
-     - `DJANGO_ALLOWED_HOSTS`: `<your-service-name>.onrender.com`
-     - `CSRF_TRUSTED_ORIGINS`: `https://<your-service-name>.onrender.com`
-   - Click **Apply**. Render runs `./build.sh` (installs packages, collects static files, runs migrations, seeds all 9 demo roles and the synthetic ML forecast) and starts Gunicorn.
+     - `EMAIL_HOST_USER`: your Gmail address for sending OTP emails (e.g. `yourname@gmail.com`)
+     - `EMAIL_HOST_PASSWORD`: your 16-character Gmail App Password
+     - `DEFAULT_FROM_EMAIL`: e.g. `CampusHub <yourname@gmail.com>`
+   - Click **Apply**. Render runs `bash build.sh` (installs packages, collects static files, runs migrations, seeds the operational demo accounts and synthetic ML forecast) and starts Gunicorn.
 3. **Free-Tier Reminder:** Render free web services sleep after 15 minutes of inactivity (~1 min cold start on the first visit), and Neon free compute scales to zero after 5 minutes of inactivity.
 
 ---

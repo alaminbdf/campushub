@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Registration | CampusHub — Smart Campus Suite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --glass-bg: rgba(15, 23, 42, 0.56);
+      --glass-border: rgba(255, 255, 255, 0.22);
+      --accent-1: #6366f1;
+      --accent-2: #06b6d4;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-color: #0b1120;
+      display: flex;
+      flex-direction: column;
+    }
+    .bg-scene {
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      background:
+        linear-gradient(135deg, rgba(15, 23, 42, 0.62) 0%, rgba(30, 27, 75, 0.54) 50%, rgba(12, 74, 110, 0.58) 100%),
+        url("https://campuslife.daffodil.university/gallery/october-2023/2c79910287d528522e57856b298f1554.webp") center/cover no-repeat;
+    }
+    .orb { position: fixed; border-radius: 50%; filter: blur(75px); opacity: 0.28; z-index: -2; pointer-events: none; }
+    .orb-1 { width: 360px; height: 360px; background: radial-gradient(circle, #6366f1, transparent 70%); top: -80px; left: -60px; }
+    .orb-2 { width: 420px; height: 420px; background: radial-gradient(circle, #06b6d4, transparent 70%); bottom: -110px; right: -80px; }
+    .prototype-bar {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 8px 16px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: #e2e8f0;
+    }
+    .page-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 18px;
+    }
+    .glass-panel {
+      width: 100%;
+      max-width: 490px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 34px 32px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+    }
+    .brand-row { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .brand-icon {
+      width: 44px; height: 44px; border-radius: 13px;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; color: #fff;
+      box-shadow: 0 10px 25px rgba(99, 102, 241, 0.45);
+    }
+    .brand-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.38rem; font-weight: 800; line-height: 1.1; }
+    .brand-sub { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
+    h2 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.35rem; font-weight: 700; margin-bottom: 6px; }
+    .subtitle { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px; }
+    .alert-glass {
+      padding: 11px 14px; border-radius: 12px; font-size: 0.84rem; margin-bottom: 16px;
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(239, 68, 68, 0.22); border: 1px solid rgba(248, 113, 113, 0.45); color: #fecaca;
+    }
+    .alert-glass.success { background: rgba(16, 185, 129, 0.22); border-color: rgba(52, 211, 153, 0.45); color: #a7f3d0; }
+    .field-group { margin-bottom: 15px; }
+    .field-label { display: block; font-size: 0.8rem; font-weight: 600; color: #e2e8f0; margin-bottom: 6px; }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .input-icon { position: absolute; left: 14px; color: #94a3b8; font-size: 1rem; pointer-events: none; }
+    .glass-input {
+      width: 100%; padding: 12px 42px; border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      background: rgba(255, 255, 255, 0.09); color: #ffffff;
+      font-size: 0.91rem; font-family: inherit; outline: none; transition: all 0.2s ease;
+    }
+    .glass-input::placeholder { color: rgba(203, 213, 225, 0.58); }
+    .glass-input:focus {
+      background: rgba(255, 255, 255, 0.15); border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+    }
+    .input-wrap:focus-within .input-icon { color: #38bdf8; }
+    .toggle-pass {
+      position: absolute; right: 12px; background: none; border: none;
+      color: #cbd5e1; cursor: pointer; padding: 4px; font-size: 1rem;
+    }
+    .toggle-pass:hover { color: #ffffff; }
+    .field-hint { font-size: 0.74rem; color: #94a3b8; margin-top: 4px; }
+    .field-error { font-size: 0.78rem; color: #fca5a5; margin-top: 5px; display: flex; align-items: center; gap: 5px; }
+    .btn-submit {
+      width: 100%; margin-top: 8px; padding: 13px 18px; border: none; border-radius: 13px;
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.95rem; font-weight: 700; color: #fff;
+      background: linear-gradient(135deg, #4f46e5 0%, #0284c7 100%);
+      box-shadow: 0 12px 26px rgba(79, 70, 229, 0.42);
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 16px 32px rgba(6, 182, 212, 0.42); }
+    .footer-link { text-align: center; margin-top: 16px; font-size: 0.85rem; color: var(--text-muted); }
+    .footer-link a { color: #38bdf8; font-weight: 600; text-decoration: none; }
+    @media (max-width: 540px) { .glass-panel { padding: 26px 20px; } }
+  </style>
+</head>
+<body>
+  <div class="bg-scene" aria-hidden="true"></div>
+  <div class="orb orb-1" aria-hidden="true"></div>
+  <div class="orb orb-2" aria-hidden="true"></div>
+
+  <div class="prototype-bar">
+    <strong>Academic Capstone Prototype (DIU Context)</strong> — Register with your DIU Student ID &amp; <strong>@diu.edu.bd</strong> email.
+  </div>
+
+  <main class="page-wrapper">
+    <section class="glass-panel">
+      <div class="brand-row">
+        <div class="brand-icon"><i class="bi bi-buildings-fill"></i></div>
+        <div>
+          <div class="brand-title">CampusHub</div>
+          <div class="brand-sub">DIU Student Self-Registration</div>
+        </div>
+      </div>
+
+      <h2>Create Student Account</h2>
+      <p class="subtitle">We will send a 6-digit verification OTP to your <strong>@diu.edu.bd</strong> email before activating your account.</p>
+
+      {% if messages %}
+        {% for message in messages %}
+        <div class="alert-glass {% if 'success' in message.tags %}success{% endif %}">
+          <i class="bi bi-exclamation-circle-fill"></i>
+          <span>{{ message }}</span>
+        </div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="post" autocomplete="off">
+        {% csrf_token %}
+
+        <div class="field-group">
+          <label class="field-label" for="id_full_name">Full Name</label>
+          <div class="input-wrap">
+            <i class="bi bi-person input-icon"></i>
+            <input
+              id="id_full_name"
+              name="full_name"
+              type="text"
+              class="glass-input"
+              placeholder="e.g., Md Alamin"
+              value="{{ form.full_name.value|default:'' }}"
+              required
+              autofocus
+            >
+          </div>
+          {% for err in form.full_name.errors %}
+            <div class="field-error"><i class="bi bi-exclamation-triangle-fill"></i><span>{{ err }}</span></div>
+          {% endfor %}
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="id_student_id">Student ID (8 digits: XXX-XX-XXX)</label>
+          <div class="input-wrap">
+            <i class="bi bi-person-badge input-icon"></i>
+            <input
+              id="id_student_id"
+              name="student_id"
+              type="text"
+              class="glass-input"
+              pattern="\d{3}-\d{2}-\d{3}"
+              title="Format: 123-12-134 (8 digits with hyphens)"
+              placeholder="e.g., 123-12-134"
+              value="{{ form.student_id.value|default:'' }}"
+              required
+            >
+          </div>
+          <div class="field-hint">Exact format: 3 digits - 2 digits - 3 digits (total 8 numbers).</div>
+          {% for err in form.student_id.errors %}
+            <div class="field-error"><i class="bi bi-exclamation-triangle-fill"></i><span>{{ err }}</span></div>
+          {% endfor %}
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="id_email">DIU Email</label>
+          <div class="input-wrap">
+            <i class="bi bi-envelope-at input-icon"></i>
+            <input
+              id="id_email"
+              name="email"
+              type="email"
+              class="glass-input"
+              placeholder="e.g., alamin@diu.edu.bd"
+              value="{{ form.email.value|default:'' }}"
+              required
+            >
+          </div>
+          {% for err in form.email.errors %}
+            <div class="field-error"><i class="bi bi-exclamation-triangle-fill"></i><span>{{ err }}</span></div>
+          {% endfor %}
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="id_password">New Password</label>
+          <div class="input-wrap">
+            <i class="bi bi-shield-lock input-icon"></i>
+            <input
+              id="id_password"
+              name="password"
+              type="password"
+              class="glass-input"
+              minlength="8"
+              placeholder="Minimum 8 characters (letters &amp; numbers)"
+              required
+            >
+            <button type="button" class="toggle-pass" data-target="id_password" aria-label="Toggle password visibility">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+          {% for err in form.password.errors %}
+            <div class="field-error"><i class="bi bi-exclamation-triangle-fill"></i><span>{{ err }}</span></div>
+          {% endfor %}
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="id_confirm_password">Confirm Password</label>
+          <div class="input-wrap">
+            <i class="bi bi-shield-check input-icon"></i>
+            <input
+              id="id_confirm_password"
+              name="confirm_password"
+              type="password"
+              class="glass-input"
+              minlength="8"
+              placeholder="Re-enter your password"
+              required
+            >
+            <button type="button" class="toggle-pass" data-target="id_confirm_password" aria-label="Toggle confirm password visibility">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+          {% for err in form.confirm_password.errors %}
+            <div class="field-error"><i class="bi bi-exclamation-triangle-fill"></i><span>{{ err }}</span></div>
+          {% endfor %}
+        </div>
+
+        <button type="submit" class="btn-submit">
+          <span>Send Verification OTP</span>
+          <i class="bi bi-arrow-right-short" style="font-size: 1.25rem;"></i>
+        </button>
+      </form>
+
+      <div class="footer-link">
+        Already verified? <a href="{% url 'accounts:login' %}">Sign in with your ID</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    document.querySelectorAll(".toggle-pass").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const input = document.getElementById(btn.dataset.target);
+        const isHidden = input.type === "password";
+        input.type = isHidden ? "text" : "password";
+        btn.innerHTML = isHidden ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+      });
+    });
+  </script>
+</body>
+</html>

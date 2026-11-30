@@ -45,6 +45,7 @@ class Command(BaseCommand):
                     "institutional_id": inst_id,
                     "first_name": full_name,
                     "email": f"{username}@campushub.prototype.local",
+                    "email_verified": True,
                     "role": role,
                     "is_staff": role == OperationalRole.SYSTEM_ADMIN,
                     "is_superuser": role == OperationalRole.SYSTEM_ADMIN,
@@ -53,6 +54,9 @@ class Command(BaseCommand):
             if created:
                 user.set_password("CampusHub@2026")
                 user.save()
+            elif not user.email_verified:
+                user.email_verified = True
+                user.save(update_fields=["email_verified"])
             users[username] = user
 
         BookingPolicy.get_active()
