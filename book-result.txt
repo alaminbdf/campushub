@@ -1,0 +1,13 @@
+HTTP/1.1 302 Found
+Date: Mon, 30 Nov 2026 14:41:18 GMT
+Server: WSGIServer/0.2 CPython/3.14.10
+Content-Type: text/html; charset=utf-8
+Location: /library/?date=2026-11-30
+X-Frame-Options: DENY
+Content-Length: 0
+Vary: Cookie
+X-Content-Type-Options: nosniff
+Referrer-Policy: same-origin
+Cross-Origin-Opener-Policy: same-origin
+Set-Cookie:  messages=W1siX19qc29uX21lc3NhZ2UiLDAsMjUsIkluZGl2aWR1YWwgcmVzZXJ2YXRpb24gY29uZmlybWVkIChJRDogYTJhMDQ1YjgpLiIsIiJdXQ:1xY2ZC:ELRXnHJ1uBwsSN_agHvEf9l86KMCXe1aYxXs7S38LAk; HttpOnly; Path=/; SameSite=Lax
+

@@ -1,0 +1,1874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Library Booking Engine | Campus Service Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --sidebar-width: 268px;
+      --canvas-bg: #f3f5fb;
+      --glass-border: rgba(255, 255, 255, 0.14);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--canvas-bg);
+      color: #0f172a;
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, h5, h6, .brand-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* Rock-solid Flexbox shell (prevents right-side horizontal overflow) */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* ================= GLASSY SIDEBAR ================= */
+    .glass-sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      width: var(--sidebar-width);
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 16px;
+      color: #f8fafc;
+      background:
+        linear-gradient(165deg, rgba(15, 23, 42, 0.90) 0%, rgba(30, 27, 75, 0.88) 52%, rgba(12, 74, 110, 0.88) 100%),
+        url("https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=900&q=70") center/cover no-repeat;
+      border-right: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 8px 0 32px rgba(15, 23, 42, 0.18);
+      overflow: hidden;
+      z-index: 1030;
+    }
+
+    /* Ambient glowing orbs behind sidebar glass */
+    .sidebar-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(55px);
+      opacity: 0.42;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .sidebar-orb-1 {
+      width: 180px; height: 180px;
+      background: radial-gradient(circle, #6366f1, transparent 70%);
+      top: -40px; left: -50px;
+      animation: floatSidebarOrb 11s ease-in-out infinite alternate;
+    }
+    .sidebar-orb-2 {
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, #06b6d4, transparent 70%);
+      bottom: -50px; right: -60px;
+      animation: floatSidebarOrb 14s ease-in-out infinite alternate-reverse;
+    }
+
+    @keyframes floatSidebarOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(20px, -18px) scale(1.12); }
+    }
+
+    /* Glass inner wrapper sits above orbs */
+    .sidebar-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    /* Brand Header */
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      margin-bottom: 18px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      text-decoration: none;
+      color: #ffffff;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22);
+    }
+
+    .brand-logo {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #6366f1, #06b6d4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(99, 102, 241, 0.45);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 0.7rem;
+      color: #cbd5e1;
+    }
+
+    .nav-section-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(203, 213, 225, 0.65);
+      padding: 6px 12px 8px;
+    }
+
+    /* Glassy Navigation Links */
+    .glass-nav {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .glass-nav-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      text-decoration: none;
+      color: rgba(241, 245, 249, 0.90);
+      font-size: 0.9rem;
+      font-weight: 500;
+      border: 1px solid transparent;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: all 0.2s ease;
+    }
+
+    .glass-nav-link:hover {
+      color: #ffffff;
+      transform: translateX(3px);
+    }
+
+    .nav-icon-badge {
+      width: 32px; height: 32px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.98rem;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transition: all 0.2s ease;
+    }
+
+    /* Distinct Per-Module Glass Colors (Visible on Default, Hover & Active) */
+    .mod-dashboard { background: rgba(99, 102, 241, 0.12); border-color: rgba(129, 140, 248, 0.24); }
+    .mod-dashboard .nav-icon-badge { color: #c7d2fe; background: rgba(99, 102, 241, 0.30); border-color: rgba(129, 140, 248, 0.45); }
+    .mod-dashboard:hover { background: rgba(99, 102, 241, 0.24); border-color: rgba(165, 180, 252, 0.48); }
+    .mod-dashboard.active {
+      color: #fff; font-weight: 600;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.58), rgba(124, 58, 237, 0.42));
+      border-color: rgba(165, 180, 252, 0.75);
+      box-shadow: 0 8px 22px rgba(79, 70, 229, 0.40), inset 0 1px 1px rgba(255, 255, 255, 0.3);
+    }
+    .mod-dashboard.active .nav-icon-badge { background: #6366f1; color: #fff; border-color: transparent; }
+
+    .mod-library { background: rgba(16, 185, 129, 0.12); border-color: rgba(52, 211, 153, 0.24); }
+    .mod-library .nav-icon-badge { color: #a7f3d0; background: rgba(16, 185, 129, 0.30); border-color: rgba(52, 211, 153, 0.45); }
+    .mod-library:hover { background: rgba(16, 185, 129, 0.24); border-color: rgba(110, 231, 183, 0.48); }
+    .mod-library.active {
+      color: #fff; font-weight: 600;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.55), rgba(13, 148, 136, 0.40));
+      border-color: rgba(110, 231, 183, 0.75);
+      box-shadow: 0 8px 22px rgba(5, 150, 105, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+    }
+    .mod-library.active .nav-icon-badge { background: #10b981; color: #fff; border-color: transparent; }
+
+    .mod-lostfound { background: rgba(245, 158, 11, 0.12); border-color: rgba(251, 191, 36, 0.24); }
+    .mod-lostfound .nav-icon-badge { color: #fde68a; background: rgba(245, 158, 11, 0.30); border-color: rgba(251, 191, 36, 0.45); }
+    .mod-lostfound:hover { background: rgba(245, 158, 11, 0.24); border-color: rgba(252, 211, 77, 0.48); }
+    .mod-lostfound.active {
+      color: #fff; font-weight: 600;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.55), rgba(234, 88, 12, 0.40));
+      border-color: rgba(252, 211, 77, 0.75);
+      box-shadow: 0 8px 22px rgba(217, 119, 6, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+    }
+    .mod-lostfound.active .nav-icon-badge { background: #f59e0b; color: #fff; border-color: transparent; }
+
+    .mod-facilities { background: rgba(244, 63, 94, 0.12); border-color: rgba(251, 113, 133, 0.24); }
+    .mod-facilities .nav-icon-badge { color: #fecdd3; background: rgba(244, 63, 94, 0.30); border-color: rgba(251, 113, 133, 0.45); }
+    .mod-facilities:hover { background: rgba(244, 63, 94, 0.24); border-color: rgba(253, 164, 175, 0.48); }
+    .mod-facilities.active {
+      color: #fff; font-weight: 600;
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.55), rgba(219, 39, 119, 0.40));
+      border-color: rgba(253, 164, 175, 0.75);
+      box-shadow: 0 8px 22px rgba(225, 29, 72, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+    }
+    .mod-facilities.active .nav-icon-badge { background: #f43f5e; color: #fff; border-color: transparent; }
+
+    .mod-forecast { background: rgba(14, 165, 233, 0.12); border-color: rgba(56, 189, 248, 0.24); }
+    .mod-forecast .nav-icon-badge { color: #bae6fd; background: rgba(14, 165, 233, 0.30); border-color: rgba(56, 189, 248, 0.45); }
+    .mod-forecast:hover { background: rgba(14, 165, 233, 0.24); border-color: rgba(125, 211, 252, 0.48); }
+    .mod-forecast.active {
+      color: #fff; font-weight: 600;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.58), rgba(6, 182, 212, 0.42));
+      border-color: rgba(125, 211, 252, 0.75);
+      box-shadow: 0 8px 22px rgba(2, 132, 199, 0.40), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+    }
+    .mod-forecast.active .nav-icon-badge { background: #0ea5e9; color: #fff; border-color: transparent; }
+
+    .mod-admin { background: rgba(168, 85, 247, 0.12); border-color: rgba(192, 132, 252, 0.24); }
+    .mod-admin .nav-icon-badge { color: #e9d5ff; background: rgba(168, 85, 247, 0.30); border-color: rgba(192, 132, 252, 0.45); }
+    .mod-admin:hover { background: rgba(168, 85, 247, 0.24); border-color: rgba(216, 180, 254, 0.48); }
+    .mod-admin.active {
+      color: #fff; font-weight: 600;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.58), rgba(124, 58, 237, 0.42));
+      border-color: rgba(216, 180, 254, 0.75);
+      box-shadow: 0 8px 22px rgba(124, 58, 237, 0.40), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+    }
+    .mod-admin.active .nav-icon-badge { background: #a855f7; color: #fff; border-color: transparent; }
+
+    /* Bottom Glassy Profile Card */
+    .sidebar-user-card {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2);
+    }
+
+    .user-avatar {
+      width: 38px; height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #4f46e5, #06b6d4);
+      color: #fff;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .role-glass-pill {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.20);
+      border: 1px solid rgba(125, 211, 252, 0.38);
+      color: #e0f2fe;
+    }
+
+    .btn-glass-signout {
+      width: 100%;
+      margin-top: 10px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #fecaca;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(248, 113, 113, 0.38);
+      transition: all 0.2s ease;
+    }
+    .btn-glass-signout:hover {
+      background: rgba(239, 68, 68, 0.32);
+      border-color: rgba(252, 165, 165, 0.65);
+      color: #ffffff;
+    }
+
+    /* ================= MAIN CONTENT COLUMN ================= */
+    .main-column {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .prototype-topbar {
+      background: rgba(15, 23, 42, 0.90);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #e2e8f0;
+      font-size: 0.78rem;
+      padding: 8px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 1rem;
+    }
+
+    .content-container {
+      padding: 24px 28px;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Modern shared card defaults for child templates */
+    .card {
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    /* Mobile responsive drawer */
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 1025;
+    }
+
+    @media (max-width: 991.98px) {
+      .glass-sidebar {
+        position: fixed;
+        left: calc(-1 * var(--sidebar-width) - 20px);
+        transition: left 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .glass-sidebar.open { left: 0; }
+      .sidebar-backdrop.show { display: block; }
+      .mobile-menu-btn { display: inline-flex; align-items: center; gap: 6px; }
+      .content-container { padding: 18px 16px; }
+    }
+  </style>
+  
+<style>
+  .booking-studio {
+    --panel-bg: rgba(255, 255, 255, 0.95);
+    --panel-border: #e2e8f0;
+    --emerald: #10b981;
+    --blue: #2563eb;
+    --amber: #f59e0b;
+    --slate: #94a3b8;
+    position: relative;
+    color: #0f172a;
+  }
+
+  /* Top Context & Live Counter Bar */
+  .studio-topbar {
+    background: var(--panel-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--panel-border);
+    border-radius: 18px;
+    padding: 12px 18px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .studio-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .studio-badge-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #059669, #0d9488);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 1.15rem;
+    box-shadow: 0 8px 18px rgba(5, 150, 105, 0.25);
+  }
+
+  .status-pills-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+  }
+
+  .live-pill.avail { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+  .live-pill.occ   { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+  .live-pill.res   { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+
+  .dot-ind {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  /* 3-Column Studio Grid */
+  .studio-grid {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1.6fr) 300px;
+    gap: 18px;
+    align-items: start;
+  }
+
+  .floating-panel {
+    background: var(--panel-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--panel-border);
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.05);
+  }
+
+  .panel-heading {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 14px;
+  }
+
+  .sub-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #64748b;
+    margin: 14px 0 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* 1-Click Random Seat Button */
+  .btn-random-seat {
+    width: 100%;
+    border: 1px solid #a7f3d0;
+    border-radius: 12px;
+    padding: 9px 12px;
+    background: linear-gradient(135deg, #ecfdf5 0%, #f0f9ff 100%);
+    color: #065f46;
+    font-size: 0.82rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.12);
+  }
+
+  .btn-random-seat:hover:not(:disabled) {
+    background: linear-gradient(135deg, #d1fae5 0%, #e0f2fe 100%);
+    border-color: #10b981;
+    transform: translateY(-1px);
+  }
+
+  .btn-random-seat:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* Left Zone Buttons */
+  .zone-pill-btn {
+    width: 100%;
+    text-align: left;
+    padding: 9px 13px;
+    margin-bottom: 7px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #1e293b;
+    font-size: 0.83rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+
+  .zone-pill-btn:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+    transform: translateX(2px);
+  }
+
+  .zone-pill-btn.active {
+    background: #ecfdf5;
+    border-color: #10b981;
+    color: #065f46;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.14);
+  }
+
+  /* Status Legend Filter List */
+  .status-filter-btn {
+    width: 100%;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 7px 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.83rem;
+    font-weight: 500;
+    color: #334155;
+    cursor: pointer;
+    margin-bottom: 4px;
+    transition: all 0.15s ease;
+  }
+
+  .status-filter-btn:hover { background: #f8fafc; }
+
+  .status-filter-btn.active {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .orb-dot {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  }
+
+  /* Center Isometric 3D Stage */
+  .iso-viewport {
+    position: relative;
+    background: radial-gradient(circle at 50% 45%, #ffffff 0%, #e9eff6 100%);
+    border: 1px solid #dbe4ee;
+    border-radius: 22px;
+    padding: 10px;
+    box-shadow: inset 0 2px 12px rgba(255, 255, 255, 0.95), 0 16px 36px rgba(15, 23, 42, 0.06);
+    overflow: hidden;
+  }
+
+  .iso-stage-toolbar {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    pointer-events: none;
+    z-index: 6;
+  }
+
+  .stage-badge {
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(8px);
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: #334155;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+  }
+
+  /* Zoom Controls Bar */
+  .zoom-controls-group {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    padding: 3px 6px;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+  }
+
+  .zoom-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: #1e293b;
+    display: grid;
+    place-items: center;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.14s ease, color 0.14s ease;
+  }
+
+  .zoom-btn:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+
+  .zoom-level-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #334155;
+    min-width: 38px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Smooth Zoom Wrapper inside Viewport */
+  .iso-zoom-canvas {
+    width: 100%;
+    overflow: hidden;
+    border-radius: 16px;
+  }
+
+  .iso-3d-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+    transform-origin: center center;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .seat-beacon {
+    cursor: pointer;
+    transition: opacity 0.22s ease;
+  }
+
+  .seat-beacon:hover .beacon-cap {
+    filter: brightness(1.12);
+  }
+
+  .seat-beacon.dimmed {
+    opacity: 0.18;
+    pointer-events: none;
+  }
+
+  @keyframes pulseRing {
+    0%, 100% { opacity: 0.45; transform: scale(1); }
+    50%      { opacity: 0.92; transform: scale(1.24); }
+  }
+
+  .beacon-ring-anim {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pulseRing 2.2s ease-in-out infinite;
+  }
+
+  /* Interactive Hover Tooltip */
+  .iso-tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: rgba(15, 23, 42, 0.92);
+    color: #f8fafc;
+    padding: 6px 10px;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+    opacity: 0;
+    transform: translate(-50%, -115%);
+    transition: opacity 0.12s ease;
+    z-index: 10;
+    white-space: nowrap;
+  }
+
+  .iso-tooltip.visible { opacity: 1; }
+
+  /* Right Inspector Panel */
+  .seat-summary-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 14px;
+  }
+
+  .chair-badge {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: #dbeafe;
+    color: #2563eb;
+    display: grid;
+    place-items: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+
+  .amenity-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.83rem;
+    color: #334155;
+  }
+
+  .amenity-list li i {
+    color: #0284c7;
+    width: 18px;
+    display: inline-block;
+  }
+
+  .segmented-control {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #f1f5f9;
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 14px;
+  }
+
+  .seg-btn {
+    border: none;
+    background: transparent;
+    padding: 7px 10px;
+    border-radius: 9px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+
+  .seg-btn.active {
+    background: #ffffff;
+    color: #0f172a;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+  }
+
+  .btn-gradient-pass {
+    width: 100%;
+    border: none;
+    border-radius: 14px;
+    padding: 12px 16px;
+    font-weight: 700;
+    font-size: 0.86rem;
+    color: #ffffff;
+    background: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%);
+    box-shadow: 0 10px 22px rgba(79, 70, 229, 0.28);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .btn-gradient-pass:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px rgba(6, 182, 212, 0.34);
+  }
+
+  .btn-gradient-pass:disabled {
+    opacity: 0.52;
+    cursor: not-allowed;
+  }
+
+  /* Bottom Timeline Bar */
+  .bottom-timeline-bar {
+    margin-top: 18px;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 18px;
+    padding: 12px 20px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 8px;
+  }
+
+  .time-tick {
+    text-align: center;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 10px;
+    transition: background 0.15s ease;
+  }
+
+  .time-tick:hover { background: #f1f5f9; }
+
+  .tick-bar {
+    height: 7px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    margin-bottom: 6px;
+    transition: background 0.2s ease;
+  }
+
+  .time-tick.avail-slot .tick-bar { background: #34d399; }
+  .time-tick.selected-slot .tick-bar {
+    background: linear-gradient(90deg, #3b82f6, #06b6d4);
+    box-shadow: 0 0 8px rgba(59, 130, 246, 0.45);
+  }
+
+  .tick-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #475569;
+  }
+
+  @media (max-width: 1240px) {
+    .studio-grid { grid-template-columns: 230px minmax(0, 1fr); }
+    .right-inspector { grid-column: 1 / -1; }
+  }
+
+  @media (max-width: 768px) {
+    .studio-grid { grid-template-columns: 1fr; }
+    .bottom-timeline-bar { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+
+  
+  
+</head>
+<body>
+  <div class="app-shell">
+    
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar()"></div>
+
+    <aside class="glass-sidebar" id="glassSidebar">
+      <div class="sidebar-orb sidebar-orb-1" aria-hidden="true"></div>
+      <div class="sidebar-orb sidebar-orb-2" aria-hidden="true"></div>
+
+      <div class="sidebar-inner">
+        <a href="/" class="brand-box">
+          <div class="brand-logo"><i class="bi bi-buildings-fill"></i></div>
+          <div>
+            <div class="brand-title">CampusHub</div>
+            <div class="brand-sub">Smart Campus Suite</div>
+          </div>
+        </a>
+
+        <div class="nav-section-label">Menu</div>
+        <ul class="glass-nav">
+          <li>
+            <a class="glass-nav-link mod-dashboard " href="/">
+              <span class="nav-icon-badge"><i class="bi bi-grid-fill"></i></span>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          
+          <li>
+            <a class="glass-nav-link mod-library active" href="/library/">
+              <span class="nav-icon-badge"><i class="bi bi-book-half"></i></span>
+              <span>Library</span>
+            </a>
+          </li>
+          
+          
+          <li>
+            <a class="glass-nav-link mod-lostfound " href="/lost-found/">
+              <span class="nav-icon-badge"><i class="bi bi-search-heart"></i></span>
+              <span>Lost & Found</span>
+            </a>
+          </li>
+          
+          
+          <li>
+            <a class="glass-nav-link mod-facilities " href="/facilities/">
+              <span class="nav-icon-badge"><i class="bi bi-tools"></i></span>
+              <span>Facilities</span>
+            </a>
+          </li>
+          
+          
+          <li>
+            <a class="glass-nav-link mod-forecast " href="/forecasting/">
+              <span class="nav-icon-badge"><i class="bi bi-graph-up-arrow"></i></span>
+              <span>ML Forecast</span>
+            </a>
+          </li>
+          
+          
+        </ul>
+
+        <div class="sidebar-user-card">
+          <div class="d-flex align-items-center gap-2">
+            <div class="user-avatar">S</div>
+            <div class="min-w-0">
+              <div class="small fw-bold text-truncate">STU-2026-001</div>
+              <span class="role-glass-pill">Student</span>
+            </div>
+          </div>
+          <form method="post" action="/accounts/logout/">
+            <input type="hidden" name="csrfmiddlewaretoken" value="OEGtWf1vupNfmNYODm36N5nmpcncDr5wUq5YrPxeAc3T0lpJdYisoszLtIKBycLY">
+            <button type="submit" class="btn btn-glass-signout">
+              <i class="bi bi-box-arrow-right me-1"></i>Sign Out
+            </button>
+          </form>
+        </div>
+      </div>
+    </aside>
+    
+
+    <div class="main-column">
+      <header class="prototype-topbar">
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleSidebar()" aria-controls="glassSidebar" aria-expanded="false">
+          <i class="bi bi-list"></i><span>Menu</span>
+        </button>
+        <span><strong>Academic Capstone Prototype (DIU Context)</strong></span>
+        <span class="d-none d-md-inline">Synthetic prototype data</span>
+      </header>
+
+      <main class="content-container">
+        
+
+        
+<div class="booking-studio">
+  <!-- Top Bar -->
+  <div class="studio-topbar">
+    <div class="studio-title-wrap">
+      <div class="studio-badge-icon"><i class="bi bi-building"></i></div>
+      <div>
+        <h5 class="mb-0 fw-bold">Library Booking Engine</h5>
+        <div class="small text-muted">True Isometric 3D Floorplan · Real-Time Seat & Group Pod Allocation</div>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <span class="badge bg-white text-dark border px-3 py-2 rounded-pill shadow-sm">
+        <i class="bi bi-calendar3 text-primary me-1"></i> Nov 30, 2026 · <span id="topTimeLabel">10:00 AM – 02:00 PM</span>
+      </span>
+    </div>
+
+    <div class="status-pills-row">
+      <span class="live-pill avail"><span class="dot-ind" style="background:#10b981;"></span> <span id="availCount">18</span> Available</span>
+      <span class="live-pill occ"><span class="dot-ind" style="background:#ef4444;"></span> <span id="occCount">4</span> Occupied</span>
+      <span class="live-pill res"><span class="dot-ind" style="background:#f59e0b;"></span> <span id="resCount">3</span> Reserved</span>
+    </div>
+  </div>
+
+  <!-- 3-Column Studio Workspace -->
+  <div class="studio-grid">
+    <!-- Left Panel: Filters & Zone Explorer -->
+    <aside class="floating-panel">
+      <div class="panel-heading">Filters & Zone Explorer</div>
+
+      <!-- One-Click Random Available Seat -->
+      <button type="button" class="btn-random-seat" id="randomSeatBtn" onclick="pickRandomAvailableSeat()">
+        <i class="bi bi-shuffle"></i>
+        <span>Random Available Seat</span>
+      </button>
+      <div class="small text-muted mt-1 text-center" id="randomSeatHint" style="font-size:0.72rem;">
+        Auto-selects a free seat in 1 click
+      </div>
+
+      <div class="sub-label">Zones</div>
+      <button type="button" class="zone-pill-btn active" data-zone="all" onclick="filterZone('all', this)">
+        <span>All Library Zones</span>
+        <i class="bi bi-layers text-success"></i>
+      </button>
+      <button type="button" class="zone-pill-btn" data-zone="general" onclick="filterZone('general', this)">
+        <span>General Study Hall</span>
+        <i class="bi bi-grid text-primary"></i>
+      </button>
+      <button type="button" class="zone-pill-btn" data-zone="designlab" onclick="filterZone('designlab', this)">
+        <span>DesignLab / Silent Zone</span>
+        <i class="bi bi-brightness-high text-warning"></i>
+      </button>
+      <button type="button" class="zone-pill-btn" data-zone="group" onclick="filterZone('group', this)">
+        <span>Group Study Pods</span>
+        <i class="bi bi-people text-info"></i>
+      </button>
+      <button type="button" class="zone-pill-btn" data-zone="media" onclick="filterZone('media', this)">
+        <span>Media & Research</span>
+        <i class="bi bi-pc-display text-success"></i>
+      </button>
+      <button type="button" class="zone-pill-btn" data-zone="breakout" onclick="filterZone('breakout', this)">
+        <span>Window / Breakout Room</span>
+        <i class="bi bi-door-open text-danger"></i>
+      </button>
+
+      <div class="sub-label">Status</div>
+      <button type="button" class="status-filter-btn active" data-status="all" onclick="filterByStatus('all', this)">
+        <span class="orb-dot" style="background:linear-gradient(135deg,#10b981,#3b82f6);"></span>
+        <span>All Seats</span>
+      </button>
+      <button type="button" class="status-filter-btn" data-status="available" onclick="filterByStatus('available', this)">
+        <span class="orb-dot" style="background:radial-gradient(circle at 30% 30%, #6ee7b7, #059669);"></span>
+        <span>Available</span>
+      </button>
+      <button type="button" class="status-filter-btn" data-status="occupied" onclick="filterByStatus('occupied', this)">
+        <span class="orb-dot" style="background:radial-gradient(circle at 30% 30%, #cbd5e1, #64748b);"></span>
+        <span>Occupied</span>
+      </button>
+      <button type="button" class="status-filter-btn" data-status="selected" onclick="filterByStatus('selected', this)">
+        <span class="orb-dot" style="background:radial-gradient(circle at 30% 30%, #93c5fd, #2563eb);"></span>
+        <span>Your Selection</span>
+      </button>
+      <button type="button" class="status-filter-btn" data-status="reserved" onclick="filterByStatus('reserved', this)">
+        <span class="orb-dot" style="background:radial-gradient(circle at 30% 30%, #fde68a, #d97706);"></span>
+        <span>Reserved</span>
+      </button>
+    </aside>
+
+    <!-- Center Panel: Procedural Isometric 3D Architectural Cutaway -->
+    <section class="iso-viewport" id="isoViewport">
+      <div class="iso-stage-toolbar">
+        <span class="stage-badge"><i class="bi bi-box text-primary me-1"></i> Isometric 3D Cutaway · Level 2</span>
+
+        <div class="zoom-controls-group" role="group" aria-label="3D Floorplan Zoom Controls">
+          <button type="button" class="zoom-btn" onclick="adjustZoom(-0.15)" title="Zoom Out" aria-label="Zoom Out">
+            <i class="bi bi-dash-lg"></i>
+          </button>
+          <span class="zoom-level-label" id="zoomPercentLabel">100%</span>
+          <button type="button" class="zoom-btn" onclick="adjustZoom(0.15)" title="Zoom In" aria-label="Zoom In">
+            <i class="bi bi-plus-lg"></i>
+          </button>
+          <button type="button" class="zoom-btn" onclick="resetZoom()" title="Reset Zoom" aria-label="Reset Zoom">
+            <i class="bi bi-arrow-counterclockwise"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="iso-tooltip" id="isoTooltip"></div>
+
+      <div class="iso-zoom-canvas">
+        <svg id="iso3dSvg" viewBox="0 0 920 580" class="iso-3d-svg" role="img" aria-label="3D Isometric Library Floorplan">
+          <defs>
+            <filter id="archShadow" x="-12%" y="-12%" width="128%" height="132%">
+              <feDropShadow dx="0" dy="22" stdDeviation="18" flood-color="#0f172a" flood-opacity="0.16"/>
+            </filter>
+
+            <filter id="contactShadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="2.5"/>
+            </filter>
+
+            <filter id="glowGreen" x="-70%" y="-70%" width="240%" height="240%">
+              <feGaussianBlur stdDeviation="4" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="glowBlue" x="-80%" y="-80%" width="260%" height="260%">
+              <feGaussianBlur stdDeviation="6" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+
+            <linearGradient id="wallLeftLight" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="100%" stop-color="#dce4ee"/>
+            </linearGradient>
+            <linearGradient id="wallRightShade" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#e2e8f0"/>
+              <stop offset="100%" stop-color="#b8c4d4"/>
+            </linearGradient>
+            <linearGradient id="oakTop" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f5cfa0"/>
+              <stop offset="100%" stop-color="#d89b56"/>
+            </linearGradient>
+            <linearGradient id="oakSide" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#b87a3d"/>
+              <stop offset="100%" stop-color="#8c5826"/>
+            </linearGradient>
+            <linearGradient id="glassPane" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.42"/>
+              <stop offset="50%" stop-color="#ffffff" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0.35"/>
+            </linearGradient>
+          </defs>
+
+          <g id="archSceneRoot" filter="url(#archShadow)">
+            <g id="layerBaseAndWalls"></g>
+            <g id="layerZones"></g>
+            <g id="layerFurniture"></g>
+            <g id="layerPartitions"></g>
+            <g id="layerSeats"></g>
+            <g id="layerLabels"></g>
+            <g id="layerCallout"></g>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Right Panel: Reservation Details -->
+    <aside class="floating-panel right-inspector">
+      <div class="panel-heading">Reservation Details</div>
+
+      <div class="sub-label mt-1">Selected Seat</div>
+      <div class="seat-summary-box">
+        <div class="chair-badge"><i class="bi bi-pc-display-horizontal"></i></div>
+        <div>
+          <div class="fw-bold text-dark" id="inspSeatTitle">Table 39 · Seat 40</div>
+          <div class="small text-muted" id="inspZoneSubtitle">(General Study Hall)</div>
+        </div>
+      </div>
+
+      <div class="sub-label">Amenities</div>
+      <ul class="amenity-list">
+        <li><i class="bi bi-snow"></i> AC Climate Zone</li>
+        <li><i class="bi bi-plug"></i> Dual Power Sockets</li>
+        <li><i class="bi bi-wifi"></i> High-Speed Campus Wi-Fi</li>
+      </ul>
+
+      <div class="sub-label">Booking Type</div>
+      <div class="segmented-control">
+        <button type="button" class="seg-btn active" id="modeIndivBtn" onclick="switchMode('individual')">Individual</button>
+        <button type="button" class="seg-btn" id="modeGroupBtn" onclick="switchMode('group')">Group Booking</button>
+      </div>
+
+      <form method="post" action="/library/book/individual/" id="seatReserveForm">
+        <input type="hidden" name="csrfmiddlewaretoken" value="OEGtWf1vupNfmNYODm36N5nmpcncDr5wUq5YrPxeAc3T0lpJdYisoszLtIKBycLY">
+        <input type="hidden" name="operational_date" value="2026-11-30">
+        <input type="hidden" name="seat_id" id="inputSeatId" value="">
+        <input type="hidden" name="idempotency_key" value="4548945c-00d3-41dc-be05-0906c3488a18">
+
+        <div class="sub-label mt-2">Sessions</div>
+        
+        <div class="form-check small mb-1">
+          <input class="form-check-input session-checkbox" type="checkbox" name="session_ids" value="13" id="session_13">
+          <label class="form-check-label" for="session_13">Slot 1 (09:00-11:00)</label>
+        </div>
+        
+        <div class="form-check small mb-1">
+          <input class="form-check-input session-checkbox" type="checkbox" name="session_ids" value="14" id="session_14">
+          <label class="form-check-label" for="session_14">Slot 2 (11:00-13:00)</label>
+        </div>
+        
+        <div class="form-check small mb-1">
+          <input class="form-check-input session-checkbox" type="checkbox" name="session_ids" value="15" id="session_15">
+          <label class="form-check-label" for="session_15">Slot 3 (14:00-16:00)</label>
+        </div>
+        
+        <div class="form-check small mb-1">
+          <input class="form-check-input session-checkbox" type="checkbox" name="session_ids" value="16" id="session_16">
+          <label class="form-check-label" for="session_16">Slot 4 (16:00-18:00)</label>
+        </div>
+        
+
+        <button type="submit" class="btn-gradient-pass" id="confirmPassBtn">
+          Confirm Reservation
+        </button>
+      </form>
+
+      <form method="post" action="/library/book/group/" id="groupReserveForm" class="d-none">
+        <input type="hidden" name="csrfmiddlewaretoken" value="OEGtWf1vupNfmNYODm36N5nmpcncDr5wUq5YrPxeAc3T0lpJdYisoszLtIKBycLY">
+        <input type="hidden" name="operational_date" value="2026-11-30">
+        <input type="hidden" name="creator_seat_id" id="groupCreatorSeatId" value="">
+        <input type="hidden" name="idempotency_key" value="4548945c-00d3-41dc-be05-0906c3488a18">
+        <div class="sub-label mt-2">Creator Sessions</div>
+        
+        <div class="form-check small mb-1">
+          <input class="form-check-input" type="checkbox" name="creator_session_ids" value="13" id="creator_session_13">
+          <label class="form-check-label" for="creator_session_13">Slot 1 (09:00-11:00)</label>
+        </div>
+        
+        <div class="form-check small mb-1">
+          <input class="form-check-input" type="checkbox" name="creator_session_ids" value="14" id="creator_session_14">
+          <label class="form-check-label" for="creator_session_14">Slot 2 (11:00-13:00)</label>
+        </div>
+        
+        <div class="form-check small mb-1">
+          <input class="form-check-input" type="checkbox" name="creator_session_ids" value="15" id="creator_session_15">
+          <label class="form-check-label" for="creator_session_15">Slot 3 (14:00-16:00)</label>
+        </div>
+        
+        <div class="form-check small mb-1">
+          <input class="form-check-input" type="checkbox" name="creator_session_ids" value="16" id="creator_session_16">
+          <label class="form-check-label" for="creator_session_16">Slot 4 (16:00-18:00)</label>
+        </div>
+        
+        <label class="sub-label" for="inviteeStudent">Invitee</label>
+        <select class="form-select form-select-sm mb-2" name="invitee_institutional_id" id="inviteeStudent">
+          <option value="">Select a student</option>
+          
+          <option value="STU-2026-002">STU-2026-002 - Nadia (Student)</option>
+          
+          <option value="STU-2026-003">STU-2026-003 - Rafiq (Student)</option>
+          
+        </select>
+        <label class="sub-label" for="inviteeSeatId">Invitee Seat</label>
+        <select class="form-select form-select-sm mb-2" name="invitee_seat_id" id="inviteeSeatId">
+          
+          <option value="7">G-301 - Group Study Zone</option>
+          
+          <option value="8">G-302 - Group Study Zone</option>
+          
+          <option value="9">G-303 - Group Study Zone</option>
+          
+          <option value="10">G-304 - Group Study Zone</option>
+          
+          <option value="11">G-305 - Group Study Zone</option>
+          
+          <option value="12">G-306 - Group Study Zone</option>
+          
+          <option value="1">Q-201 - Quiet Study Zone</option>
+          
+          <option value="2">Q-202 - Quiet Study Zone</option>
+          
+          <option value="3">Q-203 - Quiet Study Zone</option>
+          
+          <option value="4">Q-204 - Quiet Study Zone</option>
+          
+          <option value="5">Q-205 - Quiet Study Zone</option>
+          
+          <option value="6">Q-206 - Quiet Study Zone</option>
+          
+        </select>
+        <div class="sub-label">Invitee Sessions</div>
+        
+        <div class="form-check small mb-1">
+          <input class="form-check-input" type="checkbox" name="invitee_session_ids" value="13" id="invitee_session_13">
+          <label class="form-check-label" for="invitee_session_13">Slot 1 (09:00-11:00)</label>
+        </div>
+        
+        <div class="form-check small mb-1">
+          <input class="form-check-input" type="checkbox" name="invitee_session_ids" value="14" id="invitee_session_14">
+          <label class="form-check-label" for="invitee_session_14">Slot 2 (11:00-13:00)</label>
+        </div>
+        
+        <div class="form-check small mb-1">
+          <input class="form-check-input" type="checkbox" name="invitee_session_ids" value="15" id="invitee_session_15">
+          <label class="form-check-label" for="invitee_session_15">Slot 3 (14:00-16:00)</label>
+        </div>
+        
+        <div class="form-check small mb-1">
+          <input class="form-check-input" type="checkbox" name="invitee_session_ids" value="16" id="invitee_session_16">
+          <label class="form-check-label" for="invitee_session_16">Slot 4 (16:00-18:00)</label>
+        </div>
+        
+        <button type="submit" class="btn-gradient-pass" id="confirmGroupPassBtn">Send Group Booking</button>
+      </form>
+    </aside>
+  </div>
+
+  <!-- Bottom Interactive Timeline Bar -->
+  <div class="bottom-timeline-bar" id="timelineBar">
+    <div class="time-tick avail-slot" onclick="pickTimelineSlot(this, '09:00 AM - 11:00 AM')"><div class="tick-bar"></div><div class="tick-label">9:00 AM</div></div>
+    <div class="time-tick selected-slot" onclick="pickTimelineSlot(this, '10:00 AM - 02:00 PM')"><div class="tick-bar"></div><div class="tick-label">10:00 AM</div></div>
+    <div class="time-tick selected-slot" onclick="pickTimelineSlot(this, '10:00 AM - 02:00 PM')"><div class="tick-bar"></div><div class="tick-label">11:00 AM</div></div>
+    <div class="time-tick selected-slot" onclick="pickTimelineSlot(this, '10:00 AM - 02:00 PM')"><div class="tick-bar"></div><div class="tick-label">12:00 PM</div></div>
+    <div class="time-tick selected-slot" onclick="pickTimelineSlot(this, '10:00 AM - 02:00 PM')"><div class="tick-bar"></div><div class="tick-label">01:00 PM</div></div>
+    <div class="time-tick avail-slot" onclick="pickTimelineSlot(this, '02:00 PM - 04:00 PM')"><div class="tick-bar"></div><div class="tick-label">02:00 PM</div></div>
+    <div class="time-tick avail-slot" onclick="pickTimelineSlot(this, '02:00 PM - 04:00 PM')"><div class="tick-bar"></div><div class="tick-label">03:00 PM</div></div>
+    <div class="time-tick avail-slot" onclick="pickTimelineSlot(this, '04:00 PM - 05:00 PM')"><div class="tick-bar"></div><div class="tick-label">04:00 PM</div></div>
+    <div class="time-tick" onclick="pickTimelineSlot(this, '04:00 PM - 05:00 PM')"><div class="tick-bar"></div><div class="tick-label">5:00 PM</div></div>
+  </div>
+</div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    function toggleSidebar() {
+      const sidebar = document.getElementById('glassSidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      const button = document.getElementById('mobileMenuBtn');
+      if (!sidebar) return;
+      const isOpen = sidebar.classList.toggle('open');
+      if (backdrop) backdrop.classList.toggle('show', isOpen);
+      if (button) button.setAttribute('aria-expanded', String(isOpen));
+    }
+  </script>
+  
+<script id="library-seat-data" type="application/json">[{"code": "G-301", "id": 7, "title": "Seat G-301", "sub": "(Group Study Zone)", "zone": "group-study-zone", "zoneName": "Group Study Zone", "status": "available", "sessionStates": {"13": "available", "14": "available", "15": "available", "16": "available"}, "x": 192, "y": 26}, {"code": "G-302", "id": 8, "title": "Seat G-302", "sub": "(Group Study Zone)", "zone": "group-study-zone", "zoneName": "Group Study Zone", "status": "available", "sessionStates": {"13": "available", "14": "available", "15": "available", "16": "available"}, "x": 222, "y": 26}, {"code": "G-303", "id": 9, "title": "Seat G-303", "sub": "(Group Study Zone)", "zone": "group-study-zone", "zoneName": "Group Study Zone", "status": "available", "sessionStates": {"13": "available", "14": "available", "15": "available", "16": "available"}, "x": 252, "y": 26}, {"code": "G-304", "id": 10, "title": "Seat G-304", "sub": "(Group Study Zone)", "zone": "group-study-zone", "zoneName": "Group Study Zone", "status": "available", "sessionStates": {"13": "available", "14": "available", "15": "available", "16": "available"}, "x": 282, "y": 26}, {"code": "G-305", "id": 11, "title": "Seat G-305", "sub": "(Group Study Zone)", "zone": "group-study-zone", "zoneName": "Group Study Zone", "status": "available", "sessionStates": {"13": "available", "14": "available", "15": "available", "16": "available"}, "x": 312, "y": 26}, {"code": "G-306", "id": 12, "title": "Seat G-306", "sub": "(Group Study Zone)", "zone": "group-study-zone", "zoneName": "Group Study Zone", "status": "available", "sessionStates": {"13": "available", "14": "available", "15": "available", "16": "available"}, "x": 342, "y": 26}, {"code": "Q-201", "id": 1, "title": "Seat Q-201", "sub": "(Quiet Study Zone)", "zone": "quiet-study-zone", "zoneName": "Quiet Study Zone", "status": "available", "sessionStates": {"13": "available", "14": "available", "15": "available", "16": "available"}, "x": 192, "y": 88}, {"code": "Q-202", "id": 2, "title": "Seat Q-202", "sub": "(Quiet Study Zone)", "zone": "quiet-study-zone", "zoneName": "Quiet Study Zone", "status": "available", "sessionStates": {"13": "available", "14": "available", "15": "available", "16": "available"}, "x": 222, "y": 88}, {"code": "Q-203", "id": 3, "title": "Seat Q-203", "sub": "(Quiet Study Zone)", "zone": "quiet-study-zone", "zoneName": "Quiet Study Zone", "status": "available", "sessionStates": {"13": "available", "14": "available", "15": "available", "16": "available"}, "x": 252, "y": 88}, {"code": "Q-204", "id": 4, "title": "Seat Q-204", "sub": "(Quiet Study Zone)", "zone": "quiet-study-zone", "zoneName": "Quiet Study Zone", "status": "available", "sessionStates": {"13": "available", "14": "available", "15": "available", "16": "available"}, "x": 282, "y": 88}, {"code": "Q-205", "id": 5, "title": "Seat Q-205", "sub": "(Quiet Study Zone)", "zone": "quiet-study-zone", "zoneName": "Quiet Study Zone", "status": "available", "sessionStates": {"13": "available", "14": "available", "15": "available", "16": "available"}, "x": 312, "y": 88}, {"code": "Q-206", "id": 6, "title": "Seat Q-206", "sub": "(Quiet Study Zone)", "zone": "quiet-study-zone", "zoneName": "Quiet Study Zone", "status": "available", "sessionStates": {"13": "available", "14": "available", "15": "available", "16": "available"}, "x": 342, "y": 88}]</script>
+<script>
+  // =========================================================================
+  // 1. TRUE 30-DEGREE ISOMETRIC PROJECTION ENGINE
+  // =========================================================================
+  const ISO_ORIGIN_X = 470;
+  const ISO_ORIGIN_Y = 78;
+  const COS30 = 0.8660254;
+  const SIN30 = 0.5;
+
+  function iso(x, y, z = 0) {
+    return {
+      x: +(ISO_ORIGIN_X + (x - y) * COS30).toFixed(2),
+      y: +(ISO_ORIGIN_Y + (x + y) * SIN30 - z).toFixed(2)
+    };
+  }
+
+  function pts(coords3D) {
+    return coords3D.map(([x, y, z = 0]) => {
+      const p = iso(x, y, z);
+      return `${p.x},${p.y}`;
+    }).join(" ");
+  }
+
+  function svgEl(tag, attrs = {}) {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      el.setAttribute(k, v);
+    }
+    return el;
+  }
+
+  function drawPrism(parent, x, y, w, d, z0, h, colors, shadow = false) {
+    if (shadow) {
+      parent.appendChild(svgEl("polygon", {
+        points: pts([[x + 3, y + 3, 0.2], [x + w + 5, y + 3, 0.2], [x + w + 5, y + d + 5, 0.2], [x + 3, y + d + 5, 0.2]]),
+        fill: "rgba(15, 23, 42, 0.14)",
+        filter: "url(#contactShadow)"
+      }));
+    }
+    parent.appendChild(svgEl("polygon", {
+      points: pts([[x, y + d, z0], [x + w, y + d, z0], [x + w, y + d, z0 + h], [x, y + d, z0 + h]]),
+      fill: colors.left,
+      stroke: colors.stroke || "none",
+      "stroke-width": colors.strokeWidth || 0.6
+    }));
+    parent.appendChild(svgEl("polygon", {
+      points: pts([[x + w, y, z0], [x + w, y + d, z0], [x + w, y + d, z0 + h], [x + w, y, z0 + h]]),
+      fill: colors.right,
+      stroke: colors.stroke || "none",
+      "stroke-width": colors.strokeWidth || 0.6
+    }));
+    parent.appendChild(svgEl("polygon", {
+      points: pts([[x, y, z0 + h], [x + w, y, z0 + h], [x + w, y + d, z0 + h], [x, y + d, z0 + h]]),
+      fill: colors.top,
+      stroke: colors.stroke || "none",
+      "stroke-width": colors.strokeWidth || 0.6
+    }));
+  }
+
+  function drawChair(parent, cx, cy, facing = "y+") {
+    const s = 11;
+    drawPrism(parent, cx - s / 2, cy - s / 2, s, s, 4, 3, {
+      top: "#475569", left: "#334155", right: "#1e293b", stroke: "#0f172a", strokeWidth: 0.4
+    }, true);
+
+    if (facing === "y+") {
+      drawPrism(parent, cx - s / 2, cy - s / 2, s, 2.5, 7, 9, { top: "#64748b", left: "#334155", right: "#1e293b" });
+    } else if (facing === "y-") {
+      drawPrism(parent, cx - s / 2, cy + s / 2 - 2.5, s, 2.5, 7, 9, { top: "#64748b", left: "#334155", right: "#1e293b" });
+    } else if (facing === "x+") {
+      drawPrism(parent, cx - s / 2, cy - s / 2, 2.5, s, 7, 9, { top: "#64748b", left: "#334155", right: "#1e293b" });
+    } else {
+      drawPrism(parent, cx + s / 2 - 2.5, cy - s / 2, 2.5, s, 7, 9, { top: "#64748b", left: "#334155", right: "#1e293b" });
+    }
+  }
+
+  function drawStudyTable(parent, x, y, w, d, opts = {}) {
+    const legC = { top: "#334155", left: "#1e293b", right: "#0f172a" };
+    drawPrism(parent, x + 2, y + 2, 2.5, 2.5, 0, 12, legC);
+    drawPrism(parent, x + w - 4.5, y + 2, 2.5, 2.5, 0, 12, legC);
+    drawPrism(parent, x + 2, y + d - 4.5, 2.5, 2.5, 0, 12, legC);
+    drawPrism(parent, x + w - 4.5, y + d - 4.5, 2.5, 2.5, 0, 12, legC);
+
+    drawPrism(parent, x, y, w, d, 12, 3.2, {
+      top: "url(#oakTop)",
+      left: "url(#oakSide)",
+      right: "#9c622b",
+      stroke: "#8c5826",
+      strokeWidth: 0.6
+    }, true);
+
+    if (opts.monitors) {
+      opts.monitors.forEach(([mx, my]) => {
+        drawPrism(parent, x + mx, y + my, 3, 12, 15.2, 8, {
+          top: "#334155", left: "#0f172a", right: "#38bdf8", stroke: "#0284c7", strokeWidth: 0.5
+        });
+      });
+    }
+
+    if (opts.chairsTop) {
+      opts.chairsTop.forEach(cx => drawChair(parent, x + cx, y - 8, "y+"));
+    }
+    if (opts.chairsBottom) {
+      opts.chairsBottom.forEach(cx => drawChair(parent, x + cx, y + d + 8, "y-"));
+    }
+  }
+
+  function drawBookshelf(parent, x, y, alongX = true) {
+    const w = alongX ? 46 : 12;
+    const d = alongX ? 12 : 46;
+    drawPrism(parent, x, y, w, d, 0, 34, {
+      top: "#d99b52", left: "#b87a3d", right: "#8c5826", stroke: "#78350f", strokeWidth: 0.7
+    }, true);
+
+    const bookColors = ["#3b82f6", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6"];
+    [8, 17, 26].forEach((tierZ, idx) => {
+      if (alongX) {
+        parent.appendChild(svgEl("polygon", {
+          points: pts([[x + 3, y + d + 0.2, tierZ], [x + w - 3, y + d + 0.2, tierZ], [x + w - 3, y + d + 0.2, tierZ + 5.5], [x + 3, y + d + 0.2, tierZ + 5.5]]),
+          fill: bookColors[idx % bookColors.length],
+          opacity: "0.85"
+        }));
+      } else {
+        parent.appendChild(svgEl("polygon", {
+          points: pts([[x + w + 0.2, y + 3, tierZ], [x + w + 0.2, y + d - 3, tierZ], [x + w + 0.2, y + d - 3, tierZ + 5.5], [x + w + 0.2, y + 3, tierZ + 5.5]]),
+          fill: bookColors[(idx + 1) % bookColors.length],
+          opacity: "0.85"
+        }));
+      }
+    });
+  }
+
+  // =========================================================================
+  // 2. BUILD STATIC 3D ARCHITECTURE & FURNITURE ONCE
+  // =========================================================================
+  function buildArchitecture() {
+    const baseLayer = document.getElementById("layerBaseAndWalls");
+    const zoneLayer = document.getElementById("layerZones");
+    const furnLayer = document.getElementById("layerFurniture");
+    const partLayer = document.getElementById("layerPartitions");
+    const labelLayer = document.getElementById("layerLabels");
+
+    const footprint = [
+      [0, 0], [420, 0], [420, 250], [310, 250], [310, 340], [175, 340], [175, 305], [0, 305]
+    ];
+
+    for (let i = 0; i < footprint.length; i++) {
+      const [x1, y1] = footprint[i];
+      const [x2, y2] = footprint[(i + 1) % footprint.length];
+      if (y1 >= 250 || x1 >= 310 || (x1 === 0 && y1 === 305)) {
+        const isRightFacing = (x1 === x2);
+        baseLayer.appendChild(svgEl("polygon", {
+          points: pts([[x1, y1, 0], [x2, y2, 0], [x2, y2, -16], [x1, y1, -16]]),
+          fill: isRightFacing ? "#94a3b8" : "#cbd5e1",
+          stroke: "#94a3b8",
+          "stroke-width": "0.6"
+        }));
+      }
+    }
+
+    baseLayer.appendChild(svgEl("polygon", {
+      points: pts(footprint.map(([x, y]) => [x, y, 0])),
+      fill: "#f1f5f9",
+      stroke: "#94a3b8",
+      "stroke-width": "1.2"
+    }));
+
+    for (let gx = 35; gx < 420; gx += 35) {
+      const maxY = gx > 310 ? 250 : 305;
+      baseLayer.appendChild(svgEl("polyline", {
+        points: pts([[gx, 0, 0.1], [gx, maxY, 0.1]]),
+        stroke: "#e2e8f0",
+        "stroke-width": "0.7"
+      }));
+    }
+    for (let gy = 35; gy < 305; gy += 35) {
+      const maxX = gy > 250 ? 310 : 420;
+      baseLayer.appendChild(svgEl("polyline", {
+        points: pts([[0, gy, 0.1], [maxX, gy, 0.1]]),
+        stroke: "#e2e8f0",
+        "stroke-width": "0.7"
+      }));
+    }
+
+    baseLayer.appendChild(svgEl("polygon", {
+      points: pts([[0, 0, 0], [420, 0, 0], [420, 0, 56], [0, 0, 56]]),
+      fill: "url(#wallLeftLight)",
+      stroke: "#cbd5e1",
+      "stroke-width": "1"
+    }));
+    baseLayer.appendChild(svgEl("polygon", {
+      points: pts([[0, 0, 0], [0, 305, 0], [0, 305, 56], [0, 0, 56]]),
+      fill: "url(#wallRightShade)",
+      stroke: "#cbd5e1",
+      "stroke-width": "1"
+    }));
+
+    drawPrism(baseLayer, -5, -5, 425, 5, 0, 56, { top: "#f8fafc", left: "#e2e8f0", right: "#cbd5e1" });
+    drawPrism(baseLayer, -5, 0, 5, 305, 0, 56, { top: "#f8fafc", left: "#cbd5e1", right: "#94a3b8" });
+
+    [32, 115, 210, 295].forEach(wx => {
+      baseLayer.appendChild(svgEl("polygon", {
+        points: pts([[wx, 0.3, 14], [wx + 62, 0.3, 14], [wx + 62, 0.3, 46], [wx, 0.3, 46]]),
+        fill: "#bae6fd",
+        "fill-opacity": "0.65",
+        stroke: "#64748b",
+        "stroke-width": "1.6"
+      }));
+      baseLayer.appendChild(svgEl("polyline", {
+        points: pts([[wx + 31, 0.4, 14], [wx + 31, 0.4, 46]]),
+        stroke: "#64748b",
+        "stroke-width": "1.4"
+      }));
+    });
+
+    const zones = [
+      { pts: [[4, 4, 0.3], [148, 4, 0.3], [148, 175, 0.3], [4, 175, 0.3]], fill: "#bbf7d0", stroke: "#4ade80" },
+      { pts: [[4, 178, 0.3], [148, 178, 0.3], [148, 302, 0.3], [4, 302, 0.3]], fill: "#fef08a", stroke: "#facc15" },
+      { pts: [[152, 205, 0.3], [306, 205, 0.3], [306, 336, 0.3], [178, 336, 0.3], [178, 302, 0.3], [152, 302, 0.3]], fill: "#e9d5ff", stroke: "#c084fc" },
+      { pts: [[152, 4, 0.3], [322, 4, 0.3], [322, 202, 0.3], [152, 202, 0.3]], fill: "#f8fafc", stroke: "#cbd5e1" },
+      { pts: [[325, 4, 0.3], [416, 4, 0.3], [416, 88, 0.3], [325, 88, 0.3]], fill: "#fed7aa", stroke: "#fb923c" },
+      { pts: [[325, 92, 0.3], [416, 92, 0.3], [416, 246, 0.3], [325, 246, 0.3]], fill: "#bae6fd", stroke: "#38bdf8" }
+    ];
+
+    zones.forEach(z => {
+      zoneLayer.appendChild(svgEl("polygon", {
+        points: pts(z.pts),
+        fill: z.fill,
+        "fill-opacity": "0.78",
+        stroke: z.stroke,
+        "stroke-width": "1"
+      }));
+    });
+
+    drawStudyTable(furnLayer, 24, 32, 44, 24, { chairsTop: [12, 32], chairsBottom: [12, 32], monitors: [[10, 6], [28, 6]] });
+    drawStudyTable(furnLayer, 86, 32, 44, 24, { chairsTop: [12, 32], chairsBottom: [12, 32], monitors: [[10, 6], [28, 6]] });
+    drawStudyTable(furnLayer, 24, 108, 44, 24, { chairsTop: [12, 32], chairsBottom: [12, 32], monitors: [[10, 6]] });
+    drawStudyTable(furnLayer, 86, 108, 44, 24, { chairsTop: [12, 32], chairsBottom: [12, 32], monitors: [[28, 6]] });
+
+    const cCenter = iso(76, 240, 12);
+    furnLayer.appendChild(svgEl("ellipse", { cx: cCenter.x, cy: cCenter.y + 12, rx: 24, ry: 13, fill: "rgba(15,23,42,0.16)", filter: "url(#contactShadow)" }));
+    furnLayer.appendChild(svgEl("ellipse", { cx: cCenter.x, cy: cCenter.y + 3, rx: 22, ry: 12, fill: "#9c622b" }));
+    furnLayer.appendChild(svgEl("ellipse", { cx: cCenter.x, cy: cCenter.y, rx: 22, ry: 12, fill: "url(#oakTop)", stroke: "#8c5826", "stroke-width": "0.8" }));
+    drawChair(furnLayer, 50, 240, "x+");
+    drawChair(furnLayer, 102, 240, "x-");
+    drawChair(furnLayer, 76, 214, "y+");
+    drawChair(furnLayer, 76, 266, "y-");
+
+    drawStudyTable(furnLayer, 174, 34, 125, 24, { chairsTop: [18, 48, 78, 108], chairsBottom: [18, 48, 78, 108] });
+    drawStudyTable(furnLayer, 174, 96, 125, 24, { chairsTop: [18, 48, 78, 108], chairsBottom: [18, 48, 78, 108] });
+    drawStudyTable(furnLayer, 174, 158, 125, 24, { chairsTop: [18, 48, 78, 108], chairsBottom: [18, 48, 78, 108] });
+
+    drawStudyTable(furnLayer, 342, 34, 56, 24, { chairsTop: [16, 40], chairsBottom: [16, 40] });
+    drawStudyTable(furnLayer, 342, 118, 56, 22, { chairsTop: [16, 40], chairsBottom: [16, 40] });
+    drawStudyTable(furnLayer, 342, 184, 56, 22, { chairsTop: [16, 40], chairsBottom: [16, 40] });
+
+    drawPrism(furnLayer, 185, 232, 46, 16, 0, 18, { top: "#ffffff", left: "#cbd5e1", right: "#94a3b8", stroke: "#64748b", strokeWidth: 0.7 }, true);
+    drawChair(furnLayer, 208, 256, "y-");
+    drawBookshelf(furnLayer, 248, 225, false);
+    drawBookshelf(furnLayer, 276, 225, false);
+
+    const glassWalls = [
+      [[150, 8, 0], [150, 175, 0], [150, 175, 28], [150, 8, 28]],
+      [[323, 92, 0], [323, 245, 0], [323, 245, 28], [323, 92, 28]],
+      [[325, 162, 0], [415, 162, 0], [415, 162, 26], [325, 162, 26]]
+    ];
+    glassWalls.forEach(gw => {
+      partLayer.appendChild(svgEl("polygon", {
+        points: pts(gw),
+        fill: "url(#glassPane)",
+        stroke: "#38bdf8",
+        "stroke-width": "0.9"
+      }));
+    });
+
+    const zoneBadges = [
+      { x: 75,  y: 12,  text: "MEDIA STUDIOS",    bg: "#ffffff", fg: "#166534", border: "#86efac" },
+      { x: 235, y: 12,  text: "GENERAL USE AREA", bg: "#ffffff", fg: "#334155", border: "#cbd5e1" },
+      { x: 76,  y: 294, text: "DESIGNLAB",        bg: "#fef9c3", fg: "#854d0e", border: "#facc15" },
+      { x: 232, y: 318, text: "HELP DESK",        bg: "#f3e8ff", fg: "#6b21a8", border: "#c084fc" },
+      { x: 372, y: 235, text: "GROUP PODS",       bg: "#e0f2fe", fg: "#075985", border: "#38bdf8" }
+    ];
+
+    zoneBadges.forEach(b => {
+      const p = iso(b.x, b.y, 4);
+      const w = b.text.length * 6.4 + 18;
+      const g = svgEl("g", { transform: `translate(${p.x - w / 2}, ${p.y - 10})` });
+      g.appendChild(svgEl("rect", {
+        width: w, height: 20, rx: 10,
+        fill: b.bg, stroke: b.border, "stroke-width": "1",
+        filter: "url(#archShadow)"
+      }));
+      const t = svgEl("text", {
+        x: w / 2, y: 13.5, "text-anchor": "middle",
+        "font-size": "9", "font-weight": "700", "letter-spacing": "0.03em", fill: b.fg
+      });
+      t.textContent = b.text;
+      g.appendChild(t);
+      labelLayer.appendChild(g);
+    });
+  }
+
+  // =========================================================================
+  // 3. SEAT DATA, ZOOM CONTROLS & 1-CLICK RANDOM ALLOCATION
+  // =========================================================================
+  const SEATS_3D = JSON.parse(document.getElementById("library-seat-data").textContent);
+
+  let currentZone = "all";
+  let currentStatusFilter = "all";
+  let currentSelectedCode = SEATS_3D[0]?.code || "";
+  let currentZoom = 1.0;
+
+  const MIN_ZOOM = 0.85;
+  const MAX_ZOOM = 1.60;
+
+  const BEACON_PALETTE = {
+    available: { top: "#6ee7b7", body: "#10b981", ring: "#6ee7b7", filter: "url(#glowGreen)" },
+    occupied:  { top: "#cbd5e1", body: "#64748b", ring: "#cbd5e1", filter: "" },
+    reserved:  { top: "#fde68a", body: "#f59e0b", ring: "#fcd34d", filter: "" },
+    selected:  { top: "#93c5fd", body: "#2563eb", ring: "#60a5fa", filter: "url(#glowBlue)" }
+  };
+
+  function applyZoom() {
+    const svg = document.getElementById("iso3dSvg");
+    const label = document.getElementById("zoomPercentLabel");
+    svg.style.transform = `scale(${currentZoom.toFixed(2)})`;
+    label.textContent = `${Math.round(currentZoom * 100)}%`;
+  }
+
+  function adjustZoom(delta) {
+    const next = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, +(currentZoom + delta).toFixed(2)));
+    currentZoom = next;
+    applyZoom();
+  }
+
+  function resetZoom() {
+    currentZoom = 1.0;
+    applyZoom();
+  }
+
+  function getAvailablePool() {
+    const inZone = SEATS_3D.filter(s =>
+      s.status === "available" && (currentZone === "all" || s.zone === currentZone)
+    );
+    return inZone.length > 0 ? inZone : SEATS_3D.filter(s => s.status === "available");
+  }
+
+  function pickRandomAvailableSeat() {
+    const pool = getAvailablePool();
+    if (pool.length === 0) return;
+
+    // Prefer picking a different available seat when multiple exist
+    const candidates = pool.length > 1 ? pool.filter(s => s.code !== currentSelectedCode) : pool;
+    const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+
+    currentSelectedCode = chosen.code;
+    document.getElementById("randomSeatHint").textContent = `Picked ${chosen.title} (${chosen.zoneName})`;
+    renderSeatsAndCallout();
+  }
+
+  function renderSeatsAndCallout() {
+    const seatsLayer = document.getElementById("layerSeats");
+    seatsLayer.innerHTML = "";
+
+    let avail = 0, occ = 0, res = 0;
+    SEATS_3D.forEach(s => {
+      if (s.status === "available") avail++;
+      else if (s.status === "occupied") occ++;
+      else if (s.status === "reserved") res++;
+    });
+    document.getElementById("availCount").textContent = avail;
+    document.getElementById("occCount").textContent = occ;
+    document.getElementById("resCount").textContent = res;
+    document.getElementById("randomSeatBtn").disabled = avail === 0;
+
+    const sortedSeats = [...SEATS_3D].sort((a, b) => (a.x + a.y) - (b.x + b.y));
+
+    sortedSeats.forEach(seat => {
+      const isSelected = seat.code === currentSelectedCode;
+      const effectiveState = isSelected ? "selected" : seat.status;
+      const zoneMatch = currentZone === "all" || seat.zone === currentZone;
+      const statusMatch = currentStatusFilter === "all" || effectiveState === currentStatusFilter;
+      const dimmed = !(zoneMatch && statusMatch);
+
+      const style = BEACON_PALETTE[effectiveState] || BEACON_PALETTE.available;
+      const p = iso(seat.x, seat.y, 12);
+
+      const g = svgEl("g", {
+        class: `seat-beacon ${dimmed ? "dimmed" : ""}`,
+        transform: `translate(${p.x}, ${p.y})`
+      });
+
+      g.addEventListener("click", () => chooseSeat(seat.code));
+      g.addEventListener("mouseenter", (e) => showTooltip(e, seat));
+      g.addEventListener("mousemove", (e) => moveTooltip(e));
+      g.addEventListener("mouseleave", hideTooltip);
+
+      const halo = svgEl("ellipse", {
+        cx: 0, cy: 0,
+        rx: isSelected ? 11 : 8,
+        ry: isSelected ? 6.5 : 4.6,
+        fill: style.ring,
+        opacity: "0.7"
+      });
+      if (effectiveState === "available" || isSelected) {
+        halo.setAttribute("class", "beacon-ring-anim");
+      }
+
+      const h = isSelected ? 15 : 10;
+      const body = svgEl("rect", {
+        x: -5, y: -h, width: 10, height: h, rx: 2,
+        fill: style.body
+      });
+      if (style.filter) body.setAttribute("filter", style.filter);
+
+      const cap = svgEl("ellipse", {
+        class: "beacon-cap",
+        cx: 0, cy: -h, rx: 5, ry: 2.9,
+        fill: style.top,
+        stroke: "#ffffff",
+        "stroke-width": isSelected ? "1.1" : "0.6"
+      });
+
+      g.appendChild(halo);
+      g.appendChild(body);
+      g.appendChild(cap);
+      seatsLayer.appendChild(g);
+    });
+
+    updateFloatingCalloutAndInspector();
+  }
+
+  function updateFloatingCalloutAndInspector() {
+    const seat = SEATS_3D.find(s => s.code === currentSelectedCode) || SEATS_3D[0];
+    const calloutLayer = document.getElementById("layerCallout");
+    calloutLayer.innerHTML = "";
+
+    const p = iso(seat.x, seat.y, 28);
+    const cardW = 104;
+    const cardH = 60;
+    const cardX = Math.min(Math.max(p.x - cardW / 2, 16), 795);
+    const cardY = Math.max(p.y - cardH - 16, 12);
+
+    calloutLayer.appendChild(svgEl("line", {
+      x1: p.x, y1: p.y,
+      x2: cardX + cardW / 2, y2: cardY + cardH,
+      stroke: "#2563eb",
+      "stroke-width": "1.4",
+      "stroke-dasharray": "3,2"
+    }));
+
+    const cardG = svgEl("g", { transform: `translate(${cardX}, ${cardY})` });
+    cardG.appendChild(svgEl("rect", {
+      width: cardW, height: cardH, rx: 12,
+      fill: "#ffffff", stroke: "#93c5fd", "stroke-width": "1.5"
+    }));
+
+    const t1 = svgEl("text", { x: cardW / 2, y: 17, "text-anchor": "middle", "font-size": "11", "font-weight": "800", fill: "#0f172a" });
+    t1.textContent = `Seat ${seat.code}`;
+
+    const t2 = svgEl("text", { x: cardW / 2, y: 29, "text-anchor": "middle", "font-size": "8.2", fill: "#64748b" });
+    t2.textContent = seat.sub;
+
+    const t3 = svgEl("text", {
+      x: cardW / 2, y: 42, "text-anchor": "middle", "font-size": "8.5", "font-weight": "700",
+      fill: seat.status === "available" ? "#059669" : "#d97706"
+    });
+    t3.textContent = seat.status.toUpperCase();
+
+    const t4 = svgEl("text", { x: cardW / 2, y: 53, "text-anchor": "middle", "font-size": "8", "font-weight": "600", fill: "#2563eb" });
+    t4.textContent = seat.status === "available" ? "Reserve now" : "Unavailable";
+
+    cardG.appendChild(t1);
+    cardG.appendChild(t2);
+    cardG.appendChild(t3);
+    cardG.appendChild(t4);
+    calloutLayer.appendChild(cardG);
+
+    document.getElementById("inspSeatTitle").textContent = seat.title;
+    document.getElementById("inspZoneSubtitle").textContent = `(${seat.zoneName})`;
+    document.getElementById("inputSeatId").value = seat.id;
+    document.getElementById("groupCreatorSeatId").value = seat.id;
+
+    const btn = document.getElementById("confirmPassBtn");
+    btn.disabled = seat.status !== "available";
+    btn.textContent = seat.status === "available"
+      ? "Confirm Reservation & Generate Pass"
+      : `Seat ${seat.code} (${seat.status.toUpperCase()})`;
+  }
+
+  function showTooltip(e, seat) {
+    const tip = document.getElementById("isoTooltip");
+    tip.textContent = `${seat.title} · ${seat.status.toUpperCase()}`;
+    tip.classList.add("visible");
+    moveTooltip(e);
+  }
+
+  function moveTooltip(e) {
+    const viewport = document.getElementById("isoViewport").getBoundingClientRect();
+    const tip = document.getElementById("isoTooltip");
+    tip.style.left = `${e.clientX - viewport.left}px`;
+    tip.style.top = `${e.clientY - viewport.top}px`;
+  }
+
+  function hideTooltip() {
+    document.getElementById("isoTooltip").classList.remove("visible");
+  }
+
+  function chooseSeat(code) {
+    currentSelectedCode = code;
+    renderSeatsAndCallout();
+  }
+
+  function filterZone(zone, btn) {
+    currentZone = zone;
+    document.querySelectorAll(".zone-pill-btn").forEach(el => el.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    renderSeatsAndCallout();
+  }
+
+  function filterByStatus(status, btn) {
+    currentStatusFilter = status;
+    document.querySelectorAll(".status-filter-btn").forEach(el => el.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    renderSeatsAndCallout();
+  }
+
+  function switchMode(mode) {
+    const isGroup = mode === "group";
+    document.getElementById("modeIndivBtn").classList.toggle("active", !isGroup);
+    document.getElementById("modeGroupBtn").classList.toggle("active", isGroup);
+    document.getElementById("seatReserveForm").classList.toggle("d-none", isGroup);
+    document.getElementById("groupReserveForm").classList.toggle("d-none", !isGroup);
+  }
+
+  function pickTimelineSlot(el, slotText) {
+    document.querySelectorAll(".time-tick").forEach(t => t.classList.remove("selected-slot"));
+    el.classList.add("selected-slot");
+    document.getElementById("slotDropdown").value = slotText;
+    document.getElementById("topTimeLabel").textContent = slotText;
+  }
+
+  function syncSlotFromSelect(val) {
+    document.getElementById("topTimeLabel").textContent = val;
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    buildArchitecture();
+    renderSeatsAndCallout();
+    applyZoom();
+  });
+</script>
+
+</body>
+</html>

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+import re
 import uuid
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -114,6 +115,39 @@ def index_view(request: HttpRequest) -> HttpResponse:
         "other_students": other_students,
         "idempotency_token": str(uuid.uuid4()),
     }
+    seat_payload = []
+    for index, seat in enumerate(seats):
+        row = index // 6
+        col = index % 6
+        zone_slug = re.sub(r"[^a-z0-9]+", "-", seat.zone.name.lower()).strip("-")
+        session_states = {}
+        for row_data in availability_rows:
+            if row_data["seat"].id == seat.id:
+                session_states = {
+                    str(slot["session"].id): slot["state"].lower()
+                    for slot in row_data["slots"]
+                }
+                break
+        status = "closed" if seat.zone.is_closed else "available"
+        if session_states:
+            states = set(session_states.values())
+            if states == {"closed"}:
+                status = "occupied"
+            elif "available" not in states:
+                status = "reserved"
+        seat_payload.append({
+            "code": seat.seat_code,
+            "id": seat.id,
+            "title": f"Seat {seat.seat_code}",
+            "sub": f"({seat.zone.name})",
+            "zone": zone_slug,
+            "zoneName": seat.zone.name,
+            "status": status,
+            "sessionStates": session_states,
+            "x": 192 + col * 30,
+            "y": 26 + row * 62,
+        })
+    context["seat_payload"] = seat_payload
     return render(request, "library/index.html", context)
 
 

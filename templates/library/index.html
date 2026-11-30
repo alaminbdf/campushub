@@ -690,30 +690,60 @@
         <button type="button" class="seg-btn" id="modeGroupBtn" onclick="switchMode('group')">Group Booking</button>
       </div>
 
-      <form method="post" id="seatReserveForm">
+      <form method="post" action="{% url 'library:book_individual' %}" id="seatReserveForm">
         {% csrf_token %}
-        <input type="hidden" name="seat_code" id="inputSeatCode" value="40">
-        <input type="hidden" name="zone" id="inputZone" value="general">
-        <input type="hidden" name="booking_type" id="inputBookingType" value="individual">
+        <input type="hidden" name="operational_date" value="{{ selected_date|date:'Y-m-d' }}">
+        <input type="hidden" name="seat_id" id="inputSeatId" value="">
+        <input type="hidden" name="idempotency_key" value="{{ idempotency_token }}">
 
-        <div class="mb-3">
-          <label class="sub-label mt-0" for="slotDropdown">Time Slot</label>
-          <select class="form-select form-select-sm rounded-3" name="time_slot" id="slotDropdown" onchange="syncSlotFromSelect(this.value)">
-            <option value="09:00 AM - 11:00 AM">09:00 AM - 11:00 AM</option>
-            <option value="10:00 AM - 02:00 PM" selected>10:00 AM - 02:00 PM</option>
-            <option value="02:00 PM - 04:00 PM">02:00 PM - 04:00 PM</option>
-            <option value="04:00 PM - 05:00 PM">04:00 PM - 05:00 PM</option>
-          </select>
+        <div class="sub-label mt-2">Sessions</div>
+        {% for session in sessions %}
+        <div class="form-check small mb-1">
+          <input class="form-check-input session-checkbox" type="checkbox" name="session_ids" value="{{ session.id }}" id="session_{{ session.id }}">
+          <label class="form-check-label" for="session_{{ session.id }}">{{ session.label }}</label>
         </div>
-
-        <div class="mb-3 d-none" id="groupInviteField">
-          <label class="sub-label mt-0" for="attendeesInput">Group Member IDs</label>
-          <input type="text" class="form-control form-control-sm rounded-3" name="group_members" id="attendeesInput" placeholder="e.g., STU-2026-002, STU-2026-003">
-        </div>
+        {% empty %}
+        <div class="small text-danger">No sessions are configured for this date.</div>
+        {% endfor %}
 
         <button type="submit" class="btn-gradient-pass" id="confirmPassBtn">
-          Confirm Reservation & Generate Pass
+          Confirm Reservation
         </button>
+      </form>
+
+      <form method="post" action="{% url 'library:book_group' %}" id="groupReserveForm" class="d-none">
+        {% csrf_token %}
+        <input type="hidden" name="operational_date" value="{{ selected_date|date:'Y-m-d' }}">
+        <input type="hidden" name="creator_seat_id" id="groupCreatorSeatId" value="">
+        <input type="hidden" name="idempotency_key" value="{{ idempotency_token }}">
+        <div class="sub-label mt-2">Creator Sessions</div>
+        {% for session in sessions %}
+        <div class="form-check small mb-1">
+          <input class="form-check-input" type="checkbox" name="creator_session_ids" value="{{ session.id }}" id="creator_session_{{ session.id }}">
+          <label class="form-check-label" for="creator_session_{{ session.id }}">{{ session.label }}</label>
+        </div>
+        {% endfor %}
+        <label class="sub-label" for="inviteeStudent">Invitee</label>
+        <select class="form-select form-select-sm mb-2" name="invitee_institutional_id" id="inviteeStudent">
+          <option value="">Select a student</option>
+          {% for student in other_students %}
+          <option value="{{ student.institutional_id }}">{{ student.institutional_id }} - {{ student.get_full_name|default:student.username }}</option>
+          {% endfor %}
+        </select>
+        <label class="sub-label" for="inviteeSeatId">Invitee Seat</label>
+        <select class="form-select form-select-sm mb-2" name="invitee_seat_id" id="inviteeSeatId">
+          {% for seat in seats %}
+          <option value="{{ seat.id }}">{{ seat.seat_code }} - {{ seat.zone.name }}</option>
+          {% endfor %}
+        </select>
+        <div class="sub-label">Invitee Sessions</div>
+        {% for session in sessions %}
+        <div class="form-check small mb-1">
+          <input class="form-check-input" type="checkbox" name="invitee_session_ids" value="{{ session.id }}" id="invitee_session_{{ session.id }}">
+          <label class="form-check-label" for="invitee_session_{{ session.id }}">{{ session.label }}</label>
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn-gradient-pass" id="confirmGroupPassBtn">Send Group Booking</button>
       </form>
     </aside>
   </div>
@@ -734,6 +764,7 @@
 {% endblock %}
 
 {% block extra_js %}
+{{ seat_payload|json_script:"library-seat-data" }}
 <script>
   // =========================================================================
   // 1. TRUE 30-DEGREE ISOMETRIC PROJECTION ENGINE
@@ -1039,43 +1070,11 @@
   // =========================================================================
   // 3. SEAT DATA, ZOOM CONTROLS & 1-CLICK RANDOM ALLOCATION
   // =========================================================================
-  const SEATS_3D = [
-    { code: "31", title: "Table 31 · Seat 31", sub: "(General Use)", zone: "general", zoneName: "General Study Hall", status: "available", x: 192, y: 26 },
-    { code: "32", title: "Table 31 · Seat 32", sub: "(General Use)", zone: "general", zoneName: "General Study Hall", status: "available", x: 222, y: 26 },
-    { code: "33", title: "Table 31 · Seat 33", sub: "(General Use)", zone: "general", zoneName: "General Study Hall", status: "occupied",  x: 252, y: 26 },
-    { code: "34", title: "Table 31 · Seat 34", sub: "(General Use)", zone: "general", zoneName: "General Study Hall", status: "available", x: 282, y: 26 },
-
-    { code: "35", title: "Table 35 · Seat 35", sub: "(General Use)", zone: "general", zoneName: "General Study Hall", status: "available", x: 192, y: 88 },
-    { code: "36", title: "Table 35 · Seat 36", sub: "(General Use)", zone: "general", zoneName: "General Study Hall", status: "reserved",  x: 222, y: 88 },
-    { code: "37", title: "Table 35 · Seat 37", sub: "(General Use)", zone: "general", zoneName: "General Study Hall", status: "available", x: 252, y: 88 },
-    { code: "38", title: "Table 35 · Seat 38", sub: "(General Use)", zone: "general", zoneName: "General Study Hall", status: "occupied",  x: 282, y: 88 },
-
-    { code: "39", title: "Table 39 · Seat 39", sub: "(Window Side)", zone: "general", zoneName: "General Study Hall", status: "available", x: 192, y: 150 },
-    { code: "40", title: "Table 39 · Seat 40", sub: "(Window Side)", zone: "general", zoneName: "General Study Hall", status: "available", x: 222, y: 150 },
-    { code: "41", title: "Table 39 · Seat 41", sub: "(General Use)", zone: "general", zoneName: "General Study Hall", status: "available", x: 252, y: 150 },
-    { code: "42", title: "Table 39 · Seat 42", sub: "(General Use)", zone: "general", zoneName: "General Study Hall", status: "reserved",  x: 282, y: 150 },
-
-    { code: "11", title: "Media Desk 1 · Seat 11", sub: "(Dual Monitor)", zone: "media", zoneName: "Media & Research", status: "available", x: 36,  y: 24 },
-    { code: "12", title: "Media Desk 2 · Seat 12", sub: "(Dual Monitor)", zone: "media", zoneName: "Media & Research", status: "available", x: 98,  y: 24 },
-    { code: "13", title: "Media Desk 3 · Seat 13", sub: "(Editing Bay)",  zone: "media", zoneName: "Media & Research", status: "occupied",  x: 36,  y: 100 },
-    { code: "14", title: "Media Desk 4 · Seat 14", sub: "(Editing Bay)",  zone: "media", zoneName: "Media & Research", status: "available", x: 98,  y: 100 },
-
-    { code: "21", title: "DesignLab · Seat 21", sub: "(Silent Pod)", zone: "designlab", zoneName: "DesignLab / Silent Zone", status: "available", x: 50,  y: 240 },
-    { code: "22", title: "DesignLab · Seat 22", sub: "(Silent Pod)", zone: "designlab", zoneName: "DesignLab / Silent Zone", status: "available", x: 102, y: 240 },
-    { code: "23", title: "DesignLab · Seat 23", sub: "(Silent Pod)", zone: "designlab", zoneName: "DesignLab / Silent Zone", status: "available", x: 76,  y: 266 },
-
-    { code: "51", title: "Group Pod A · Seat 51", sub: "(4-Person Pod)", zone: "group", zoneName: "Group Study Pods", status: "available", x: 358, y: 110 },
-    { code: "52", title: "Group Pod A · Seat 52", sub: "(4-Person Pod)", zone: "group", zoneName: "Group Study Pods", status: "available", x: 382, y: 110 },
-    { code: "53", title: "Group Pod B · Seat 53", sub: "(6-Person Pod)", zone: "group", zoneName: "Group Study Pods", status: "reserved",  x: 358, y: 176 },
-    { code: "54", title: "Group Pod B · Seat 54", sub: "(6-Person Pod)", zone: "group", zoneName: "Group Study Pods", status: "available", x: 382, y: 176 },
-
-    { code: "61", title: "Breakout Room · Seat 61", sub: "(Window Room)", zone: "breakout", zoneName: "Window / Breakout Room", status: "available", x: 358, y: 26 },
-    { code: "62", title: "Breakout Room · Seat 62", sub: "(Window Room)", zone: "breakout", zoneName: "Window / Breakout Room", status: "occupied",  x: 382, y: 26 }
-  ];
+  const SEATS_3D = JSON.parse(document.getElementById("library-seat-data").textContent);
 
   let currentZone = "all";
   let currentStatusFilter = "all";
-  let currentSelectedCode = "40";
+  let currentSelectedCode = SEATS_3D[0]?.code || "";
   let currentZoom = 1.0;
 
   const MIN_ZOOM = 0.85;
@@ -1246,8 +1245,8 @@
 
     document.getElementById("inspSeatTitle").textContent = seat.title;
     document.getElementById("inspZoneSubtitle").textContent = `(${seat.zoneName})`;
-    document.getElementById("inputSeatCode").value = seat.code;
-    document.getElementById("inputZone").value = seat.zone;
+    document.getElementById("inputSeatId").value = seat.id;
+    document.getElementById("groupCreatorSeatId").value = seat.id;
 
     const btn = document.getElementById("confirmPassBtn");
     btn.disabled = seat.status !== "available";
@@ -1295,10 +1294,10 @@
 
   function switchMode(mode) {
     const isGroup = mode === "group";
-    document.getElementById("inputBookingType").value = mode;
     document.getElementById("modeIndivBtn").classList.toggle("active", !isGroup);
     document.getElementById("modeGroupBtn").classList.toggle("active", isGroup);
-    document.getElementById("groupInviteField").classList.toggle("d-none", !isGroup);
+    document.getElementById("seatReserveForm").classList.toggle("d-none", isGroup);
+    document.getElementById("groupReserveForm").classList.toggle("d-none", !isGroup);
   }
 
   function pickTimelineSlot(el, slotText) {
