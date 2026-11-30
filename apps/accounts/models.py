@@ -2,9 +2,12 @@ from __future__ import annotations
 
 import uuid
 from typing import Any
+from django.conf import settings
+from django.contrib.auth.hashers import check_password
 from django.contrib.auth.models import AbstractUser
 from django.core.exceptions import PermissionDenied
 from django.db import models
+from django.utils import timezone
 
 
 class OperationalRole(models.TextChoices):
@@ -24,6 +27,8 @@ class OperationalRole(models.TextChoices):
 class User(AbstractUser):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     institutional_id = models.CharField(max_length=32, unique=True)
+    email = models.EmailField(unique=True)
+    email_verified = models.BooleanField(default=False)
     role = models.CharField(
         max_length=32,
         choices=OperationalRole.choices,
@@ -31,8 +36,49 @@ class User(AbstractUser):
         db_index=True,
     )
 
+    REQUIRED_FIELDS = ["email", "institutional_id"]
+
     def __str__(self) -> str:
         return f"{self.institutional_id} ({self.get_role_display()})"
+
+
+class EmailVerificationOTP(models.Model):
+    """Hashed 6-digit OTP for student registration & password reset email verification."""
+
+    class Purpose(models.TextChoices):
+        REGISTRATION = "REGISTRATION", "Registration"
+        PASSWORD_RESET = "PASSWORD_RESET", "Password Reset"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="email_otps")
+    purpose = models.CharField(
+        max_length=20,
+        choices=Purpose.choices,
+        default=Purpose.REGISTRATION,
+        db_index=True,
+    )
+    code_hash = models.CharField(max_length=128)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    expires_at = models.DateTimeField()
+    used_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    @property
+    def is_expired(self) -> bool:
+        return timezone.now() >= self.expires_at
+
+    @property
+    def is_locked(self) -> bool:
+        return self.attempts >= getattr(settings, "OTP_MAX_ATTEMPTS", 5)
+
+    def verify_code(self, raw_code: str) -> bool:
+        return check_password(raw_code, self.code_hash)
+
+    def __str__(self) -> str:
+        return f"{self.user.institutional_id} ({self.purpose})"
 
 
 class AuditEvent(models.Model):

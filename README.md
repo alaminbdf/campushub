@@ -35,6 +35,24 @@ After seeding demo data (`python manage.py seed_demo_data`), sign in at `/accoun
 
 
 
+---
+
+## 4. Deploy for Free ($0/month on Render + Neon)
+
+1. **Create a Free PostgreSQL Database on Neon (`https://neon.com`):**
+   - Sign up (no credit card required), create a project in **AWS Asia Pacific (Singapore)**, and copy the pooled **Connection String** (`postgresql://...?sslmode=require`).
+2. **Deploy the Web Service on Render (`https://render.com`):**
+   - Push this repository to GitHub (make sure `build.sh`, `render.yaml`, and your latest code are pushed).
+   - In Render Dashboard, click **New → Blueprint**, select your GitHub repository (Render auto-reads `render.yaml`).
+   - Fill in the prompted environment variables (`SECRET_KEY`, `ALLOWED_HOSTS`, and `CSRF_TRUSTED_ORIGINS` are auto-configured on Render via `render.yaml` and `RENDER_EXTERNAL_HOSTNAME`):
+     - `DATABASE_URL`: your Neon PostgreSQL connection string
+     - `EMAIL_HOST_USER`: your Gmail address for sending OTP emails (e.g. `yourname@gmail.com`)
+     - `EMAIL_HOST_PASSWORD`: your 16-character Gmail App Password
+     - `DEFAULT_FROM_EMAIL`: e.g. `CampusHub <yourname@gmail.com>`
+   - Click **Apply**. Render runs `bash build.sh` (installs packages, collects static files, runs migrations, seeds the operational demo accounts and synthetic ML forecast) and starts Gunicorn.
+3. **Free-Tier Reminder:** Render free web services sleep after 15 minutes of inactivity (~1 min cold start on the first visit), and Neon free compute scales to zero after 5 minutes of inactivity.
+
+---
 
 ## 3. How to Contribute (Two-Developer Protected-`main` Workflow)
 
