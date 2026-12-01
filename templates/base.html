@@ -22,7 +22,7 @@
       color: #0f172a;
       margin: 0;
       min-height: 100vh;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
 
     h1, h2, h3, h4, h5, h6, .brand-title {
@@ -36,10 +36,11 @@
       width: 100%;
     }
 
-    /* ================= GLASSY SIDEBAR ================= */
+    /* ================= GLASSY OVERLAY SIDEBAR (HOVER DRAWER) ================= */
     .glass-sidebar {
-      position: sticky;
+      position: fixed;
       top: 0;
+      left: 0;
       height: 100vh;
       width: var(--sidebar-width);
       flex-shrink: 0;
@@ -48,12 +49,20 @@
       padding: 20px 16px;
       color: #f8fafc;
       background:
-        linear-gradient(165deg, rgba(15, 23, 42, 0.90) 0%, rgba(30, 27, 75, 0.88) 52%, rgba(12, 74, 110, 0.88) 100%),
+        linear-gradient(165deg, rgba(15, 23, 42, 0.94) 0%, rgba(30, 27, 75, 0.92) 52%, rgba(12, 74, 110, 0.92) 100%),
         url("https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=900&q=70") center/cover no-repeat;
-      border-right: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 8px 0 32px rgba(15, 23, 42, 0.18);
+      border-right: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: none;
       overflow: hidden;
-      z-index: 1030;
+      z-index: 1050;
+      transform: translateX(calc(-100% - 24px));
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s ease;
+      will-change: transform;
+    }
+
+    .glass-sidebar.open {
+      transform: translateX(0);
+      box-shadow: 16px 0 48px rgba(15, 23, 42, 0.45);
     }
 
     /* Ambient glowing orbs behind sidebar glass */
@@ -93,12 +102,20 @@
     }
 
     /* Brand Header */
+    .sidebar-header-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
     .brand-box {
+      flex: 1;
+      min-width: 0;
       display: flex;
       align-items: center;
       gap: 12px;
       padding: 10px 12px;
-      margin-bottom: 18px;
       border-radius: 16px;
       background: rgba(255, 255, 255, 0.08);
       backdrop-filter: blur(16px);
@@ -107,6 +124,27 @@
       text-decoration: none;
       color: #ffffff;
       box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22);
+    }
+
+    .sidebar-close-btn {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #e2e8f0;
+      font-size: 1.05rem;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+    .sidebar-close-btn:hover {
+      background: rgba(255, 255, 255, 0.20);
+      color: #ffffff;
+      transform: scale(1.05);
     }
 
     .brand-logo {
@@ -314,36 +352,90 @@
       min-width: 0;
       display: flex;
       flex-direction: column;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
 
     .prototype-topbar {
-      background: rgba(15, 23, 42, 0.90);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 1020;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       color: #e2e8f0;
       font-size: 0.78rem;
       padding: 8px 20px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
     }
 
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
     .mobile-menu-btn {
-      display: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 36px;
       background: rgba(255, 255, 255, 0.12);
       border: 1px solid rgba(255, 255, 255, 0.22);
       color: #fff;
-      border-radius: 8px;
-      padding: 4px 10px;
-      font-size: 1rem;
+      border-radius: 10px;
+      padding: 0;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .mobile-menu-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.40);
+      transform: translateY(-1px);
+    }
+
+    .mobile-menu-btn:focus-visible {
+      outline: 2px solid #38bdf8;
+      outline-offset: 2px;
+    }
+
+    .hamburger-lines {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      width: 18px;
+      height: 13px;
+    }
+
+    .hamburger-lines span {
+      display: block;
+      height: 2px;
+      width: 100%;
+      border-radius: 999px;
+      background: #ffffff;
+      transition: transform 0.22s ease, opacity 0.22s ease;
+    }
+
+    .mobile-menu-btn[aria-expanded="true"] .hamburger-lines span:nth-child(1) {
+      transform: translateY(5.5px) rotate(45deg);
+    }
+    .mobile-menu-btn[aria-expanded="true"] .hamburger-lines span:nth-child(2) {
+      opacity: 0;
+    }
+    .mobile-menu-btn[aria-expanded="true"] .hamburger-lines span:nth-child(3) {
+      transform: translateY(-5.5px) rotate(-45deg);
     }
 
     .content-container {
       padding: 24px 28px;
-      max-width: 1400px;
+      max-width: 1480px;
       width: 100%;
       margin: 0 auto;
     }
@@ -356,25 +448,28 @@
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-    /* Mobile responsive drawer */
+    /* Overlay drawer backdrop (all screen sizes) */
     .sidebar-backdrop {
-      display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.48);
       backdrop-filter: blur(4px);
-      z-index: 1025;
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 1040;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.24s ease, visibility 0.24s ease;
+    }
+
+    .sidebar-backdrop.show {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
     }
 
     @media (max-width: 991.98px) {
-      .glass-sidebar {
-        position: fixed;
-        left: calc(-1 * var(--sidebar-width) - 20px);
-        transition: left 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-      }
-      .glass-sidebar.open { left: 0; }
-      .sidebar-backdrop.show { display: block; }
-      .mobile-menu-btn { display: inline-flex; align-items: center; gap: 6px; }
+      .prototype-topbar { padding: 8px 14px; }
       .content-container { padding: 18px 16px; }
     }
   </style>
@@ -385,20 +480,25 @@
 <body>
   <div class="app-shell">
     {% if user.is_authenticated %}
-    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar()"></div>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar(false)"></div>
 
-    <aside class="glass-sidebar" id="glassSidebar">
+    <aside class="glass-sidebar" id="glassSidebar" aria-hidden="true">
       <div class="sidebar-orb sidebar-orb-1" aria-hidden="true"></div>
       <div class="sidebar-orb sidebar-orb-2" aria-hidden="true"></div>
 
       <div class="sidebar-inner">
-        <a href="{% url 'dashboards:home' %}" class="brand-box">
-          <div class="brand-logo"><i class="bi bi-buildings-fill"></i></div>
-          <div>
-            <div class="brand-title">CampusHub</div>
-            <div class="brand-sub">Smart Campus Suite</div>
-          </div>
-        </a>
+        <div class="sidebar-header-row">
+          <a href="{% url 'dashboards:home' %}" class="brand-box">
+            <div class="brand-logo"><i class="bi bi-buildings-fill"></i></div>
+            <div>
+              <div class="brand-title">CampusHub</div>
+              <div class="brand-sub">Smart Campus Suite</div>
+            </div>
+          </a>
+          <button type="button" class="sidebar-close-btn" onclick="toggleSidebar(false)" aria-label="Close navigation menu">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
 
         <div class="nav-section-label">Menu</div>
         <ul class="glass-nav">
@@ -471,10 +571,27 @@
 
     <div class="main-column">
       <header class="prototype-topbar">
-        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleSidebar()" aria-controls="glassSidebar" aria-expanded="false">
-          <i class="bi bi-list"></i><span>Menu</span>
-        </button>
-        <span><strong>Academic Capstone Prototype (DIU Context)</strong></span>
+        <div class="topbar-left">
+          {% if user.is_authenticated %}
+          <button
+            type="button"
+            class="mobile-menu-btn"
+            id="mobileMenuBtn"
+            onclick="toggleSidebar()"
+            aria-controls="glassSidebar"
+            aria-expanded="false"
+            aria-label="Toggle navigation menu"
+            title="Toggle navigation menu"
+          >
+            <span class="hamburger-lines" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </span>
+          </button>
+          {% endif %}
+          <span><strong>Academic Capstone Prototype (DIU Context)</strong></span>
+        </div>
         <span class="d-none d-md-inline">Synthetic prototype data</span>
       </header>
 
@@ -495,15 +612,28 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
-    function toggleSidebar() {
+    function toggleSidebar(forceOpen) {
       const sidebar = document.getElementById('glassSidebar');
       const backdrop = document.getElementById('sidebarBackdrop');
       const button = document.getElementById('mobileMenuBtn');
       if (!sidebar) return;
-      const isOpen = sidebar.classList.toggle('open');
-      if (backdrop) backdrop.classList.toggle('show', isOpen);
-      if (button) button.setAttribute('aria-expanded', String(isOpen));
+      const shouldOpen = typeof forceOpen === 'boolean'
+        ? forceOpen
+        : !sidebar.classList.contains('open');
+      sidebar.classList.toggle('open', shouldOpen);
+      sidebar.setAttribute('aria-hidden', String(!shouldOpen));
+      if (backdrop) backdrop.classList.toggle('show', shouldOpen);
+      if (button) button.setAttribute('aria-expanded', String(shouldOpen));
     }
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        const sidebar = document.getElementById('glassSidebar');
+        if (sidebar && sidebar.classList.contains('open')) {
+          toggleSidebar(false);
+        }
+      }
+    });
   </script>
   {% block extra_js %}{% endblock %}
 </body>
