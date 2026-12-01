@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import json
+import logging
 import secrets
+import urllib.error
 import urllib.request
 from datetime import timedelta
 from email.utils import parseaddr
@@ -12,6 +14,8 @@ from django.core.mail import send_mail
 from django.utils import timezone
 
 from apps.accounts.models import EmailVerificationOTP, User
+
+logger = logging.getLogger(__name__)
 
 
 class OTPCooldownError(Exception):
@@ -49,13 +53,19 @@ def _send_otp_email(*, subject: str, message: str, recipient_email: str) -> None
                 "api-key": brevo_key,
                 "Content-Type": "application/json",
                 "Accept": "application/json",
+                "User-Agent": "CampusHub/1.0",
             },
             method="POST",
         )
         timeout = getattr(settings, "EMAIL_TIMEOUT", 10)
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            if resp.status >= 400:
-                raise RuntimeError(f"Brevo API error: HTTP {resp.status}")
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                if resp.status >= 400:
+                    raise RuntimeError(f"Brevo API error: HTTP {resp.status}")
+        except urllib.error.HTTPError as exc:
+            err_body = exc.read().decode("utf-8", errors="replace")
+            logger.error("Brevo API HTTP %s: %s", exc.code, err_body)
+            raise
         return
 
     send_mail(

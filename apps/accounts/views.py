@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from datetime import datetime, timedelta
 
 from django.conf import settings
@@ -30,6 +31,7 @@ from apps.accounts.permissions import role_required
 
 PENDING_REG_SESSION_KEY = "pending_registration"
 RESET_PASSWORD_SESSION_KEY = "reset_password_user_id"
+logger = logging.getLogger(__name__)
 
 
 def _validate_otp_attempt(
@@ -102,6 +104,7 @@ def register_view(request: HttpRequest) -> HttpResponse:
                     email=pending["email"],
                 )
             except Exception:
+                logger.exception("Failed to send registration OTP email to %s", pending["email"])
                 messages.error(
                     request,
                     "Could not send OTP email right now. Please check email settings and try again.",
@@ -239,6 +242,7 @@ def resend_otp_view(request: HttpRequest) -> HttpResponse:
         except OTPCooldownError as exc:
             messages.warning(request, str(exc))
         except Exception:
+            logger.exception("Failed to resend password reset OTP email to %s", user.email)
             messages.error(request, "Could not send OTP email. Please check email server settings.")
         return redirect("accounts:reset_password")
 
@@ -263,6 +267,7 @@ def resend_otp_view(request: HttpRequest) -> HttpResponse:
             email=pending["email"],
         )
     except Exception:
+        logger.exception("Failed to resend registration OTP email to %s", pending["email"])
         messages.error(request, "Could not send OTP email. Please check email server settings.")
         return redirect("accounts:verify_otp")
 
@@ -308,6 +313,7 @@ def forgot_password_view(request: HttpRequest) -> HttpResponse:
                         f"We sent a 6-digit password reset OTP to {user.email}.",
                     )
                 except Exception:
+                    logger.exception("Failed to send password reset OTP email to %s", user.email)
                     messages.error(
                         request,
                         "Could not send reset OTP right now. Check email settings and click Resend OTP.",
