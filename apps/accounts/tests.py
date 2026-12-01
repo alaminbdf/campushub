@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import json
 import re
 from datetime import timedelta
+from unittest.mock import MagicMock, patch
 
 from django.core import mail
 from django.test import TestCase, override_settings
@@ -277,3 +279,25 @@ class StudentRegistrationAndOTPTests(TestCase):
         self.assertNotContains(resp, "Demo Roles")
         self.assertNotContains(resp, "Quick Demo Access")
         self.assertNotContains(resp, "CampusHub@2026")
+
+    @override_settings(
+        EMAIL_BACKEND="django.core.mail.backends.smtp.EmailBackend",
+        BREVO_API_KEY="xkeysib-test-key",
+        DEFAULT_FROM_EMAIL="CampusHub <dhaka7972@gmail.com>",
+    )
+    def test_brevo_http_api_used_when_brevo_key_configured(self):
+        mock_resp = MagicMock()
+        mock_resp.status = 201
+        mock_cm = MagicMock()
+        mock_cm.__enter__.return_value = mock_resp
+        mock_cm.__exit__.return_value = False
+
+        with patch("urllib.request.urlopen", return_value=mock_cm) as mock_urlopen:
+            resp = self.client.post(reverse("accounts:register"), self._register_payload())
+            self.assertRedirects(resp, reverse("accounts:verify_otp"))
+            self.assertTrue(mock_urlopen.called)
+            req = mock_urlopen.call_args.args[0]
+            self.assertEqual(req.full_url, "https://api.brevo.com/v3/smtp/email")
+            body = json.loads(req.data.decode("utf-8"))
+            self.assertEqual(body["sender"]["email"], "dhaka7972@gmail.com")
+            self.assertEqual(body["to"], [{"email": "alamin@diu.edu.bd"}])

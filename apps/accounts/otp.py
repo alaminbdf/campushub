@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import json
 import secrets
+import urllib.request
 from datetime import timedelta
+from email.utils import parseaddr
 
 from django.conf import settings
 from django.contrib.auth.hashers import make_password
@@ -24,6 +27,46 @@ def generate_otp_code() -> str:
     return f"{secrets.randbelow(1_000_000):06d}"
 
 
+def _send_otp_email(*, subject: str, message: str, recipient_email: str) -> None:
+    """Send OTP via Brevo HTTPS API (for Render free tier) or Django mail backend."""
+    brevo_key = getattr(settings, "BREVO_API_KEY", "").strip()
+    is_test_locmem = getattr(settings, "EMAIL_BACKEND", "").endswith("locmem.EmailBackend")
+
+    if brevo_key and not is_test_locmem:
+        sender_name, sender_email = parseaddr(settings.DEFAULT_FROM_EMAIL)
+        if not sender_email:
+            sender_email = getattr(settings, "EMAIL_HOST_USER", "") or "no-reply@campushub.local"
+        payload = {
+            "sender": {"name": sender_name or "CampusHub", "email": sender_email},
+            "to": [{"email": recipient_email}],
+            "subject": subject,
+            "textContent": message,
+        }
+        req = urllib.request.Request(
+            "https://api.brevo.com/v3/smtp/email",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "api-key": brevo_key,
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+            },
+            method="POST",
+        )
+        timeout = getattr(settings, "EMAIL_TIMEOUT", 10)
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            if resp.status >= 400:
+                raise RuntimeError(f"Brevo API error: HTTP {resp.status}")
+        return
+
+    send_mail(
+        subject=subject,
+        message=message,
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        recipient_list=[recipient_email],
+        fail_silently=False,
+    )
+
+
 def send_registration_otp_email(*, full_name: str, student_id: str, email: str) -> str:
     """Generate and email a 6-digit registration OTP without saving a User row yet."""
     raw_code = generate_otp_code()
@@ -40,12 +83,10 @@ def send_registration_otp_email(*, full_name: str, student_id: str, email: str) 
         f"— CampusHub Team"
     )
 
-    send_mail(
+    _send_otp_email(
         subject="CampusHub — Verify Your DIU Email",
         message=message,
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        recipient_list=[email],
-        fail_silently=False,
+        recipient_email=email,
     )
     return raw_code
 
@@ -100,11 +141,9 @@ def issue_otp(
         f"— CampusHub Team"
     )
 
-    send_mail(
+    _send_otp_email(
         subject=subject,
         message=message,
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        recipient_list=[user.email],
-        fail_silently=False,
+        recipient_email=user.email,
     )
     return otp, raw_code
