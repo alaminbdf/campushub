@@ -325,7 +325,7 @@
       font-size: 0.78rem;
       padding: 8px 20px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      display: flex;
+      display: none;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
@@ -374,6 +374,7 @@
       }
       .glass-sidebar.open { left: 0; }
       .sidebar-backdrop.show { display: block; }
+      .prototype-topbar { display: flex; }
       .mobile-menu-btn { display: inline-flex; align-items: center; gap: 6px; }
       .content-container { padding: 18px 16px; }
     }
@@ -474,8 +475,6 @@
         <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleSidebar()" aria-controls="glassSidebar" aria-expanded="false">
           <i class="bi bi-list"></i><span>Menu</span>
         </button>
-        <span><strong>Academic Capstone Prototype (DIU Context)</strong></span>
-        <span class="d-none d-md-inline">Synthetic prototype data</span>
       </header>
 
       <main class="content-container">
