@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Policy & Workflow Configuration{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div class="d-flex align-items-center gap-3">
+    <span class="avatar-circle" style="width:46px;height:46px;">
+      <i class="bi bi-sliders2-vertical fs-5"></i>
+    </span>
+    <div>
+      <h3 class="mb-0 fw-bold">Policy &amp; Workflow Configuration (FR-ADM-03 / ADM-02)</h3>
+      <small class="text-muted">Live operational thresholds with delegated scope enforcement and immutable audit logging.</small>
+    </div>
+  </div>
+  <span class="badge badge-role">
+    <i class="bi bi-shield-check me-1"></i>{% if is_sysadmin %}Full Admin Scope{% else %}Delegated Library Supervisor Scope{% endif %}
+  </span>
+</div>
+
+<div class="row g-4">
+  <!-- Library Booking Policy -->
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header d-flex justify-content-between align-items-center bg-white">
+        <span class="fw-bold"><i class="bi bi-journal-bookmark-fill me-1 text-success"></i>Library Booking Policy Defaults</span>
+        <span class="small text-muted">Effective: {{ booking_policy.updated_at|date:"Y-m-d H:i" }}</span>
+      </div>
+      <div class="card-body">
+        <div class="alert alert-warning py-2 small">
+          <i class="bi bi-info-circle me-1"></i>Prototype operational defaults (ADR-003) — configurable without redeploying code.
+        </div>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="scope" value="library">
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label class="form-label small fw-semibold">Max Consecutive Sessions (1–6)</label>
+              <input type="number" name="max_consecutive_sessions" min="1" max="6" value="{{ booking_policy.max_consecutive_sessions }}" class="form-control form-control-sm" required>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label small fw-semibold">Check-In Grace Window (5–60 min)</label>
+              <input type="number" name="checkin_grace_minutes" min="5" max="60" value="{{ booking_policy.checkin_grace_minutes }}" class="form-control form-control-sm" required>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label small fw-semibold">Group Invite Expiry (5–180 min)</label>
+              <input type="number" name="invite_expiry_minutes" min="5" max="180" value="{{ booking_policy.invite_expiry_minutes }}" class="form-control form-control-sm" required>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label small fw-semibold">Max Daily Cancel/Rebooks (1–10)</label>
+              <input type="number" name="max_daily_cancellations" min="1" max="10" value="{{ booking_policy.max_daily_cancellations }}" class="form-control form-control-sm" required>
+            </div>
+            <div class="col-12">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="allow_multiple_bookings_per_day" id="allowMultiChk" {% if booking_policy.allow_multiple_bookings_per_day %}checked{% endif %}>
+                <label class="form-check-label small fw-semibold" for="allowMultiChk">Allow multiple separate confirmed bookings on the same operational day</label>
+              </div>
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold">Change Reason (Audit Log)</label>
+              <input type="text" name="reason" class="form-control form-control-sm" placeholder="e.g., Exam-week library policy adjustment" required>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-sm btn-indigo mt-3 w-100">
+            <i class="bi bi-save me-1"></i>Save Library Booking Policy
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- System-Wide Governance Policy -->
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header d-flex justify-content-between align-items-center bg-white">
+        <span class="fw-bold"><i class="bi bi-gear-wide-connected me-1 text-primary"></i>System, Upload &amp; Retention Settings</span>
+        <span class="small text-muted">Effective: {{ system_policy.updated_at|date:"Y-m-d H:i" }}</span>
+      </div>
+      <div class="card-body">
+        {% if is_sysadmin %}
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="scope" value="system">
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label class="form-label small fw-semibold">Max Attachment Size (1–20 MB)</label>
+              <input type="number" name="max_attachment_mb" min="1" max="20" value="{{ system_policy.max_attachment_mb }}" class="form-control form-control-sm" required>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label small fw-semibold">ML Forecast Horizon (1–14 days)</label>
+              <input type="number" name="forecast_horizon_days" min="1" max="14" value="{{ system_policy.forecast_horizon_days }}" class="form-control form-control-sm" required>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label small fw-semibold">Audit Log Retention (30–3650 days)</label>
+              <input type="number" name="audit_retention_days" min="30" max="3650" value="{{ system_policy.audit_retention_days }}" class="form-control form-control-sm" required>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label small fw-semibold">Notification Retention (7–730 days)</label>
+              <input type="number" name="notification_retention_days" min="7" max="730" value="{{ system_policy.notification_retention_days }}" class="form-control form-control-sm" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold">Campus System Notice Banner (Optional)</label>
+              <input type="text" name="system_notice" value="{{ system_policy.system_notice }}" class="form-control form-control-sm" placeholder="Leave empty for normal operations">
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold">Change Reason (Audit Log)</label>
+              <input type="text" name="reason" class="form-control form-control-sm" placeholder="e.g., Updated upload quota" required>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-sm btn-indigo mt-3 w-100">
+            <i class="bi bi-shield-lock me-1"></i>Save System Policy
+          </button>
+        </form>
+        {% else %}
+        <div class="alert alert-secondary small mb-3">
+          <i class="bi bi-lock-fill me-1"></i><strong>Read-Only (ADM-02 Alt 1.a):</strong> System-wide retention and file-size parameters require <code>SYSTEM_ADMIN</code> privileges.
+        </div>
+        <ul class="list-group list-group-flush small">
+          <li class="list-group-item d-flex justify-content-between px-0"><span>Max Attachment Upload Size</span><strong>{{ system_policy.max_attachment_mb }} MB</strong></li>
+          <li class="list-group-item d-flex justify-content-between px-0"><span>Default ML Forecast Horizon</span><strong>{{ system_policy.forecast_horizon_days }} days</strong></li>
+          <li class="list-group-item d-flex justify-content-between px-0"><span>Audit Retention Window</span><strong>{{ system_policy.audit_retention_days }} days</strong></li>
+          <li class="list-group-item d-flex justify-content-between px-0"><span>Notification Retention Window</span><strong>{{ system_policy.notification_retention_days }} days</strong></li>
+        </ul>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

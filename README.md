@@ -1,63 +1,68 @@
 # CampusHub — Centralized Campus Service Management System
 
-> **Academic Capstone Prototype** modelled around Daffodil International University (DIU). This project uses clearly labelled synthetic prototype data and is **not** an institutionally approved DIU production system. Locker registration and management are explicitly excluded per project scope.
+> **Academic Capstone Prototype** modelled in the operational context of **Daffodil International University (DIU)**. This system uses clearly labeled synthetic prototype data alongside anonymized operational aggregates and is **not** an official DIU production system. Per Software Requirements Specification (SRS) scope boundaries, **there is no Faculty role** and **Locker registration/management is excluded**.
 
 **Team & Maintainers**
-- **Abdullah Al Shahriar Shobuj** ([@Shahriar-786](https://github.com/Shahriar-786)) — Library Domain, Concurrency & Reservation Engine, Mandatory ML Demand Forecasting
-- **Md Alamin** ([@alaminbdf](https://github.com/alaminbdf)) — Core Foundation, Custom User & 9-Role RBAC, Audit & Notifications, Lost & Found, Facility Ticketing, CI/CD & Free Hosting
+- **Abdullah Al Shahriar Shobuj** ([@Shahriar-786](https://github.com/Shahriar-786)) — Library Seat & Group Reservation Engine, Concurrency & Anti-Proxy Controls, Staff/Supervisor Operations Console, Hybrid ML Demand Forecasting
+- **Md Alamin** ([@alaminbdf](https://github.com/alaminbdf)) — Custom UUID User & 9-Role RBAC, Email OTP Auth, Immutable Audit & Cross-Module Notifications, Lost & Found Verification, Queue-Isolated Facility Ticketing, IT Ops & Role Dashboards
 
 ---
 
-## 1. Architecture & Approved Decisions (ADRs)
-- **ADR-001 (`docs/decisions/ADR-001-architecture-choice.md`):** Django 5.2 LTS + Python 3.13 modular monolith (11 Django apps), PostgreSQL, Django Templates + HTMX + Bootstrap 5, Chart.js, pandas + scikit-learn.
-- **ADR-002 (`docs/decisions/ADR-002-hosting-choice.md`):** $0 Free Hosting via **Render Free Web Service** (Singapore region) + **Neon Free PostgreSQL** (serverless Postgres, 1 GB storage, no 30-day DB expiry).
-- **ADR-003 (`docs/decisions/ADR-003-library-policy-decisions.md`):** Configurable prototype defaults stored in `BookingPolicyVersion` (seat-level selection inside zones, `Asia/Dhaka` operational day, max 2 consecutive sessions, no second booking same day, all-or-nothing group consent with 30-minute expiry, 15-minute check-in grace period).
+## 1. Architecture & Codebase Layout
+
+- **Framework & Runtime:** Django 5.2 LTS (`campushub/settings.py`, `campushub/urls.py`, `campushub/wsgi.py`), SQLite locally / PostgreSQL via `dj-database-url`, WhiteNoise static serving, Gunicorn.
+- **Frontend:** Server-rendered Django Templates + Bootstrap 5.3 + Bootstrap Icons + Chart.js (`templates/base.html`) + procedural 3D Isometric SVG Library Floorplan (`templates/library/index.html`).
+- **Machine Learning:** `pandas` + `scikit-learn` (`RandomForestRegressor`) time-aware 80/20 holdout pipeline evaluated against a weekday-slot historical mean naive baseline (`apps/forecasting/ml_pipeline.py`).
+- **6 Modular Django Apps (`apps/`):**
+  1. `apps.accounts` — Custom UUID `User` (`institutional_id`, `email_verified`, `OperationalRole` with exact 9 roles), `@diu.edu.bd` registration & password-reset OTP (`EmailVerificationOTP`), append-only `AuditEvent` (`log_audit`), `Notification` (`notify_user`), `SystemPolicy`, `TechnicalIncident`, and `@role_required` RBAC decorator.
+  2. `apps.library` — `LibraryZone`, `LibrarySeat`, `LibrarySession`, `SeatClosure`, `BookingPolicy`, `Reservation` (with `invite_expires_at`), `AttendeeSessionAllocation` (deterministic `User -> LibrarySession -> LibrarySeat` row locking, multi-attendee consent, anti-proxy `A↔B` guard, reservation modification, anti-manipulation cancel/rebook cap, two-stage no-show release & hold exceptions, supervisor audited override).
+  3. `apps.lost_found` — `LostFoundReport` (`public_summary` vs. restricted `private_details` + validated attachments), `PotentialMatch` (`is_verified_ownership=False`, manual + automated keyword/category lead suggestions), `OwnershipClaim` (restricted proof files + security escalation), `ItemHandover`, and `LostFoundTransition`.
+  4. `apps.facilities` — `FacilityTicket` and `TicketTransition` with strict `IT_STAFF` (`EQUIPMENT`) vs. `UTILITY_STAFF` (`FACILITY`) queue & assignee isolation, accept/reject assignment, student `NEEDS_INFO` clarification loop, reopen tracking, and validated attachments.
+  5. `apps.forecasting` — `ForecastRun` and `ForecastPrediction` hybrid pipeline blending anonymized `(zone_id, date, slot_order)` booking counts with labeled synthetic baseline history when real operational days are `< 14`.
+  6. `apps.dashboards` — 9 role-scoped KPI workbenches (`/`), RBAC-checked & audited CSV exports (`/export/<report_kind>/`), `/health/` probe, and idempotent `seed_demo_data` command.
 
 ---
 
-## 2. Role-Based Usage Guide (All 9 Operational Roles)
+## 2. Role-Based Usage Guide (Exact 9 Operational Roles)
 
-After seeding demo data (`python manage.py seed_demo_data`), sign in at `/accounts/login/` using any of the 9 role accounts below (all demo passwords: **`CampusHub@2026`**):
+Run `python manage.py migrate` and `python manage.py seed_demo_data`, then sign in at `/accounts/login/` using either the **Institutional ID** or **Username** below (all seeded demo accounts share password **`CampusHub@2026`**):
 
-| Role | Demo Account ID | Where to Go & What You Can Do |
-|---|---|---|
-| **1. Student** | `DIU-STU-001` & `DIU-STU-002` | Browse live seat availability (`/library/availability/`), create individual or group bookings (`/reservations/book/`), accept/decline group invitations (`/reservations/my/`), check in, submit Lost & Found reports/claims (`/lost-found/`), and report Facility/Equipment tickets (`/facilities/`). Use both accounts to test group consent and anti-proxy (`A↔B`) loophole blocking. |
-| **2. Library Staff** | `DIU-LIB-001` | View daily reservations, perform staff check-ins, run the transactional no-show release sweep (`/reservations/staff/operations/`), and create temporary zone/seat closures (`/library/closures/`). |
-| **3. Library Supervisor** | `DIU-SUP-001` | Everything Library Staff can do, plus audited supervisor overrides (mandatory written reason), re-running the ML demand forecast pipeline (`/forecasting/`), and viewing library-scoped audit logs (`/audit/`). |
-| **4. Lost & Found Reviewer** | `DIU-LFR-001` | Screen submitted reports, view restricted `private_details`, approve/reject/escalate ownership claims, and record chain-of-custody handovers before closing cases (`/lost-found/`). |
-| **5. Security Officer** | `DIU-SEC-001` | View **only** disputed or suspicious Lost & Found cases explicitly escalated and assigned to them, and assist with verified handovers (`/lost-found/`). |
-| **6. IT Staff** | `DIU-IT-001` | Triage, work on, add timestamped logs, escalate, and resolve tickets strictly in the **IT Equipment / Network** queue (`/facilities/`), plus inspect operational audit trails (`/audit/`). |
-| **7. Utility Staff** | `DIU-UTL-001` | Triage, work on, add maintenance notes, resolve (with mandatory completion note), and reopen tickets strictly in the **Utility / Maintenance** queue (`/facilities/`). |
-| **8. Management Officer** | `DIU-MGT-001` | View aggregate cross-module KPIs on the home dashboard (`/`), inspect ML demand vs. capacity forecasts (`/forecasting/`), and oversee facility tickets and audit summaries without exposing unnecessary personal data. |
-| **9. System Administrator** | `DIU-ADM-001` | Manage user accounts and role assignments (`/accounts/admin/users/` — with self-escalation and last-admin lockout guards), configure system settings, and inspect full immutable audit logs (`/audit/`). |
-
----
-
-
+| # | Operational Role | Institutional ID | Username | Primary Routes & Capabilities |
+|---|---|---|---|---|
+| 1 | **Student** | `STU-2026-001`<br>`STU-2026-002`<br>`STU-2026-003` | `student1`<br>`student2`<br>`student3` | Browse 3D seat availability & separated ML crowd badges (`/library/`), create individual or multi-student group bookings, accept/decline expiring invites, self check-in, modify/cancel reservations, file/clarify/withdraw Lost & Found reports & claims (`/lost-found/`), and submit/clarify/reopen Facility/Equipment tickets (`/facilities/`). |
+| 2 | **Library Staff** | `LIB-STAFF-01` | `libstaff` | Inspect daily schedule & attendee roster (`/library/`), perform staff check-ins, place late-arrival hold exceptions, run two-stage no-show identification & seat release sweeps, and close/reopen seats or zones with conflict detection. Read-only access to `/forecasting/`. |
+| 3 | **Library Supervisor** | `LIB-SUP-01` | `libsuper` | All Library Staff capabilities plus audited supervisor quota overrides (`/library/`), delegated Library Booking Policy configuration (`/accounts/admin/policies/`), triggering ML forecast retraining (`/forecasting/`), and exporting library utilization/audit CSVs. |
+| 4 | **Lost & Found Reviewer** | `LF-REV-01` | `lfreviewer` | Search/filter & screen submitted reports (`/lost-found/`), inspect restricted `private_details` and proof attachments, review auto-suggested `PotentialMatch` leads, verify/reject/request-proof/escalate `OwnershipClaim`s, and record `ItemHandover` before closing cases. |
+| 5 | **Security Officer** | `SEC-OFF-01` | `security` | Strictly zero-leakage access (`/lost-found/` and `/`) to **only** disputed `OwnershipClaim`s explicitly escalated and assigned to them, plus verified custody handovers. |
+| 6 | **IT Staff** | `IT-STAFF-01` | `itstaff` | Accept/reject/resolve tickets strictly in the `EQUIPMENT` queue (`/facilities/`), monitor DB latency/integrity, manage `TechnicalIncident`s & security escalations, export prototype JSON snapshots (`/accounts/ops/health/`), and trigger ML forecasts (`/forecasting/`). |
+| 7 | **Utility Staff** | `UT-STAFF-01` | `utility` | Accept/reject, request clarification, log repair notes/attachments, and resolve tickets strictly in the `FACILITY` maintenance queue (`/facilities/`). |
+| 8 | **Management Officer** | `MGT-OFF-01` | `manager` | View privacy-safe aggregate cross-module KPIs, Chart.js utilization vs. demand analytics, and recurring fault hotspots (`/`), triage/assign facility tickets across queues (`/facilities/`), inspect `/forecasting/`, and export audited KPI/utilization CSVs. |
+| 9 | **System Administrator** | `ADM-SYS-01` | `sysadmin` | Provision accounts across all 9 roles and manage active status with last-admin lockout protection (`/accounts/admin/users/`), configure both Library and System policies (`/accounts/admin/policies/`), access IT Ops & backups (`/accounts/ops/health/`), and export immutable audit trails. |
 
 ---
 
-## 4. Deploy for Free ($0/month on Render + Neon)
+## 3. Local Setup, Seeding & Automated Test Suite
 
-1. **Create a Free PostgreSQL Database on Neon (`https://neon.com`):**
-   - Sign up (no credit card required), create a project in **AWS Asia Pacific (Singapore)**, and copy the pooled **Connection String** (`postgresql://...?sslmode=require`).
-2. **Deploy the Web Service on Render (`https://render.com`):**
-   - Push this repository to GitHub (make sure `build.sh`, `render.yaml`, and your latest code are pushed).
-   - In Render Dashboard, click **New → Blueprint**, select your GitHub repository (Render auto-reads `render.yaml`).
-   - Fill in the prompted environment variables (`SECRET_KEY`, `ALLOWED_HOSTS`, and `CSRF_TRUSTED_ORIGINS` are auto-configured on Render via `render.yaml` and `RENDER_EXTERNAL_HOSTNAME`):
-     - `DATABASE_URL`: your Neon PostgreSQL connection string
-     - `EMAIL_HOST_USER`: your Gmail address for sending OTP emails (e.g. `yourname@gmail.com`)
-     - `EMAIL_HOST_PASSWORD`: your 16-character Gmail App Password
-     - `DEFAULT_FROM_EMAIL`: e.g. `CampusHub <yourname@gmail.com>`
-   - Click **Apply**. Render runs `bash build.sh` (installs packages, collects static files, runs migrations, seeds the operational demo accounts and synthetic ML forecast) and starts Gunicorn.
-3. **Free-Tier Reminder:** Render free web services sleep after 15 minutes of inactivity (~1 min cold start on the first visit), and Neon free compute scales to zero after 5 minutes of inactivity.
+```bash
+# 1. Install dependencies
+pip install -r requirements.txt
+
+# 2. Apply migrations & seed idempotent demo data
+python manage.py migrate
+python manage.py seed_demo_data
+
+# 3. Run the full SRS automated test suite (Django test runner or pytest)
+python manage.py test
+pytest -q
+
+# 4. Start local development server
+python manage.py runserver
+```
 
 ---
 
-## 3. How to Contribute (Two-Developer Protected-`main` Workflow)
+## 4. Free Deployment Blueprint (`render.yaml` + `build.sh`)
 
-1. Never push directly to `main`. Create a short-lived branch (`feature/<issue>-short-name` or `fix/<issue>-short-name`).
-2. Follow `SEQUENTIAL_COMMIT_GUIDE.md` so **Abdullah Al Shahriar Shobuj (`Shahriar-786`)** and **Md Alamin (`alaminbdf`)** alternate commits cleanly across their respective modules.
-3. Run `ruff check .` and `pytest -q` before opening a Pull Request using `.github/PULL_REQUEST_TEMPLATE.md`.
-4. Every PR must pass GitHub Actions CI (PostgreSQL 17 tests, migration check, lint) and receive 1 review from the other teammate before squash-merging.
-5. Update `CONTRIBUTION_JOURNAL.md` whenever a new feature or fix is merged.
+1. Provision a free serverless PostgreSQL database (e.g., **Neon** in Singapore) and copy `DATABASE_URL`.
+2. Deploy to **Render Free Web Service** using `render.yaml` (`buildCommand: bash build.sh`, `healthCheckPath: /health/`).
+3. Configure `DATABASE_URL` and optional OTP email credentials (`BREVO_API_KEY` or `EMAIL_HOST_USER` + `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL`). Render automatically runs `bash build.sh` (`collectstatic`, `migrate`, `seed_demo_data`) and serves `campushub.wsgi:application` via Gunicorn.

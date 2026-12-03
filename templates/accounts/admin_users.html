@@ -78,13 +78,67 @@
 
 {% block content %}
 <!-- Page header -->
-<div class="d-flex align-items-center gap-3 mb-4 adm-rise adm-rise-1">
-  <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0 adm-hero-icon" style="width:46px;height:46px;">
-    <i class="bi bi-shield-lock-fill fs-5"></i>
-  </span>
-  <div>
-    <h3 class="mb-0 fw-bold">Account, RBAC Role Governance &amp; Append-Only Audit Log</h3>
-    <small class="text-muted"><i class="bi bi-person-gear me-1"></i>Manage operational accounts, enforce role-based access, and review the immutable audit trail.</small>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 adm-rise adm-rise-1">
+  <div class="d-flex align-items-center gap-3">
+    <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0 adm-hero-icon" style="width:46px;height:46px;">
+      <i class="bi bi-shield-lock-fill fs-5"></i>
+    </span>
+    <div>
+      <h3 class="mb-0 fw-bold">Account, RBAC Role Governance &amp; Append-Only Audit Log</h3>
+      <small class="text-muted"><i class="bi bi-person-gear me-1"></i>Provision operational accounts across all 9 roles, manage access, and inspect the immutable audit trail.</small>
+    </div>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'accounts:policy_config' %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-sliders2-vertical me-1"></i>Policies</a>
+    <a href="{% url 'accounts:ops_health' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-heart-pulse me-1"></i>IT Ops &amp; Health</a>
+  </div>
+</div>
+
+<!-- Provision new operational account (ADM-01 / FR-ADM-01) -->
+<div class="card border-0 shadow-sm mb-4 adm-rise adm-rise-1 adm-card">
+  <div class="card-header d-flex align-items-center gap-2">
+    <i class="bi bi-person-plus-fill" style="color:var(--ch-primary);"></i>
+    <span>Provision Operational User Account (FR-ADM-01 / ADM-01)</span>
+    <span class="badge badge-role ms-auto">Exact 9 SRS Roles</span>
+  </div>
+  <div class="card-body">
+    <form method="post" action="{% url 'accounts:admin_create_user' %}" class="row g-2 align-items-end">
+      {% csrf_token %}
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold mb-1">Institutional ID</label>
+        <input name="institutional_id" class="form-control form-control-sm" placeholder="e.g., LIB-STAFF-02" required>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold mb-1">Username</label>
+        <input name="username" class="form-control form-control-sm" placeholder="e.g., libstaff2">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold mb-1">Full Name</label>
+        <input name="full_name" class="form-control form-control-sm" placeholder="Full Name" required>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold mb-1">Email</label>
+        <input name="email" type="email" class="form-control form-control-sm" placeholder="staff@diu.edu.bd" required>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold mb-1">Operational Role</label>
+        <select name="role" class="form-select form-select-sm" required>
+          {% for code, label in roles %}
+          <option value="{{ code }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold mb-1">Initial Password</label>
+        <input name="password" type="password" class="form-control form-control-sm" placeholder="Min 8 chars" required>
+      </div>
+      <div class="col-md-9 mt-2">
+        <input name="reason" class="form-control form-control-sm" placeholder="Audit reason (e.g., Departmental onboarding)">
+      </div>
+      <div class="col-md-3 mt-2">
+        <button type="submit" class="btn btn-sm btn-indigo w-100"><i class="bi bi-person-check-fill me-1"></i>Create Account</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -152,7 +206,19 @@
     <span class="badge adm-audit-badge rounded-pill ms-auto"><i class="bi bi-lock-fill me-1"></i>Append-Only</span>
   </div>
   <div class="card-body p-0">
-    <p class="text-muted small mb-0 px-3 pt-3"><i class="bi bi-info-circle me-1"></i>Records are append-only and protected from modification or deletion.</p>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 px-3 pt-3 pb-2">
+      <p class="text-muted small mb-0"><i class="bi bi-info-circle me-1"></i>Records are append-only and protected from modification or deletion.</p>
+      <form method="get" class="d-flex gap-2 align-items-center">
+        <select name="module" class="form-select form-select-sm" style="width:150px;">
+          <option value="">All Modules</option>
+          {% for m in audit_modules %}
+          <option value="{{ m }}" {% if module_filter == m %}selected{% endif %}>{{ m }}</option>
+          {% endfor %}
+        </select>
+        <input name="action" value="{{ action_filter }}" class="form-control form-control-sm" placeholder="Filter action..." style="width:160px;">
+        <button class="btn btn-sm btn-outline-dark">Filter</button>
+      </form>
+    </div>
     <div class="table-responsive">
       <table class="table table-sm table-hover small mb-0 adm-table adm-audit-table">
         <thead>

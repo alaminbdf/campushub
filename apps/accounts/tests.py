@@ -6,11 +6,19 @@ from datetime import timedelta
 from unittest.mock import MagicMock, patch
 
 from django.core import mail
+from django.core.exceptions import PermissionDenied
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.accounts.models import OperationalRole, User
+from apps.accounts.models import (
+    AuditEvent,
+    OperationalRole,
+    SystemPolicy,
+    TechnicalIncident,
+    User,
+    log_audit,
+)
 from apps.accounts.views import PENDING_REG_SESSION_KEY
 
 
@@ -301,3 +309,189 @@ class StudentRegistrationAndOTPTests(TestCase):
             body = json.loads(req.data.decode("utf-8"))
             self.assertEqual(body["sender"]["email"], "dhaka7972@gmail.com")
             self.assertEqual(body["to"], [{"email": "alamin@diu.edu.bd"}])
+
+
+class AdminGovernanceAndSecurityTests(TestCase):
+    """Covers TC-ADM-001, ADM-01, ADM-02, OPS-01/02, and NFR-SEC-03 AuditEvent immutability."""
+
+    def setUp(self) -> None:
+        self.sysadmin = User.objects.create_user(
+            username="adm_main",
+            institutional_id="ADM-001",
+            email="adm001@diu.edu.bd",
+            password="CampusStrong#2026",
+            role=OperationalRole.SYSTEM_ADMIN,
+            is_active=True,
+            email_verified=True,
+        )
+        self.student = User.objects.create_user(
+            username="stu_rbac",
+            institutional_id="901-11-901",
+            email="stu901@diu.edu.bd",
+            password="CampusStrong#2026",
+            role=OperationalRole.STUDENT,
+            is_active=True,
+            email_verified=True,
+        )
+        self.lib_supervisor = User.objects.create_user(
+            username="sup_rbac",
+            institutional_id="LIB-SUP-50",
+            email="sup50@diu.edu.bd",
+            password="CampusStrong#2026",
+            role=OperationalRole.LIBRARY_SUPERVISOR,
+            is_active=True,
+            email_verified=True,
+        )
+        self.it_staff = User.objects.create_user(
+            username="it_ops",
+            institutional_id="IT-OPS-01",
+            email="itops@diu.edu.bd",
+            password="CampusStrong#2026",
+            role=OperationalRole.IT_STAFF,
+            is_active=True,
+            email_verified=True,
+        )
+
+    def test_exact_nine_operational_roles_and_no_faculty_role(self):
+        role_codes = [code for code, _ in OperationalRole.choices]
+        self.assertEqual(len(role_codes), 9)
+        self.assertNotIn("FACULTY", role_codes)
+
+    def test_tc_adm_001_student_denied_admin_staff_ops_and_export_endpoints(self):
+        self.client.force_login(self.student)
+        protected_get_urls = [
+            reverse("accounts:admin_users"),
+            reverse("accounts:policy_config"),
+            reverse("accounts:ops_health"),
+            reverse("accounts:ops_backup_export"),
+            reverse("forecasting:index"),
+            reverse("dashboards:export_csv", args=["audit-logs"]),
+        ]
+        for url in protected_get_urls:
+            resp = self.client.get(url)
+            self.assertEqual(resp.status_code, 403, f"Expected 403 for student on {url}")
+
+    def test_admin_account_provisioning_and_last_admin_lockout_guard(self):
+        self.client.force_login(self.sysadmin)
+
+        # Provision a new Library Staff user (FR-ADM-01 / ADM-01)
+        create_resp = self.client.post(
+            reverse("accounts:admin_create_user"),
+            {
+                "institutional_id": "LIB-STF-22",
+                "username": "libstaff22",
+                "full_name": "Rima Akter",
+                "email": "rima.lib@diu.edu.bd",
+                "role": OperationalRole.LIBRARY_STAFF,
+                "password": "StrongStaffPassword#2026",
+                "reason": "New semester library staffing",
+            },
+        )
+        self.assertEqual(create_resp.status_code, 302)
+        created_user = User.objects.get(institutional_id="LIB-STF-22")
+        self.assertEqual(created_user.role, OperationalRole.LIBRARY_STAFF)
+        self.assertTrue(
+            AuditEvent.objects.filter(
+                action="ACCOUNT_CREATED", target_id=str(created_user.id)
+            ).exists()
+        )
+
+        # Attempting to demote or disable the ONLY active System Admin MUST be blocked
+        self.client.post(
+            reverse("accounts:admin_users"),
+            {
+                "user_id": str(self.sysadmin.id),
+                "role": OperationalRole.STUDENT,
+                "reason": "Accidental self-demotion",
+            },
+        )
+        self.sysadmin.refresh_from_db()
+        self.assertEqual(self.sysadmin.role, OperationalRole.SYSTEM_ADMIN)
+        self.assertTrue(self.sysadmin.is_active)
+
+    def test_adm_02_delegated_policy_scope_enforced(self):
+        # Library Supervisor can update library booking policy
+        self.client.force_login(self.lib_supervisor)
+        ok_resp = self.client.post(
+            reverse("accounts:policy_config"),
+            {
+                "scope": "library",
+                "max_consecutive_sessions": 3,
+                "checkin_grace_minutes": 20,
+                "invite_expiry_minutes": 45,
+                "max_daily_cancellations": 3,
+                "reason": "Exam week extended study sessions",
+            },
+        )
+        self.assertEqual(ok_resp.status_code, 302)
+        self.assertTrue(AuditEvent.objects.filter(action="BOOKING_POLICY_UPDATED").exists())
+
+        # Library Supervisor attempting to edit system-wide settings MUST get 403 (ADM-02 Alt 1.a)
+        forbidden_resp = self.client.post(
+            reverse("accounts:policy_config"),
+            {
+                "scope": "system",
+                "max_attachment_mb": 10,
+                "audit_retention_days": 365,
+                "notification_retention_days": 90,
+                "forecast_horizon_days": 5,
+                "reason": "Unauthorized scope attempt",
+            },
+        )
+        self.assertEqual(forbidden_resp.status_code, 403)
+
+        # System Admin CAN update system policy
+        self.client.force_login(self.sysadmin)
+        sys_resp = self.client.post(
+            reverse("accounts:policy_config"),
+            {
+                "scope": "system",
+                "max_attachment_mb": 8,
+                "audit_retention_days": 730,
+                "notification_retention_days": 120,
+                "forecast_horizon_days": 4,
+                "system_notice": "Scheduled Sunday maintenance window",
+                "reason": "Updated governance retention",
+            },
+        )
+        self.assertEqual(sys_resp.status_code, 302)
+        self.assertEqual(SystemPolicy.get_active().max_attachment_mb, 8)
+
+    def test_nfr_sec_03_audit_event_immutability(self):
+        ev = log_audit(
+            actor=self.sysadmin,
+            module="accounts",
+            action="TEST_EVENT",
+            target_type="User",
+            target_id=self.sysadmin.id,
+        )
+        ev.reason = "Tampered reason"
+        with self.assertRaises(PermissionDenied):
+            ev.save()
+        with self.assertRaises(PermissionDenied):
+            ev.delete()
+
+    def test_ops_01_and_02_it_health_incidents_and_json_backup(self):
+        self.client.force_login(self.it_staff)
+        health_page = self.client.get(reverse("accounts:ops_health"))
+        self.assertEqual(health_page.status_code, 200)
+
+        # Open security-flagged technical incident
+        self.client.post(
+            reverse("accounts:ops_incident_create"),
+            {
+                "title": "Repeated failed login burst from lab subnet",
+                "affected_module": "accounts",
+                "severity": "HIGH",
+                "diagnosis_notes": "Rate spike observed",
+                "is_security_related": "on",
+            },
+        )
+        inc = TechnicalIncident.objects.get()
+        self.assertEqual(inc.status, TechnicalIncident.Status.ESCALATED_SECURITY)
+
+        # Export JSON operational backup snapshot (OPS-02)
+        backup_resp = self.client.get(reverse("accounts:ops_backup_export"))
+        self.assertEqual(backup_resp.status_code, 200)
+        self.assertEqual(backup_resp["Content-Type"], "application/json")
+        self.assertTrue(AuditEvent.objects.filter(action="SYSTEM_BACKUP_EXPORTED").exists())

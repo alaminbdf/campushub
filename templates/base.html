@@ -14,6 +14,38 @@
       --sidebar-width: 268px;
       --canvas-bg: #f3f5fb;
       --glass-border: rgba(255, 255, 255, 0.14);
+      --ch-primary: #4f46e5;
+      --ch-primary-soft: #eef2ff;
+      --ch-font-display: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .btn-indigo {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      border: none;
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+    }
+    .btn-indigo:hover {
+      background: linear-gradient(135deg, #4338ca, #4f46e5);
+      color: #ffffff;
+    }
+    .badge-role {
+      background: #eef2ff;
+      color: #4338ca;
+      border: 1px solid #c7d2fe;
+      font-weight: 600;
+      border-radius: 999px;
+      padding: 0.35rem 0.75rem;
+    }
+    .avatar-circle {
+      border-radius: 14px;
+      background: linear-gradient(135deg, #4f46e5, #06b6d4);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
     }
 
     body {
@@ -532,7 +564,7 @@
             </a>
           </li>
           {% endif %}
-          {% if user.role in 'STUDENT,LIBRARY_STAFF,LIBRARY_SUPERVISOR,MANAGEMENT_OFFICER,IT_STAFF,SYSTEM_ADMIN' %}
+          {% if user.role in 'LIBRARY_STAFF,LIBRARY_SUPERVISOR,MANAGEMENT_OFFICER,IT_STAFF,SYSTEM_ADMIN' %}
           <li>
             <a class="glass-nav-link mod-forecast {% if request.resolver_match.app_name == 'forecasting' %}active{% endif %}" href="{% url 'forecasting:index' %}">
               <span class="nav-icon-badge"><i class="bi bi-graph-up-arrow"></i></span>
@@ -540,14 +572,39 @@
             </a>
           </li>
           {% endif %}
-          {% if user.role == 'SYSTEM_ADMIN' %}
+          {% if user.role in 'LIBRARY_SUPERVISOR,SYSTEM_ADMIN' %}
           <li>
-            <a class="glass-nav-link mod-admin {% if request.resolver_match.app_name == 'accounts' %}active{% endif %}" href="{% url 'accounts:admin_users' %}">
-              <span class="nav-icon-badge"><i class="bi bi-shield-lock-fill"></i></span>
-              <span>Admin & Audit</span>
+            <a class="glass-nav-link mod-admin {% if request.resolver_match.url_name == 'policy_config' %}active{% endif %}" href="{% url 'accounts:policy_config' %}">
+              <span class="nav-icon-badge"><i class="bi bi-sliders2-vertical"></i></span>
+              <span>Policy Config</span>
             </a>
           </li>
           {% endif %}
+          {% if user.role in 'IT_STAFF,SYSTEM_ADMIN' %}
+          <li>
+            <a class="glass-nav-link mod-forecast {% if request.resolver_match.url_name == 'ops_health' %}active{% endif %}" href="{% url 'accounts:ops_health' %}">
+              <span class="nav-icon-badge"><i class="bi bi-heart-pulse-fill"></i></span>
+              <span>IT Ops &amp; Health</span>
+            </a>
+          </li>
+          {% endif %}
+          {% if user.role == 'SYSTEM_ADMIN' %}
+          <li>
+            <a class="glass-nav-link mod-admin {% if request.resolver_match.url_name == 'admin_users' %}active{% endif %}" href="{% url 'accounts:admin_users' %}">
+              <span class="nav-icon-badge"><i class="bi bi-shield-lock-fill"></i></span>
+              <span>Admin &amp; Audit</span>
+            </a>
+          </li>
+          {% endif %}
+          <li>
+            <a class="glass-nav-link mod-dashboard {% if request.resolver_match.url_name == 'notifications' %}active{% endif %}" href="{% url 'accounts:notifications' %}">
+              <span class="nav-icon-badge"><i class="bi bi-bell-fill"></i></span>
+              <span class="flex-grow-1">Notifications</span>
+              {% if unread_notification_count %}
+              <span class="badge rounded-pill bg-danger">{{ unread_notification_count }}</span>
+              {% endif %}
+            </a>
+          </li>
         </ul>
 
         <div class="sidebar-user-card">
@@ -592,10 +649,72 @@
           {% endif %}
           <span><strong>Academic Capstone Prototype (DIU Context)</strong></span>
         </div>
-        <span class="d-none d-md-inline">Synthetic prototype data</span>
+        <div class="d-flex align-items-center gap-3">
+          <span class="d-none d-md-inline">Synthetic prototype data</span>
+          {% if user.is_authenticated %}
+          <div class="dropdown">
+            <button
+              class="btn btn-sm position-relative d-inline-flex align-items-center gap-1 text-light"
+              style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.22);border-radius:10px;padding:4px 10px;"
+              type="button"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+              title="Notifications"
+            >
+              <i class="bi bi-bell-fill"></i>
+              {% if unread_notification_count %}
+              <span class="badge rounded-pill bg-danger" style="font-size:0.68rem;">{{ unread_notification_count }}</span>
+              {% endif %}
+            </button>
+            <div class="dropdown-menu dropdown-menu-end shadow-lg border-0 p-0" style="width:340px;border-radius:14px;overflow:hidden;">
+              <div class="d-flex justify-content-between align-items-center px-3 py-2 bg-light border-bottom">
+                <strong class="small text-dark"><i class="bi bi-bell me-1 text-primary"></i>Notifications</strong>
+                {% if unread_notification_count %}
+                <form method="post" action="{% url 'accounts:mark_all_notifications_read' %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                  <button type="submit" class="btn btn-link btn-sm p-0 text-decoration-none small">Mark all read</button>
+                </form>
+                {% endif %}
+              </div>
+              <div style="max-height:280px;overflow-y:auto;">
+                {% for n in recent_notifications %}
+                <div class="px-3 py-2 border-bottom small {% if not n.is_read %}bg-primary-subtle{% endif %}">
+                  <div class="d-flex justify-content-between align-items-start gap-2">
+                    <div class="fw-semibold text-dark">{{ n.title }}</div>
+                    <span class="badge bg-secondary-subtle text-secondary-emphasis rounded-pill">{{ n.module }}</span>
+                  </div>
+                  <div class="text-muted mt-1" style="font-size:0.76rem;">{{ n.message }}</div>
+                  <div class="d-flex justify-content-between align-items-center mt-1">
+                    <span class="text-muted" style="font-size:0.7rem;">{{ n.created_at|date:"M d, H:i" }}</span>
+                    <form method="post" action="{% url 'accounts:mark_notification_read' n.id %}">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-link btn-sm p-0 text-decoration-none" style="font-size:0.74rem;">
+                        {% if n.link_url %}Open{% elif not n.is_read %}Mark read{% else %}Viewed{% endif %}
+                      </button>
+                    </form>
+                  </div>
+                </div>
+                {% empty %}
+                <div class="p-3 text-center text-muted small">No notifications yet.</div>
+                {% endfor %}
+              </div>
+              <div class="bg-light text-center py-2">
+                <a href="{% url 'accounts:notifications' %}" class="small text-decoration-none fw-semibold">View all notifications</a>
+              </div>
+            </div>
+          </div>
+          {% endif %}
+        </div>
       </header>
 
       <main class="content-container">
+        {% if active_system_policy and active_system_policy.system_notice %}
+        <div class="alert alert-info py-2 small d-flex align-items-center gap-2 mb-3">
+          <i class="bi bi-megaphone-fill"></i>
+          <span><strong>Campus System Notice:</strong> {{ active_system_policy.system_notice }}</span>
+        </div>
+        {% endif %}
         {% if messages %}
           {% for message in messages %}
           <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
