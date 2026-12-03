@@ -1,30 +1,43 @@
 from __future__ import annotations
 
+import json
 import logging
+import time
+import uuid
 from datetime import datetime, timedelta
 
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.hashers import check_password, make_password
+from django.core.exceptions import PermissionDenied
+from django.db import connection
 from django.db.models import Q
-from django.http import HttpRequest, HttpResponse
+from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from apps.accounts.forms import (
+    AdminCreateUserForm,
     ForgotPasswordRequestForm,
     ForgotPasswordResetForm,
+    LibraryPolicyConfigForm,
     OTPVerificationForm,
     StudentRegistrationForm,
+    SystemPolicyForm,
 )
 from apps.accounts.models import (
     AuditEvent,
     EmailVerificationOTP,
+    Notification,
     OperationalRole,
+    SystemPolicy,
+    TechnicalIncident,
     User,
     log_audit,
+    notify_user,
 )
 from apps.accounts.otp import OTPCooldownError, issue_otp, send_registration_otp_email
 from apps.accounts.permissions import role_required
@@ -397,7 +410,12 @@ def logout_view(request: HttpRequest) -> HttpResponse:
 
 @role_required(OperationalRole.SYSTEM_ADMIN)
 def admin_users_view(request: HttpRequest) -> HttpResponse:
+    create_form = AdminCreateUserForm()
+
     if request.method == "POST":
+        if request.POST.get("form_type") == "create_user":
+            return admin_create_user_view(request)
+
         target = get_object_or_404(User, id=request.POST.get("user_id"))
         new_role = request.POST.get("role", target.role)
         new_active = request.POST.get("is_active") == "on"
@@ -419,7 +437,8 @@ def admin_users_view(request: HttpRequest) -> HttpResponse:
         old_state = {"role": target.role, "is_active": target.is_active}
         target.role = new_role
         target.is_active = new_active
-        target.save(update_fields=["role", "is_active"])
+        target.is_staff = new_role == OperationalRole.SYSTEM_ADMIN
+        target.save(update_fields=["role", "is_active", "is_staff"])
 
         log_audit(
             actor=request.user,
@@ -433,9 +452,477 @@ def admin_users_view(request: HttpRequest) -> HttpResponse:
         messages.success(request, f"Updated {target.institutional_id} successfully.")
         return redirect("accounts:admin_users")
 
+    audit_qs = AuditEvent.objects.select_related("actor")
+    module_filter = request.GET.get("module", "").strip()
+    action_filter = request.GET.get("action", "").strip()
+    if module_filter:
+        audit_qs = audit_qs.filter(module__iexact=module_filter)
+    if action_filter:
+        audit_qs = audit_qs.filter(action__icontains=action_filter)
+
     context = {
         "users": User.objects.all().order_by("role", "institutional_id"),
         "roles": OperationalRole.choices,
-        "audit_events": AuditEvent.objects.select_related("actor")[:30],
+        "create_form": create_form,
+        "audit_events": audit_qs[:50],
+        "module_filter": module_filter,
+        "action_filter": action_filter,
+        "audit_modules": sorted(set(AuditEvent.objects.values_list("module", flat=True))),
     }
     return render(request, "accounts/admin_users.html", context)
+
+
+@require_POST
+@role_required(OperationalRole.SYSTEM_ADMIN)
+def admin_create_user_view(request: HttpRequest) -> HttpResponse:
+    form = AdminCreateUserForm(request.POST)
+    if form.is_valid():
+        cd = form.cleaned_data
+        new_user = User.objects.create_user(
+            username=cd["username"],
+            institutional_id=cd["institutional_id"],
+            first_name=cd["full_name"],
+            email=cd["email"],
+            password=cd["password"],
+            role=cd["role"],
+            is_active=True,
+            email_verified=True,
+            is_staff=cd["role"] == OperationalRole.SYSTEM_ADMIN,
+        )
+        log_audit(
+            actor=request.user,
+            module="accounts",
+            action="ACCOUNT_CREATED",
+            target_type="User",
+            target_id=new_user.id,
+            reason=request.POST.get("reason", "System Administrator account provisioning"),
+            metadata={
+                "institutional_id": new_user.institutional_id,
+                "username": new_user.username,
+                "role": new_user.role,
+            },
+        )
+        notify_user(
+            recipient=new_user,
+            module="accounts",
+            title="Welcome to CampusHub",
+            message=f"Your {new_user.get_role_display()} account ({new_user.institutional_id}) has been provisioned.",
+            link_url="/",
+        )
+        messages.success(
+            request,
+            f"Provisioned {new_user.get_role_display()} account {new_user.institutional_id}.",
+        )
+        return redirect("accounts:admin_users")
+
+    context = {
+        "users": User.objects.all().order_by("role", "institutional_id"),
+        "roles": OperationalRole.choices,
+        "create_form": form,
+        "audit_events": AuditEvent.objects.select_related("actor")[:50],
+        "module_filter": "",
+        "action_filter": "",
+        "audit_modules": sorted(set(AuditEvent.objects.values_list("module", flat=True))),
+    }
+    for field, errs in form.errors.items():
+        for err in errs:
+            messages.error(request, f"{field}: {err}")
+    return render(request, "accounts/admin_users.html", context)
+
+
+@role_required(OperationalRole.SYSTEM_ADMIN, OperationalRole.LIBRARY_SUPERVISOR)
+def policy_config_view(request: HttpRequest) -> HttpResponse:
+    from apps.library.models import BookingPolicy
+
+    booking_policy = BookingPolicy.get_active()
+    system_policy = SystemPolicy.get_active()
+    is_sysadmin = request.user.role == OperationalRole.SYSTEM_ADMIN
+
+    lib_form = LibraryPolicyConfigForm(
+        initial={
+            "max_consecutive_sessions": booking_policy.max_consecutive_sessions,
+            "allow_multiple_bookings_per_day": booking_policy.allow_multiple_bookings_per_day,
+            "checkin_grace_minutes": booking_policy.checkin_grace_minutes,
+            "invite_expiry_minutes": booking_policy.invite_expiry_minutes,
+            "max_daily_cancellations": booking_policy.max_daily_cancellations,
+        }
+    )
+    sys_form = SystemPolicyForm(
+        initial={
+            "max_attachment_mb": system_policy.max_attachment_mb,
+            "audit_retention_days": system_policy.audit_retention_days,
+            "notification_retention_days": system_policy.notification_retention_days,
+            "forecast_horizon_days": system_policy.forecast_horizon_days,
+            "system_notice": system_policy.system_notice,
+        }
+    )
+
+    if request.method == "POST":
+        scope = request.POST.get("scope", "library")
+        reason = request.POST.get("reason", "").strip() or "Policy update"
+
+        if scope == "system":
+            if not is_sysadmin:
+                raise PermissionDenied(
+                    "Delegated scope restriction (ADM-02 Alt 1.a): Library Supervisors may only modify library booking policies."
+                )
+            sys_form = SystemPolicyForm(request.POST)
+            if sys_form.is_valid():
+                cd = sys_form.cleaned_data
+                before = {
+                    "max_attachment_mb": system_policy.max_attachment_mb,
+                    "audit_retention_days": system_policy.audit_retention_days,
+                    "notification_retention_days": system_policy.notification_retention_days,
+                    "forecast_horizon_days": system_policy.forecast_horizon_days,
+                    "system_notice": system_policy.system_notice,
+                }
+                system_policy.max_attachment_mb = cd["max_attachment_mb"]
+                system_policy.audit_retention_days = cd["audit_retention_days"]
+                system_policy.notification_retention_days = cd["notification_retention_days"]
+                system_policy.forecast_horizon_days = cd["forecast_horizon_days"]
+                system_policy.system_notice = cd["system_notice"].strip()
+                system_policy.updated_by = request.user
+                system_policy.save()
+                log_audit(
+                    actor=request.user,
+                    module="accounts",
+                    action="SYSTEM_POLICY_UPDATED",
+                    target_type="SystemPolicy",
+                    target_id=system_policy.id,
+                    reason=reason,
+                    metadata={"before": before, "after": cd},
+                )
+                messages.success(request, "System & retention policies updated and audited.")
+                return redirect("accounts:policy_config")
+            messages.error(request, "Invalid system policy parameters. Check numeric ranges.")
+        else:
+            lib_form = LibraryPolicyConfigForm(request.POST)
+            if lib_form.is_valid():
+                cd = lib_form.cleaned_data
+                before = {
+                    "max_consecutive_sessions": booking_policy.max_consecutive_sessions,
+                    "allow_multiple_bookings_per_day": booking_policy.allow_multiple_bookings_per_day,
+                    "checkin_grace_minutes": booking_policy.checkin_grace_minutes,
+                    "invite_expiry_minutes": booking_policy.invite_expiry_minutes,
+                    "max_daily_cancellations": booking_policy.max_daily_cancellations,
+                }
+                booking_policy.max_consecutive_sessions = cd["max_consecutive_sessions"]
+                booking_policy.allow_multiple_bookings_per_day = cd["allow_multiple_bookings_per_day"]
+                booking_policy.checkin_grace_minutes = cd["checkin_grace_minutes"]
+                booking_policy.invite_expiry_minutes = cd["invite_expiry_minutes"]
+                booking_policy.max_daily_cancellations = cd["max_daily_cancellations"]
+                booking_policy.updated_by = request.user
+                booking_policy.save()
+                log_audit(
+                    actor=request.user,
+                    module="library",
+                    action="BOOKING_POLICY_UPDATED",
+                    target_type="BookingPolicy",
+                    target_id=booking_policy.id,
+                    reason=reason,
+                    metadata={"before": before, "after": cd},
+                )
+                messages.success(request, "Library booking policy updated and audited.")
+                return redirect("accounts:policy_config")
+            messages.error(request, "Invalid library booking policy parameters. Check numeric ranges.")
+
+    context = {
+        "booking_policy": booking_policy,
+        "system_policy": system_policy,
+        "lib_form": lib_form,
+        "sys_form": sys_form,
+        "is_sysadmin": is_sysadmin,
+    }
+    return render(request, "accounts/policies.html", context)
+
+
+@role_required(OperationalRole.IT_STAFF, OperationalRole.SYSTEM_ADMIN)
+def ops_health_view(request: HttpRequest) -> HttpResponse:
+    from apps.facilities.models import FacilityTicket
+    from apps.forecasting.models import ForecastRun
+    from apps.library.models import AttendeeSessionAllocation, BookingPolicy, LibrarySeat, Reservation
+    from apps.lost_found.models import LostFoundReport
+
+    t0 = time.perf_counter()
+    db_ok = True
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+    except Exception:
+        db_ok = False
+    db_latency_ms = round((time.perf_counter() - t0) * 1000, 2)
+
+    latest_forecast = ForecastRun.objects.first()
+    table_counts = {
+        "Users": User.objects.count(),
+        "Library Seats": LibrarySeat.objects.count(),
+        "Reservations": Reservation.objects.count(),
+        "Session Allocations": AttendeeSessionAllocation.objects.count(),
+        "Lost & Found Reports": LostFoundReport.objects.count(),
+        "Facility Tickets": FacilityTicket.objects.count(),
+        "Audit Events": AuditEvent.objects.count(),
+        "Technical Incidents": TechnicalIncident.objects.count(),
+    }
+
+    integrity_checks = [
+        {
+            "check": "Database Engine Reachable",
+            "passed": db_ok,
+            "detail": f"{connection.vendor} ({db_latency_ms} ms)",
+        },
+        {
+            "check": "Active Library Booking Policy Present",
+            "passed": BookingPolicy.objects.filter(is_active=True).exists(),
+            "detail": "BookingPolicy.get_active() ready",
+        },
+        {
+            "check": "Active System Policy Present",
+            "passed": SystemPolicy.objects.filter(is_active=True).exists(),
+            "detail": "SystemPolicy.get_active() ready",
+        },
+        {
+            "check": "Active System Administrator Guard",
+            "passed": User.objects.filter(role=OperationalRole.SYSTEM_ADMIN, is_active=True).exists(),
+            "detail": f"{User.objects.filter(role=OperationalRole.SYSTEM_ADMIN, is_active=True).count()} active admin(s)",
+        },
+    ]
+
+    module_filter = request.GET.get("module", "").strip()
+    ops_audit = AuditEvent.objects.select_related("actor")
+    if module_filter:
+        ops_audit = ops_audit.filter(module__iexact=module_filter)
+
+    context = {
+        "db_ok": db_ok,
+        "db_latency_ms": db_latency_ms,
+        "db_vendor": connection.vendor,
+        "latest_forecast": latest_forecast,
+        "table_counts": table_counts,
+        "integrity_checks": integrity_checks,
+        "incidents": TechnicalIncident.objects.select_related("reported_by").all()[:25],
+        "severities": TechnicalIncident.Severity.choices,
+        "incident_statuses": TechnicalIncident.Status.choices,
+        "ops_audit": ops_audit[:30],
+        "module_filter": module_filter,
+        "audit_modules": sorted(set(AuditEvent.objects.values_list("module", flat=True))),
+    }
+    return render(request, "accounts/ops_health.html", context)
+
+
+@require_POST
+@role_required(OperationalRole.IT_STAFF, OperationalRole.SYSTEM_ADMIN)
+def ops_incident_create_view(request: HttpRequest) -> HttpResponse:
+    title = request.POST.get("title", "").strip()
+    if not title:
+        messages.error(request, "Incident title is required.")
+        return redirect("accounts:ops_health")
+
+    severity = request.POST.get("severity", TechnicalIncident.Severity.MEDIUM)
+    if severity not in {c[0] for c in TechnicalIncident.Severity.choices}:
+        severity = TechnicalIncident.Severity.MEDIUM
+
+    is_security = request.POST.get("is_security_related") == "on"
+    initial_status = (
+        TechnicalIncident.Status.ESCALATED_SECURITY
+        if is_security
+        else TechnicalIncident.Status.OPEN
+    )
+
+    incident = TechnicalIncident.objects.create(
+        title=title,
+        affected_module=request.POST.get("affected_module", "system").strip() or "system",
+        severity=severity,
+        status=initial_status,
+        diagnosis_notes=request.POST.get("diagnosis_notes", "").strip(),
+        is_security_related=is_security,
+        reported_by=request.user,
+    )
+    log_audit(
+        actor=request.user,
+        module="accounts",
+        action="INCIDENT_ESCALATED_SECURITY" if is_security else "INCIDENT_OPENED",
+        target_type="TechnicalIncident",
+        target_id=incident.id,
+        reason=incident.title,
+        metadata={"severity": incident.severity, "status": incident.status},
+    )
+    if is_security:
+        recipients = User.objects.filter(
+            role__in=[OperationalRole.SYSTEM_ADMIN, OperationalRole.SECURITY_OFFICER],
+            is_active=True,
+        )
+        for rec in recipients:
+            notify_user(
+                recipient=rec,
+                module="ops",
+                title="Security-Flagged Technical Incident",
+                message=f"[{incident.severity}] {incident.title} ({incident.affected_module})",
+                link_url="/accounts/ops/health/" if rec.role == OperationalRole.SYSTEM_ADMIN else "/",
+            )
+    messages.success(request, f"Technical incident logged ({incident.get_status_display()}).")
+    return redirect("accounts:ops_health")
+
+
+@require_POST
+@role_required(OperationalRole.IT_STAFF, OperationalRole.SYSTEM_ADMIN)
+def ops_incident_update_view(request: HttpRequest, incident_id: uuid.UUID) -> HttpResponse:
+    incident = get_object_or_404(TechnicalIncident, id=incident_id)
+    new_status = request.POST.get("status", incident.status)
+    if new_status not in {c[0] for c in TechnicalIncident.Status.choices}:
+        messages.error(request, "Invalid incident status.")
+        return redirect("accounts:ops_health")
+
+    diagnosis = request.POST.get("diagnosis_notes", "").strip()
+    mitigation = request.POST.get("mitigation_notes", "").strip()
+    if new_status == TechnicalIncident.Status.RESOLVED and not (mitigation or incident.mitigation_notes):
+        messages.error(request, "Resolving an incident requires mitigation notes.")
+        return redirect("accounts:ops_health")
+
+    old_status = incident.status
+    incident.status = new_status
+    if diagnosis:
+        incident.diagnosis_notes = diagnosis
+    if mitigation:
+        incident.mitigation_notes = mitigation
+    if new_status == TechnicalIncident.Status.ESCALATED_SECURITY:
+        incident.is_security_related = True
+    if new_status == TechnicalIncident.Status.RESOLVED:
+        incident.resolved_at = timezone.now()
+    incident.save()
+
+    action = (
+        "INCIDENT_ESCALATED_SECURITY"
+        if new_status == TechnicalIncident.Status.ESCALATED_SECURITY
+        else "INCIDENT_UPDATED"
+    )
+    log_audit(
+        actor=request.user,
+        module="accounts",
+        action=action,
+        target_type="TechnicalIncident",
+        target_id=incident.id,
+        reason=mitigation or diagnosis or f"{old_status} -> {new_status}",
+        metadata={"from": old_status, "to": new_status},
+    )
+    if new_status == TechnicalIncident.Status.ESCALATED_SECURITY and old_status != new_status:
+        for rec in User.objects.filter(
+            role__in=[OperationalRole.SYSTEM_ADMIN, OperationalRole.SECURITY_OFFICER],
+            is_active=True,
+        ):
+            notify_user(
+                recipient=rec,
+                module="ops",
+                title="Incident Escalated to Security",
+                message=f"Incident '{incident.title}' was escalated by {request.user.institutional_id}.",
+                link_url="/accounts/ops/health/" if rec.role == OperationalRole.SYSTEM_ADMIN else "/",
+            )
+
+    messages.success(request, f"Incident updated to {incident.get_status_display()}.")
+    return redirect("accounts:ops_health")
+
+
+@role_required(OperationalRole.IT_STAFF, OperationalRole.SYSTEM_ADMIN)
+def ops_backup_export_view(request: HttpRequest) -> HttpResponse:
+    """Safe prototype JSON configuration & metadata backup snapshot (OPS-02, NFR-REL-02)."""
+    from apps.facilities.models import FacilityTicket
+    from apps.forecasting.models import ForecastRun
+    from apps.library.models import BookingPolicy, LibrarySeat, LibraryZone, Reservation
+    from apps.lost_found.models import LostFoundReport
+
+    bp = BookingPolicy.get_active()
+    sp = SystemPolicy.get_active()
+    latest_fc = ForecastRun.objects.first()
+
+    payload = {
+        "exported_at": timezone.now().isoformat(),
+        "exported_by": request.user.institutional_id,
+        "service": "CampusHub Academic Prototype",
+        "booking_policy": {
+            "max_consecutive_sessions": bp.max_consecutive_sessions,
+            "allow_multiple_bookings_per_day": bp.allow_multiple_bookings_per_day,
+            "checkin_grace_minutes": bp.checkin_grace_minutes,
+            "invite_expiry_minutes": bp.invite_expiry_minutes,
+            "max_daily_cancellations": bp.max_daily_cancellations,
+        },
+        "system_policy": {
+            "max_attachment_mb": sp.max_attachment_mb,
+            "audit_retention_days": sp.audit_retention_days,
+            "notification_retention_days": sp.notification_retention_days,
+            "forecast_horizon_days": sp.forecast_horizon_days,
+            "system_notice": sp.system_notice,
+        },
+        "library_zones": list(
+            LibraryZone.objects.values("id", "name", "floor_no", "is_closed", "closure_reason")
+        ),
+        "counts": {
+            "active_users": User.objects.filter(is_active=True).count(),
+            "library_seats": LibrarySeat.objects.count(),
+            "reservations": Reservation.objects.count(),
+            "lost_found_reports": LostFoundReport.objects.count(),
+            "facility_tickets": FacilityTicket.objects.count(),
+            "audit_events": AuditEvent.objects.count(),
+            "open_incidents": TechnicalIncident.objects.exclude(
+                status=TechnicalIncident.Status.RESOLVED
+            ).count(),
+        },
+        "latest_forecast": (
+            {
+                "model_version": latest_fc.model_version,
+                "model_mae": latest_fc.model_mae,
+                "baseline_mae": latest_fc.baseline_mae,
+                "is_synthetic_data": latest_fc.is_synthetic_data,
+                "generated_at": latest_fc.generated_at.isoformat(),
+            }
+            if latest_fc
+            else None
+        ),
+    }
+
+    log_audit(
+        actor=request.user,
+        module="accounts",
+        action="SYSTEM_BACKUP_EXPORTED",
+        target_type="SystemBackupSnapshot",
+        target_id=timezone.now().strftime("%Y%m%d%H%M%S"),
+        reason="OPS-02 JSON configuration & operational snapshot export",
+    )
+
+    resp = HttpResponse(
+        json.dumps(payload, indent=2),
+        content_type="application/json",
+    )
+    resp["Content-Disposition"] = 'attachment; filename="campushub_ops_snapshot.json"'
+    return resp
+
+
+@login_required
+def notifications_view(request: HttpRequest) -> HttpResponse:
+    notifications = Notification.objects.filter(recipient=request.user)[:60]
+    return render(request, "accounts/notifications.html", {"notifications": notifications})
+
+
+@require_POST
+@login_required
+def mark_notification_read_view(request: HttpRequest, notif_id: uuid.UUID) -> HttpResponse:
+    notif = get_object_or_404(Notification, id=notif_id)
+    if notif.recipient_id != request.user.id:
+        raise PermissionDenied("Cannot access or modify another user's notification.")
+    if not notif.is_read:
+        notif.is_read = True
+        notif.save(update_fields=["is_read"])
+
+    next_url = request.POST.get("next") or notif.link_url or "accounts:notifications"
+    if next_url.startswith("/"):
+        return redirect(next_url)
+    return redirect("accounts:notifications")
+
+
+@require_POST
+@login_required
+def mark_all_notifications_read_view(request: HttpRequest) -> HttpResponse:
+    Notification.objects.filter(recipient=request.user, is_read=False).update(is_read=True)
+    messages.success(request, "All notifications marked as read.")
+    next_url = request.POST.get("next", "")
+    if next_url.startswith("/"):
+        return redirect(next_url)
+    return redirect("accounts:notifications")

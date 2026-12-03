@@ -127,3 +127,109 @@ def log_audit(
         reason=reason,
         metadata=metadata or {},
     )
+
+
+class Notification(models.Model):
+    """Recipient-scoped cross-module in-app notification (FR-SH-01)."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    recipient = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name="notifications"
+    )
+    module = models.CharField(max_length=40, db_index=True)
+    title = models.CharField(max_length=140)
+    message = models.TextField()
+    link_url = models.CharField(max_length=255, blank=True)
+    is_read = models.BooleanField(default=False, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"[{self.module}] -> {self.recipient.institutional_id}: {self.title}"
+
+
+def notify_user(
+    *,
+    recipient: User | None,
+    module: str,
+    title: str,
+    message: str,
+    link_url: str = "",
+) -> Notification | None:
+    if recipient is None or not recipient.is_active:
+        return None
+    return Notification.objects.create(
+        recipient=recipient,
+        module=module,
+        title=title,
+        message=message,
+        link_url=link_url,
+    )
+
+
+class SystemPolicy(models.Model):
+    """Live configurable system & retention policy settings (FR-ADM-03, ADM-02)."""
+
+    max_attachment_mb = models.PositiveSmallIntegerField(default=5)
+    audit_retention_days = models.PositiveIntegerField(default=365)
+    notification_retention_days = models.PositiveIntegerField(default=90)
+    forecast_horizon_days = models.PositiveSmallIntegerField(default=3)
+    system_notice = models.CharField(max_length=255, blank=True)
+    is_active = models.BooleanField(default=True)
+    updated_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="updated_system_policies",
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    @classmethod
+    def get_active(cls) -> "SystemPolicy":
+        policy = cls.objects.filter(is_active=True).order_by("-updated_at").first()
+        return policy or cls.objects.create()
+
+
+class TechnicalIncident(models.Model):
+    """Operational technical incident & security escalation record (OPS-01)."""
+
+    class Severity(models.TextChoices):
+        LOW = "LOW", "Low"
+        MEDIUM = "MEDIUM", "Medium"
+        HIGH = "HIGH", "High"
+        CRITICAL = "CRITICAL", "Critical"
+
+    class Status(models.TextChoices):
+        OPEN = "OPEN", "Open"
+        DIAGNOSING = "DIAGNOSING", "Diagnosing"
+        MITIGATED = "MITIGATED", "Mitigated"
+        RESOLVED = "RESOLVED", "Resolved"
+        ESCALATED_SECURITY = "ESCALATED_SECURITY", "Escalated (Security)"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    title = models.CharField(max_length=160)
+    affected_module = models.CharField(max_length=40, default="system")
+    severity = models.CharField(
+        max_length=16, choices=Severity.choices, default=Severity.MEDIUM
+    )
+    status = models.CharField(
+        max_length=24, choices=Status.choices, default=Status.OPEN
+    )
+    diagnosis_notes = models.TextField(blank=True)
+    mitigation_notes = models.TextField(blank=True)
+    is_security_related = models.BooleanField(default=False)
+    reported_by = models.ForeignKey(
+        User, on_delete=models.PROTECT, related_name="reported_incidents"
+    )
+    resolved_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"[{self.severity}/{self.status}] {self.title}"

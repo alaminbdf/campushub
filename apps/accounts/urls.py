@@ -12,4 +12,13 @@ urlpatterns = [
     path("reset-password/", views.reset_password_view, name="reset_password"),
     path("logout/", views.logout_view, name="logout"),
     path("admin/users/", views.admin_users_view, name="admin_users"),
+    path("admin/users/create/", views.admin_create_user_view, name="admin_create_user"),
+    path("admin/policies/", views.policy_config_view, name="policy_config"),
+    path("ops/health/", views.ops_health_view, name="ops_health"),
+    path("ops/incidents/create/", views.ops_incident_create_view, name="ops_incident_create"),
+    path("ops/incidents/<uuid:incident_id>/update/", views.ops_incident_update_view, name="ops_incident_update"),
+    path("ops/backup/", views.ops_backup_export_view, name="ops_backup_export"),
+    path("notifications/", views.notifications_view, name="notifications"),
+    path("notifications/<uuid:notif_id>/read/", views.mark_notification_read_view, name="mark_notification_read"),
+    path("notifications/read-all/", views.mark_all_notifications_read_view, name="mark_all_notifications_read"),
 ]

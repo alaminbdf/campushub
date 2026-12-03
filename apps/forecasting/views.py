@@ -14,7 +14,6 @@ from apps.library.models import AttendeeSessionAllocation
 
 
 @role_required(
-    OperationalRole.STUDENT,
     OperationalRole.LIBRARY_STAFF,
     OperationalRole.LIBRARY_SUPERVISOR,
     OperationalRole.MANAGEMENT_OFFICER,
@@ -29,13 +28,12 @@ def index_view(request: HttpRequest) -> HttpResponse:
     capacity_vals = []
 
     if latest_run:
-        # Compute live confirmed occupancy separately so forecasts are never confused with live counts
-        for pred in latest_run.predictions.all()[:16]:
+        for pred in latest_run.predictions.all()[:24]:
             live_booked = AttendeeSessionAllocation.objects.filter(
                 seat__zone=pred.zone,
                 session__session_date=pred.target_date,
                 session__slot_order=pred.slot_order,
-                status__in=AttendeeSessionAllocation.ACTIVE_STATUSES,
+                status__in=AttendeeSessionAllocation.HOLDING_STATUSES,
             ).count()
             live_available = max(pred.configured_capacity - live_booked, 0)
             rows.append(
@@ -45,7 +43,9 @@ def index_view(request: HttpRequest) -> HttpResponse:
                     "live_available": live_available,
                 }
             )
-            labels.append(f"{pred.target_date.strftime('%b %d')} S{pred.slot_order} ({pred.zone.name[:8]})")
+            labels.append(
+                f"{pred.target_date.strftime('%b %d')} S{pred.slot_order} ({pred.zone.name[:8]})"
+            )
             predicted_vals.append(pred.predicted_demand)
             capacity_vals.append(pred.configured_capacity)
 
@@ -74,9 +74,10 @@ def index_view(request: HttpRequest) -> HttpResponse:
     OperationalRole.SYSTEM_ADMIN,
 )
 def generate_forecast_view(request: HttpRequest) -> HttpResponse:
-    run = run_demand_forecast(actor=request.user, horizon_days=3)
+    run = run_demand_forecast(actor=request.user)
     messages.success(
         request,
-        f"Forecast updated ({run.model_version}) — Model MAE: {run.model_mae} vs Baseline MAE: {run.baseline_mae}.",
+        f"Forecast updated ({run.model_version}) — Model MAE: {run.model_mae} vs Baseline MAE: {run.baseline_mae} "
+        f"(Real days blended: {run.real_days_used}).",
     )
     return redirect("forecasting:index")

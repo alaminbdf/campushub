@@ -8,9 +8,10 @@ from apps.library.models import LibraryZone
 class ForecastRun(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     model_version = models.CharField(max_length=48)
-    algorithm = models.CharField(max_length=80)
+    algorithm = models.CharField(max_length=120)
     target_metric = models.CharField(max_length=80, default="Aggregate session seat demand")
     horizon_days = models.PositiveSmallIntegerField(default=3)
+    real_days_used = models.PositiveIntegerField(default=0)
     is_synthetic_data = models.BooleanField(default=True)
     baseline_mae = models.FloatField()
     model_mae = models.FloatField()

@@ -69,7 +69,16 @@ class BookingPolicy(models.Model):
     max_consecutive_sessions = models.PositiveSmallIntegerField(default=2)
     allow_multiple_bookings_per_day = models.BooleanField(default=False)
     checkin_grace_minutes = models.PositiveSmallIntegerField(default=15)
+    invite_expiry_minutes = models.PositiveSmallIntegerField(default=30)
+    max_daily_cancellations = models.PositiveSmallIntegerField(default=2)
     is_active = models.BooleanField(default=True)
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="updated_booking_policies",
+    )
     updated_at = models.DateTimeField(auto_now=True)
 
     @classmethod
@@ -97,6 +106,8 @@ class Reservation(models.Model):
     booking_type = models.CharField(max_length=16, choices=BookingType.choices)
     status = models.CharField(max_length=24, choices=Status.choices, default=Status.CONFIRMED)
     idempotency_key = models.CharField(max_length=64, unique=True, null=True, blank=True)
+    invite_expires_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    cancelled_at = models.DateTimeField(null=True, blank=True)
     override_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
@@ -127,6 +138,11 @@ class AttendeeSessionAllocation(models.Model):
         CANCELLED = "CANCELLED", "Cancelled"
 
     ACTIVE_STATUSES = (AllocationStatus.CONFIRMED, AllocationStatus.CHECKED_IN)
+    HOLDING_STATUSES = (
+        AllocationStatus.PENDING,
+        AllocationStatus.CONFIRMED,
+        AllocationStatus.CHECKED_IN,
+    )
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     reservation = models.ForeignKey(
@@ -151,18 +167,21 @@ class AttendeeSessionAllocation(models.Model):
         blank=True,
         related_name="recorded_checkins",
     )
+    no_show_recorded_at = models.DateTimeField(null=True, blank=True)
+    hold_exception = models.BooleanField(default=False)
+    hold_reason = models.CharField(max_length=255, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         constraints = [
             models.UniqueConstraint(
                 fields=["attendee", "session"],
-                condition=Q(status__in=["CONFIRMED", "CHECKED_IN"]),
+                condition=Q(status__in=["PENDING", "CONFIRMED", "CHECKED_IN"]),
                 name="uniq_active_attendee_session",
             ),
             models.UniqueConstraint(
                 fields=["seat", "session"],
-                condition=Q(status__in=["CONFIRMED", "CHECKED_IN"]),
+                condition=Q(status__in=["PENDING", "CONFIRMED", "CHECKED_IN"]),
                 name="uniq_active_seat_session",
             ),
         ]

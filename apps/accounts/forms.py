@@ -7,7 +7,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Q
 
-from apps.accounts.models import User
+from apps.accounts.models import OperationalRole, User
 
 # Matches exact format: 3 digits - 2 digits - 3 digits (total 8 numbers, e.g. 123-12-134)
 STUDENT_ID_PATTERN = re.compile(r"^\d{3}-\d{2}-\d{3}$")
@@ -140,3 +140,77 @@ class ForgotPasswordResetForm(forms.Form):
                     for err in exc.messages:
                         self.add_error("new_password", err)
         return cleaned
+
+
+class AdminCreateUserForm(forms.Form):
+    """System Administrator account provisioning form across all 9 operational roles (FR-ADM-01, ADM-01)."""
+
+    institutional_id = forms.CharField(max_length=32, label="Institutional ID")
+    username = forms.CharField(max_length=150, required=False, label="Username")
+    full_name = forms.CharField(max_length=150, label="Full Name")
+    email = forms.EmailField(label="Email Address")
+    role = forms.ChoiceField(choices=OperationalRole.choices, label="Operational Role")
+    password = forms.CharField(widget=forms.PasswordInput, min_length=8, label="Initial Password")
+
+    def clean_institutional_id(self) -> str:
+        inst_id = self.cleaned_data["institutional_id"].strip()
+        if len(inst_id) < 3:
+            raise forms.ValidationError("Institutional ID must be at least 3 characters.")
+        if User.objects.filter(institutional_id__iexact=inst_id).exists():
+            raise forms.ValidationError("This Institutional ID is already registered.")
+        return inst_id
+
+    def clean_username(self) -> str:
+        username = self.cleaned_data.get("username", "").strip()
+        if username and User.objects.filter(username__iexact=username).exists():
+            raise forms.ValidationError("This username is already taken.")
+        return username
+
+    def clean_email(self) -> str:
+        email = self.cleaned_data["email"].strip().lower()
+        if User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError("This email address is already registered.")
+        return email
+
+    def clean(self) -> dict:
+        cleaned = super().clean()
+        inst_id = cleaned.get("institutional_id", "")
+        username = cleaned.get("username") or inst_id
+        if username and User.objects.filter(username__iexact=username).exists():
+            self.add_error("username", "Username derived from Institutional ID is already taken.")
+        cleaned["username"] = username
+
+        password = cleaned.get("password")
+        if password:
+            temp_user = User(
+                username=username,
+                institutional_id=inst_id,
+                email=cleaned.get("email", ""),
+                first_name=cleaned.get("full_name", ""),
+            )
+            try:
+                validate_password(password, user=temp_user)
+            except DjangoValidationError as exc:
+                for err in exc.messages:
+                    self.add_error("password", err)
+        return cleaned
+
+
+class LibraryPolicyConfigForm(forms.Form):
+    """Live library booking policy configuration (ADM-02)."""
+
+    max_consecutive_sessions = forms.IntegerField(min_value=1, max_value=6)
+    allow_multiple_bookings_per_day = forms.BooleanField(required=False)
+    checkin_grace_minutes = forms.IntegerField(min_value=5, max_value=60)
+    invite_expiry_minutes = forms.IntegerField(min_value=5, max_value=180)
+    max_daily_cancellations = forms.IntegerField(min_value=1, max_value=10)
+
+
+class SystemPolicyForm(forms.Form):
+    """System-wide retention, attachment & ML horizon settings (ADM-02, SYSTEM_ADMIN only)."""
+
+    max_attachment_mb = forms.IntegerField(min_value=1, max_value=20)
+    audit_retention_days = forms.IntegerField(min_value=30, max_value=3650)
+    notification_retention_days = forms.IntegerField(min_value=7, max_value=730)
+    forecast_horizon_days = forms.IntegerField(min_value=1, max_value=14)
+    system_notice = forms.CharField(max_length=255, required=False)

@@ -34,6 +34,12 @@ class FacilityTicket(models.Model):
     category = models.CharField(max_length=64)
     location = models.CharField(max_length=120)
     description = models.TextField()
+    attachment = models.FileField(
+        upload_to="facilities/tickets/",
+        null=True,
+        blank=True,
+        help_text="Optional validated photo/document (.jpg, .png, .webp, .pdf, max 5 MB).",
+    )
     priority = models.CharField(max_length=12, choices=Priority.choices, default=Priority.MEDIUM)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.SUBMITTED)
     assigned_to = models.ForeignKey(
@@ -56,7 +62,7 @@ class FacilityTicket(models.Model):
 
 
 class TicketTransition(models.Model):
-    """Full status history with actor and timestamp (FR-UT-13, BR-UT-03)."""
+    """Full status history with actor, timestamp, and optional repair attachment (FR-UT-13, BR-UT-03)."""
 
     ticket = models.ForeignKey(
         FacilityTicket, on_delete=models.CASCADE, related_name="transitions"
@@ -65,6 +71,11 @@ class TicketTransition(models.Model):
     to_status = models.CharField(max_length=20)
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     note = models.TextField(blank=True)
+    attachment = models.FileField(
+        upload_to="facilities/transitions/",
+        null=True,
+        blank=True,
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

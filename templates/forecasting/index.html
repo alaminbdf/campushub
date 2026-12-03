@@ -157,7 +157,7 @@ border-radius: inherit;
 <div>
 <div class="text-muted small text-uppercase fw-semibold" style="font-size:0.72rem;letter-spacing:0.08em;">Generated Timestamp</div>
 <div class="fw-bold mt-1">{{ latest_run.generated_at|date:"Y-m-d H:i" }}</div>
-<div class="small text-muted"><i class="bi bi-database me-1"></i>Synthetic Data: {{ latest_run.is_synthetic_data|yesno:"Yes (Labeled),No" }}</div>
+<div class="small text-muted"><i class="bi bi-database me-1"></i>Synthetic: {{ latest_run.is_synthetic_data|yesno:"Yes (Labeled),No (Operational)" }} · Real Days: {{ latest_run.real_days_used }}</div>
 </div>
 <span class="fc-icon"><i class="bi bi-clock-history"></i></span>
 </div>

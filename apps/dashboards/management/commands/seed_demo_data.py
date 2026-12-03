@@ -1,14 +1,35 @@
 from __future__ import annotations
 
-from datetime import date, time, timedelta
+from datetime import time, timedelta
 from django.core.management.base import BaseCommand
+from django.utils import timezone
 
-from apps.accounts.models import OperationalRole, User
+from apps.accounts.models import (
+    Notification,
+    OperationalRole,
+    SystemPolicy,
+    TechnicalIncident,
+    User,
+    notify_user,
+)
 from apps.facilities.models import FacilityTicket, TicketTransition
 from apps.forecasting.ml_pipeline import run_demand_forecast
 from apps.forecasting.models import ForecastRun
-from apps.library.models import BookingPolicy, LibrarySeat, LibrarySession, LibraryZone
-from apps.lost_found.models import LostFoundReport, PotentialMatch
+from apps.library.models import (
+    AttendeeSessionAllocation,
+    BookingPolicy,
+    LibrarySeat,
+    LibrarySession,
+    LibraryZone,
+    Reservation,
+    SeatClosure,
+)
+from apps.lost_found.models import (
+    LostFoundReport,
+    LostFoundTransition,
+    OwnershipClaim,
+    PotentialMatch,
+)
 
 
 DEMO_USERS = [
@@ -34,7 +55,7 @@ SESSIONS_TEMPLATE = [
 
 
 class Command(BaseCommand):
-    help = "Seeds labeled synthetic prototype data for all 9 CampusHub operational roles and modules."
+    help = "Idempotently seeds synthetic prototype data for all 9 CampusHub operational roles and modules."
 
     def handle(self, *args, **options) -> None:
         users: dict[str, User] = {}
@@ -60,17 +81,37 @@ class Command(BaseCommand):
             users[username] = user
 
         BookingPolicy.get_active()
+        SystemPolicy.get_active()
 
-        quiet_zone, _ = LibraryZone.objects.get_or_create(name="Quiet Study Zone", defaults={"floor_no": 2})
-        collab_zone, _ = LibraryZone.objects.get_or_create(name="Group Study Zone", defaults={"floor_no": 3})
+        quiet_zone, _ = LibraryZone.objects.get_or_create(
+            name="Quiet Study Zone", defaults={"floor_no": 2}
+        )
+        collab_zone, _ = LibraryZone.objects.get_or_create(
+            name="Group Study Zone", defaults={"floor_no": 3}
+        )
+        media_zone, _ = LibraryZone.objects.get_or_create(
+            name="Digital Media & Research Zone", defaults={"floor_no": 2}
+        )
 
         for idx in range(1, 7):
-            LibrarySeat.objects.get_or_create(seat_code=f"Q-20{idx}", defaults={"zone": quiet_zone})
+            LibrarySeat.objects.get_or_create(
+                seat_code=f"Q-20{idx}",
+                defaults={"zone": quiet_zone, "has_power_outlet": idx % 2 == 1},
+            )
         for idx in range(1, 7):
-            LibrarySeat.objects.get_or_create(seat_code=f"G-30{idx}", defaults={"zone": collab_zone})
+            LibrarySeat.objects.get_or_create(
+                seat_code=f"G-30{idx}",
+                defaults={"zone": collab_zone, "has_power_outlet": True},
+            )
+        for idx in range(1, 5):
+            LibrarySeat.objects.get_or_create(
+                seat_code=f"M-10{idx}",
+                defaults={"zone": media_zone, "has_power_outlet": True},
+            )
 
-        today = date.today()
-        for offset in range(3):
+        today = timezone.localdate()
+        # Seed 3 past days (for hybrid ML blending) + today + next 3 days
+        for offset in range(-3, 4):
             target_date = today + timedelta(days=offset)
             for slot_order, label, start_t, end_t in SESSIONS_TEMPLATE:
                 LibrarySession.objects.get_or_create(
@@ -79,6 +120,82 @@ class Command(BaseCommand):
                     defaults={"label": label, "start_time": start_t, "end_time": end_t},
                 )
 
+        # Seed sample historical & active library reservations idempotently
+        if not Reservation.objects.filter(idempotency_key="seed-hist-res-1").exists():
+            past_date = today - timedelta(days=1)
+            past_sess = LibrarySession.objects.filter(
+                session_date=past_date, slot_order=2
+            ).first()
+            q201 = LibrarySeat.objects.get(seat_code="Q-201")
+            if past_sess:
+                hist_res = Reservation.objects.create(
+                    creator=users["student1"],
+                    operational_date=past_date,
+                    booking_type=Reservation.BookingType.INDIVIDUAL,
+                    status=Reservation.Status.COMPLETED,
+                    idempotency_key="seed-hist-res-1",
+                )
+                AttendeeSessionAllocation.objects.create(
+                    reservation=hist_res,
+                    attendee=users["student1"],
+                    seat=q201,
+                    session=past_sess,
+                    status=AttendeeSessionAllocation.AllocationStatus.CHECKED_IN,
+                )
+
+        # Multi-student pending group invite on tomorrow (STU-2026-001 invites STU-2026-002 & STU-2026-003)
+        if not Reservation.objects.filter(idempotency_key="seed-group-invite-multi").exists():
+            tomorrow = today + timedelta(days=1)
+            tom_slot2 = LibrarySession.objects.filter(
+                session_date=tomorrow, slot_order=2
+            ).first()
+            g301 = LibrarySeat.objects.get(seat_code="G-301")
+            g302 = LibrarySeat.objects.get(seat_code="G-302")
+            g303 = LibrarySeat.objects.get(seat_code="G-303")
+            if tom_slot2:
+                grp_res = Reservation.objects.create(
+                    creator=users["student1"],
+                    operational_date=tomorrow,
+                    booking_type=Reservation.BookingType.GROUP,
+                    status=Reservation.Status.PENDING_CONSENT,
+                    idempotency_key="seed-group-invite-multi",
+                    invite_expires_at=timezone.now() + timedelta(hours=2),
+                )
+                AttendeeSessionAllocation.objects.create(
+                    reservation=grp_res,
+                    attendee=users["student1"],
+                    seat=g301,
+                    session=tom_slot2,
+                    consent_status=AttendeeSessionAllocation.ConsentStatus.NOT_REQUIRED,
+                    status=AttendeeSessionAllocation.AllocationStatus.PENDING,
+                )
+                for inv_user, inv_seat in (
+                    (users["student2"], g302),
+                    (users["student3"], g303),
+                ):
+                    AttendeeSessionAllocation.objects.create(
+                        reservation=grp_res,
+                        attendee=inv_user,
+                        seat=inv_seat,
+                        session=tom_slot2,
+                        consent_status=AttendeeSessionAllocation.ConsentStatus.PENDING,
+                        status=AttendeeSessionAllocation.AllocationStatus.PENDING,
+                    )
+
+        # Sample temporary seat closure today
+        today_slot4 = LibrarySession.objects.filter(session_date=today, slot_order=4).first()
+        q206 = LibrarySeat.objects.filter(seat_code="Q-206").first()
+        if today_slot4 and q206:
+            SeatClosure.objects.get_or_create(
+                seat=q206,
+                session=today_slot4,
+                defaults={
+                    "reason": "Scheduled power-socket inspection",
+                    "closed_by": users["libstaff"],
+                },
+            )
+
+        # Lost & Found sample cases (active pair + NEEDS_INFO + ESCALATED claim)
         if not LostFoundReport.objects.exists():
             lost = LostFoundReport.objects.create(
                 reporter=users["student1"],
@@ -103,7 +220,50 @@ class Command(BaseCommand):
                 found_report=found,
                 rationale="Category and Floor 2 location match (UNVERIFIED lead — ownership proof required).",
             )
+            needs_info_rep = LostFoundReport.objects.create(
+                reporter=users["student3"],
+                report_type=LostFoundReport.ReportType.LOST,
+                item_category="Accessories",
+                public_summary="Blue USB drive lost in lab",
+                private_details="64GB SanDisk drive with lanyard.",
+                location="Academic Building",
+                status=LostFoundReport.Status.NEEDS_INFO,
+                reviewer_note="Please specify which floor or computer lab room.",
+            )
+            LostFoundTransition.objects.create(
+                report=needs_info_rep,
+                from_status="SUBMITTED",
+                to_status="NEEDS_INFO",
+                actor=users["lfreviewer"],
+                note=needs_info_rep.reviewer_note,
+            )
+            found_watch = LostFoundReport.objects.create(
+                reporter=users["student1"],
+                report_type=LostFoundReport.ReportType.FOUND,
+                item_category="Accessories",
+                public_summary="Silver wristwatch found near cafeteria",
+                private_details="Engraved 'DIU-2024' on clasp.",
+                location="Main Cafeteria Entrance",
+                status=LostFoundReport.Status.ACTIVE,
+            )
+            esc_claim = OwnershipClaim.objects.create(
+                found_report=found_watch,
+                claimant=users["student3"],
+                evidence_description="Silver watch lost after lunch; conflicting verbal description at desk.",
+                status=OwnershipClaim.ClaimStatus.ESCALATED,
+                reviewer=users["lfreviewer"],
+                assigned_security_officer=users["security"],
+                decision_reason="Conflicting serial/engraving statements — escalated to Security Officer.",
+            )
+            LostFoundTransition.objects.create(
+                claim=esc_claim,
+                from_status="PENDING",
+                to_status="ESCALATED",
+                actor=users["lfreviewer"],
+                note=esc_claim.decision_reason,
+            )
 
+        # Facility & Equipment tickets
         if not FacilityTicket.objects.exists():
             t1 = FacilityTicket.objects.create(
                 reporter=users["student1"],
@@ -138,12 +298,69 @@ class Command(BaseCommand):
                 actor=users["student2"],
                 note="Initial student submission.",
             )
+            t3 = FacilityTicket.objects.create(
+                reporter=users["student2"],
+                issue_type=FacilityTicket.IssueType.EQUIPMENT,
+                category="Wi-Fi Access Point",
+                location="Central Library Floor 2",
+                description="Intermittent Wi-Fi disconnects near Quiet Study Zone.",
+                priority=FacilityTicket.Priority.MEDIUM,
+                status=FacilityTicket.Status.NEEDS_INFO,
+                assigned_to=users["itstaff"],
+            )
+            TicketTransition.objects.create(
+                ticket=t3,
+                from_status="IN_PROGRESS",
+                to_status="NEEDS_INFO",
+                actor=users["itstaff"],
+                note="Please confirm exact desk code and approximate time of packet drop.",
+            )
+
+        if not TechnicalIncident.objects.exists():
+            TechnicalIncident.objects.create(
+                title="Scheduled Neon PostgreSQL connection pool check",
+                affected_module="system",
+                severity=TechnicalIncident.Severity.LOW,
+                status=TechnicalIncident.Status.DIAGNOSING,
+                diagnosis_notes="Verifying cold-start latency under free-tier idle timeout.",
+                reported_by=users["itstaff"],
+            )
+
+        if not Notification.objects.exists():
+            notify_user(
+                recipient=users["student2"],
+                module="library",
+                title="Group Study Invitation Pending Consent",
+                message="STU-2026-001 invited you to a group booking in Group Study Zone.",
+                link_url="/library/",
+            )
+            notify_user(
+                recipient=users["student3"],
+                module="lost_found",
+                title="Lost & Found Clarification Requested",
+                message="Reviewer requested exact room details on your lost USB drive report.",
+                link_url="/lost-found/",
+            )
+            notify_user(
+                recipient=users["itstaff"],
+                module="facilities",
+                title="High-Priority Equipment Ticket Assigned",
+                message="Projector / AV fault at Academic Building Room 405 awaits acceptance.",
+                link_url="/facilities/",
+            )
+            notify_user(
+                recipient=users["security"],
+                module="lost_found",
+                title="Escalated Ownership Claim Assigned",
+                message="Disputed claim on 'Silver wristwatch found near cafeteria' requires security review.",
+                link_url="/lost-found/",
+            )
 
         if not ForecastRun.objects.exists():
             run_demand_forecast(actor=users["sysadmin"], horizon_days=3)
 
         self.stdout.write(
             self.style.SUCCESS(
-                "CampusHub synthetic demo data seeded! All 9 role accounts created (Password: CampusHub@2026)."
+                "CampusHub synthetic demo data seeded idempotently! All 9 role accounts ready (Password: CampusHub@2026)."
             )
         )

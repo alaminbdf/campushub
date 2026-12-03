@@ -1,6 +1,13 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
-from apps.accounts.models import AuditEvent, EmailVerificationOTP, User
+from apps.accounts.models import (
+    AuditEvent,
+    EmailVerificationOTP,
+    Notification,
+    SystemPolicy,
+    TechnicalIncident,
+    User,
+)
 
 
 @admin.register(User)
@@ -57,3 +64,20 @@ class AuditEventAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+
+@admin.register(Notification)
+class NotificationAdmin(admin.ModelAdmin):
+    list_display = ("created_at", "recipient", "module", "title", "is_read")
+    list_filter = ("module", "is_read")
+
+
+@admin.register(SystemPolicy)
+class SystemPolicyAdmin(admin.ModelAdmin):
+    list_display = ("max_attachment_mb", "audit_retention_days", "forecast_horizon_days", "is_active", "updated_at")
+
+
+@admin.register(TechnicalIncident)
+class TechnicalIncidentAdmin(admin.ModelAdmin):
+    list_display = ("created_at", "title", "affected_module", "severity", "status", "is_security_related")
+    list_filter = ("severity", "status", "is_security_related")

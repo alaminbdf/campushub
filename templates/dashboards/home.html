@@ -2,34 +2,43 @@
 {% block title %}Dashboard{% endblock %}
 
 {% block content %}
-<!-- Welcome header -->
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+<!-- Welcome Header & Controlled CSV Export Toolbar -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
   <div class="d-flex align-items-center gap-3">
-    <span class="avatar-circle" style="width:46px;height:46px;font-size:1.2rem;">
-      <i class="bi bi-person-circle"></i>
+    <span class="avatar-circle" style="width:48px;height:48px;font-size:1.25rem;">
+      <i class="bi bi-person-badge-fill"></i>
     </span>
     <div>
       <h3 class="mb-0 fw-bold">Welcome, {{ user.first_name|default:user.username }}</h3>
-      <span class="text-muted small">Role-Scoped Dashboard — {{ user.get_role_display }} ({{ user.institutional_id }})</span>
+      <span class="text-muted small">Role-Scoped Operational Workbench — <strong>{{ user.get_role_display }}</strong> (<code>{{ user.institutional_id }}</code>)</span>
     </div>
   </div>
-  <span class="badge badge-role d-inline-flex align-items-center gap-1">
-    <i class="bi bi-shield-check"></i> RBAC Active
-  </span>
+
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    {% for exp in csv_exports %}
+    <a href="{% url 'dashboards:export_csv' exp.kind %}" class="btn btn-sm btn-outline-primary">
+      <i class="bi bi-filetype-csv me-1"></i>{{ exp.label }}
+    </a>
+    {% endfor %}
+    <span class="badge badge-role d-inline-flex align-items-center gap-1">
+      <i class="bi bi-shield-check"></i> RBAC Enforced
+    </span>
+  </div>
 </div>
 
-<!-- KPI stats -->
+<!-- Role-Scoped KPI Cards -->
 <div class="row g-3 mb-4">
-  {% for label, value in stats.items %}
-  <div class="col-md-3 col-sm-6">
+  {% for card in kpi_cards %}
+  <div class="col-xl-3 col-md-4 col-sm-6">
     <div class="card border-0 shadow-sm h-100">
       <div class="card-body d-flex align-items-start justify-content-between">
         <div>
-          <div class="text-muted small text-uppercase fw-semibold" style="font-size:0.72rem;letter-spacing:0.08em;">{{ label }}</div>
-          <div class="fs-2 fw-bold mt-1" style="color:var(--ch-primary);">{{ value }}</div>
+          <div class="text-muted small text-uppercase fw-semibold" style="font-size:0.71rem;letter-spacing:0.07em;">{{ card.label }}</div>
+          <div class="fs-2 fw-bold mt-1" style="color:var(--ch-primary);">{{ card.value }}</div>
+          <div class="small text-muted mt-1">{{ card.sub }}</div>
         </div>
         <span class="d-inline-flex align-items-center justify-content-center rounded-3" style="width:42px;height:42px;background:var(--ch-primary-soft);color:var(--ch-primary);flex-shrink:0;">
-          <i class="bi bi-graph-up-arrow"></i>
+          <i class="bi {{ card.icon }}"></i>
         </span>
       </div>
     </div>
@@ -37,13 +46,261 @@
   {% endfor %}
 </div>
 
-<div class="row g-4">
-  <!-- Quick module access -->
+<!-- ==================== ROLE-SPECIFIC ACTION WORKBENCHES ==================== -->
+{% if user.role == 'STUDENT' %}
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white fw-bold"><i class="bi bi-calendar2-check-fill me-1 text-success"></i>Upcoming Library Sessions &amp; Group Invites</div>
+      <div class="card-body small">
+        {% for inv in student_pending_invites %}
+        <div class="p-2 rounded bg-warning-subtle border mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div>
+            <span class="badge bg-warning text-dark">GROUP INVITE</span>
+            From <strong>{{ inv.creator.institutional_id }}</strong> on {{ inv.operational_date }}
+            {% if inv.invite_expires_at %}<div class="text-danger">Expires {{ inv.invite_expires_at|date:"H:i" }}</div>{% endif %}
+          </div>
+          <form method="post" action="{% url 'library:respond_invite' inv.id %}" class="d-flex gap-1">
+            {% csrf_token %}
+            <button name="decision" value="accept" class="btn btn-sm btn-success py-0">Accept</button>
+            <button name="decision" value="decline" class="btn btn-sm btn-outline-danger py-0">Decline</button>
+          </form>
+        </div>
+        {% endfor %}
+
+        {% for al in student_upcoming_allocs %}
+        <div class="border rounded-3 p-2 mb-2 d-flex justify-content-between align-items-center">
+          <div>
+            <strong>{{ al.seat.seat_code }}</strong> ({{ al.seat.zone.name }}) · {{ al.session.session_date }} · {{ al.session.label }}
+          </div>
+          <span class="badge bg-{% if al.status == 'CHECKED_IN' %}success{% else %}primary{% endif %} rounded-pill">{{ al.get_status_display }}</span>
+        </div>
+        {% empty %}
+        {% if not student_pending_invites %}
+        <div class="text-muted py-3 text-center">No active study sessions scheduled. <a href="{% url 'library:index' %}">Book a seat</a>.</div>
+        {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white fw-bold"><i class="bi bi-exclamation-circle-fill me-1 text-warning"></i>Items Needing Your Reply or Verification</div>
+      <div class="card-body small">
+        {% for r in student_lf_attention %}
+        <div class="p-2 border rounded-3 mb-2 d-flex justify-content-between align-items-center">
+          <span><span class="badge bg-warning text-dark">L&amp;F CLARIFY</span> {{ r.public_summary }}</span>
+          <a href="{% url 'lost_found:index' %}" class="btn btn-sm btn-outline-primary py-0">Update</a>
+        </div>
+        {% endfor %}
+        {% for c in student_claim_attention %}
+        <div class="p-2 border rounded-3 mb-2 d-flex justify-content-between align-items-center">
+          <span><span class="badge bg-warning text-dark">PROOF NEEDED</span> Claim on {{ c.found_report.public_summary }}</span>
+          <a href="{% url 'lost_found:index' %}" class="btn btn-sm btn-outline-primary py-0">Submit Proof</a>
+        </div>
+        {% endfor %}
+        {% for t in student_ticket_attention %}
+        <div class="p-2 border rounded-3 mb-2 d-flex justify-content-between align-items-center">
+          <span><span class="badge bg-info text-dark">{{ t.status }}</span> {{ t.category }} @ {{ t.location }}</span>
+          <a href="{% url 'facilities:index' %}" class="btn btn-sm btn-outline-primary py-0">Review</a>
+        </div>
+        {% endfor %}
+        {% if not student_lf_attention and not student_claim_attention and not student_ticket_attention %}
+        <div class="text-muted py-3 text-center">All caught up! No pending clarifications on your reports or tickets.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% if user.role in 'LIBRARY_STAFF,LIBRARY_SUPERVISOR' %}
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <span class="fw-bold"><i class="bi bi-journal-check me-1 text-success"></i>Today's Library Floor Check-In Roster</span>
+    <div class="d-flex gap-2">
+      <form method="post" action="{% url 'library:release_noshows' %}">
+        {% csrf_token %}
+        <button class="btn btn-sm btn-outline-danger"><i class="bi bi-arrow-repeat me-1"></i>Sweep Expired No-Shows</button>
+      </form>
+      <a href="{% url 'library:index' %}" class="btn btn-sm btn-indigo">Open Full Console</a>
+    </div>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-sm small mb-0 align-middle">
+        <thead class="table-light">
+          <tr><th class="ps-3">Session</th><th>Seat</th><th>Zone</th><th>Student</th><th class="pe-3">Status</th></tr>
+        </thead>
+        <tbody>
+          {% for row in lib_roster_today %}
+          <tr>
+            <td class="ps-3">{{ row.session.label }}</td>
+            <td><strong>{{ row.seat.seat_code }}</strong></td>
+            <td>{{ row.seat.zone.name }}</td>
+            <td><code>{{ row.attendee.institutional_id }}</code></td>
+            <td class="pe-3"><span class="badge bg-{% if row.status == 'CHECKED_IN' %}success{% else %}primary{% endif %} rounded-pill">{{ row.get_status_display }}</span></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="ps-3 text-muted py-3">No confirmed allocations scheduled for today yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% if user.role == 'LF_REVIEWER' %}
+<div class="row g-4 mb-4">
   <div class="col-md-6">
     <div class="card border-0 shadow-sm h-100">
-      <div class="card-header d-flex align-items-center gap-2">
+      <div class="card-header bg-white fw-bold"><i class="bi bi-funnel-fill me-1 text-warning"></i>Reports Awaiting Screening / Info</div>
+      <div class="card-body small">
+        {% for r in lf_reviewer_queue %}
+        <div class="border-bottom py-2 d-flex justify-content-between align-items-center">
+          <span><span class="badge bg-dark">{{ r.report_type }}</span> {{ r.public_summary }} ({{ r.reporter.institutional_id }})</span>
+          <span class="badge bg-warning text-dark">{{ r.status }}</span>
+        </div>
+        {% empty %}
+        <div class="text-muted py-3 text-center">No pending report screenings.</div>
+        {% endfor %}
+        <a href="{% url 'lost_found:index' %}" class="btn btn-sm btn-outline-primary w-100 mt-3">Open Lost &amp; Found Desk</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white fw-bold"><i class="bi bi-patch-check-fill me-1 text-success"></i>Claims Awaiting Verification / Handover</div>
+      <div class="card-body small">
+        {% for c in lf_claims_queue %}
+        <div class="border-bottom py-2 d-flex justify-content-between align-items-center">
+          <span><strong>{{ c.found_report.public_summary }}</strong> — Claimant: <code>{{ c.claimant.institutional_id }}</code></span>
+          <span class="badge bg-info text-dark">{{ c.status }}</span>
+        </div>
+        {% empty %}
+        <div class="text-muted py-3 text-center">No pending claims or handovers.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% if user.role == 'SECURITY_OFFICER' %}
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+    <span class="fw-bold"><i class="bi bi-shield-exclamation me-1 text-danger"></i>Assigned Escalated Lost &amp; Found Cases (Zero-Leakage Scope)</span>
+    <a href="{% url 'lost_found:index' %}" class="btn btn-sm btn-indigo">Open Escalation Queue</a>
+  </div>
+  <div class="card-body small">
+    {% for c in sec_assigned_claims %}
+    <div class="border rounded-3 p-2 mb-2 d-flex justify-content-between align-items-center">
+      <div>
+        <strong>{{ c.found_report.public_summary }}</strong> · Claimant: <code>{{ c.claimant.institutional_id }}</code>
+        {% if c.decision_reason %}<div class="text-muted">Escalation note: {{ c.decision_reason }}</div>{% endif %}
+      </div>
+      <span class="badge bg-danger rounded-pill">{{ c.get_status_display }}</span>
+    </div>
+    {% empty %}
+    <div class="text-muted py-3 text-center">No disputed ownership claims currently assigned to you.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if user.role in 'IT_STAFF,UTILITY_STAFF' %}
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+    <span class="fw-bold"><i class="bi bi-wrench-adjustable-circle me-1 text-danger"></i>My Domain Service Queue ({% if user.role == 'IT_STAFF' %}Equipment / IT{% else %}Facility / Utility{% endif %})</span>
+    <a href="{% url 'facilities:index' %}" class="btn btn-sm btn-indigo">Open Ticket Queue</a>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-sm small mb-0 align-middle">
+        <thead class="table-light">
+          <tr><th class="ps-3">Priority</th><th>Category &amp; Location</th><th>Assignee</th><th class="pe-3">Status</th></tr>
+        </thead>
+        <tbody>
+          {% for t in staff_ticket_queue %}
+          <tr>
+            <td class="ps-3"><span class="badge bg-{% if t.priority == 'HIGH' %}danger{% elif t.priority == 'MEDIUM' %}warning text-dark{% else %}secondary{% endif %} rounded-pill">{{ t.priority }}</span></td>
+            <td><strong>{{ t.category }}</strong> — {{ t.location }}</td>
+            <td>{{ t.assigned_to.institutional_id|default:"Unassigned" }}</td>
+            <td class="pe-3"><span class="badge bg-primary rounded-pill">{{ t.get_status_display }}</span></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="ps-3 text-muted py-3">No active tickets in your queue.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% if user.role == 'MANAGEMENT_OFFICER' %}
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white fw-bold"><i class="bi bi-bar-chart-line-fill me-1 text-primary"></i>Today's Zone Seat Utilization vs. ML Predicted Demand (Aggregate Only)</div>
+      <div class="card-body">
+        <canvas id="mgmtUtilChart" height="120"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white fw-bold"><i class="bi bi-geo-alt-fill me-1 text-danger"></i>Recurring Campus Fault Hotspots (SRS Sec 39)</div>
+      <div class="card-body p-0">
+        <table class="table table-sm small mb-0 align-middle">
+          <thead class="table-light">
+            <tr><th class="ps-3">Location</th><th>Category</th><th class="pe-3 text-end">Tickets</th></tr>
+          </thead>
+          <tbody>
+            {% for hs in mgmt_fault_hotspots %}
+            <tr>
+              <td class="ps-3">{{ hs.location }}</td>
+              <td>{{ hs.category }}</td>
+              <td class="pe-3 text-end fw-bold">{{ hs.total }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="ps-3 text-muted py-3">No fault hotspots recorded.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% if user.role == 'SYSTEM_ADMIN' %}
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-header bg-white fw-bold"><i class="bi bi-diagram-3-fill me-1 text-primary"></i>Active Operational Role Distribution (Exact 9 SRS Roles)</div>
+  <div class="card-body py-2">
+    <div class="row g-2 small text-center">
+      {% for rb in admin_role_breakdown %}
+      <div class="col-6 col-md-4 col-lg-3">
+        <div class="p-2 rounded-3 bg-light border">
+          <div class="text-muted text-truncate">{{ rb.role_label }}</div>
+          <div class="fs-5 fw-bold text-dark">{{ rb.count }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="row g-4">
+  <!-- Quick Module Access -->
+  <div class="col-md-{% if latest_forecast %}6{% else %}12{% endif %}">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white d-flex align-items-center gap-2 fw-bold">
         <i class="bi bi-grid-1x2-fill" style="color:var(--ch-primary);"></i>
-        <span>Quick Module Access</span>
+        <span>Authorized Module Shortcuts</span>
       </div>
       <div class="card-body p-2">
         <div class="list-group list-group-flush">
@@ -54,7 +311,7 @@
             </span>
             <span>
               <strong class="d-block">Library Seat Allocation &amp; Group Booking</strong>
-              <span class="small text-muted">Individual/group reservations, attendee consent, check-in &amp; no-show release.</span>
+              <span class="small text-muted">3D floorplan, multi-student consent, check-in, closures &amp; no-show sweep.</span>
             </span>
           </a>
           {% endif %}
@@ -65,7 +322,7 @@
             </span>
             <span>
               <strong class="d-block">Lost &amp; Found Verification</strong>
-              <span class="small text-muted">Reports, unverified match leads, ownership claims, security escalation &amp; handover.</span>
+              <span class="small text-muted">Reports, unverified match leads, restricted proof claims &amp; custody handover.</span>
             </span>
           </a>
           {% endif %}
@@ -76,18 +333,40 @@
             </span>
             <span>
               <strong class="d-block">Facility &amp; Equipment Tickets</strong>
-              <span class="small text-muted">Issue reporting, assignment, progress notes, resolution &amp; full status history.</span>
+              <span class="small text-muted">Queue-isolated IT &amp; Utility maintenance, clarification loop &amp; status audit.</span>
             </span>
           </a>
           {% endif %}
-          {% if user.role in 'STUDENT,LIBRARY_STAFF,LIBRARY_SUPERVISOR,MANAGEMENT_OFFICER,IT_STAFF,SYSTEM_ADMIN' %}
+          {% if user.role in 'LIBRARY_STAFF,LIBRARY_SUPERVISOR,MANAGEMENT_OFFICER,IT_STAFF,SYSTEM_ADMIN' %}
           <a href="{% url 'forecasting:index' %}" class="list-group-item list-group-item-action d-flex gap-3 border-0 rounded-3">
             <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0" style="width:40px;height:40px;background:var(--ch-primary-soft);color:var(--ch-primary);">
               <i class="bi bi-graph-up-arrow"></i>
             </span>
             <span>
               <strong class="d-block">ML Library Demand Forecasting</strong>
-              <span class="small text-muted">Time-aware predicted occupancy separated from live availability.</span>
+              <span class="small text-muted">Hybrid anonymized predicted occupancy strictly separated from live availability.</span>
+            </span>
+          </a>
+          {% endif %}
+          {% if user.role in 'LIBRARY_SUPERVISOR,SYSTEM_ADMIN' %}
+          <a href="{% url 'accounts:policy_config' %}" class="list-group-item list-group-item-action d-flex gap-3 border-0 rounded-3">
+            <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0" style="width:40px;height:40px;background:var(--ch-primary-soft);color:var(--ch-primary);">
+              <i class="bi bi-sliders2-vertical"></i>
+            </span>
+            <span>
+              <strong class="d-block">Policy &amp; Workflow Configuration</strong>
+              <span class="small text-muted">Delegated booking rules, upload limits &amp; retention windows.</span>
+            </span>
+          </a>
+          {% endif %}
+          {% if user.role in 'IT_STAFF,SYSTEM_ADMIN' %}
+          <a href="{% url 'accounts:ops_health' %}" class="list-group-item list-group-item-action d-flex gap-3 border-0 rounded-3">
+            <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0" style="width:40px;height:40px;background:var(--ch-primary-soft);color:var(--ch-primary);">
+              <i class="bi bi-heart-pulse-fill"></i>
+            </span>
+            <span>
+              <strong class="d-block">IT Operations, Health &amp; Backup</strong>
+              <span class="small text-muted">Live DB diagnostics, technical incident log &amp; prototype JSON snapshot.</span>
             </span>
           </a>
           {% endif %}
@@ -96,45 +375,39 @@
     </div>
   </div>
 
-<!-- Latest forecast -->
+  {% if latest_forecast %}
   <div class="col-md-6">
     <div class="card border-0 shadow-sm h-100">
-      <div class="card-header d-flex align-items-center gap-2">
+      <div class="card-header bg-white d-flex align-items-center gap-2 fw-bold">
         <i class="bi bi-cpu-fill" style="color:var(--ch-primary);"></i>
         <span>Latest ML Forecast Status</span>
       </div>
       <div class="card-body">
-        {% if latest_forecast %}
-        <p class="mb-2 small"><strong><i class="bi bi-box me-1 text-muted"></i>Model:</strong> <code>{{ latest_forecast.model_version }}</code></p>
-        <p class="mb-2 small"><strong><i class="bi bi-rulers me-1 text-muted"></i>Evaluation (Time-Aware Holdout):</strong> Model MAE <strong>{{ latest_forecast.model_mae }}</strong> vs. Naive Baseline MAE <strong>{{ latest_forecast.baseline_mae }}</strong> (RMSE: {{ latest_forecast.model_rmse }})</p>
-        <p class="mb-3 small"><strong><i class="bi bi-clock-history me-1 text-muted"></i>Generated:</strong> {{ latest_forecast.generated_at|date:"Y-m-d H:i" }}</p>
+        <p class="mb-2 small"><strong>Model:</strong> <code>{{ latest_forecast.model_version }}</code> (Real days blended: <strong>{{ latest_forecast.real_days_used }}</strong>)</p>
+        <p class="mb-2 small"><strong>Evaluation (Time-Aware 80/20):</strong> Model MAE <strong>{{ latest_forecast.model_mae }}</strong> vs. Naive Baseline MAE <strong>{{ latest_forecast.baseline_mae }}</strong> (RMSE: {{ latest_forecast.model_rmse }})</p>
+        <p class="mb-3 small"><strong>Generated:</strong> {{ latest_forecast.generated_at|date:"Y-m-d H:i" }}</p>
         <div class="alert alert-warning py-2 small mb-0 d-flex align-items-start gap-2">
           <i class="bi bi-exclamation-triangle mt-1"></i>
           <span>{{ latest_forecast.caveat_notice }}</span>
         </div>
-        {% else %}
-        <div class="d-flex align-items-center justify-content-center text-muted small rounded-3 py-5" style="background:var(--ch-primary-soft);">
-          <i class="bi bi-cloud-slash me-2"></i> No forecast generated yet.
-        </div>
-        {% endif %}
       </div>
     </div>
   </div>
+  {% endif %}
 </div>
 
-<!-- Recent audit events -->
 {% if recent_audit %}
 <div class="card border-0 shadow-sm mt-4">
-  <div class="card-header d-flex align-items-center gap-2">
+  <div class="card-header bg-white d-flex align-items-center gap-2 fw-bold">
     <i class="bi bi-clock-history" style="color:var(--ch-primary);"></i>
-    <span>Recent System Audit Events</span>
-    <span class="ms-auto badge badge-role"><i class="bi bi-list-check me-1"></i>{{ recent_audit|length }} events</span>
+    <span>Role-Scoped Audit Stream</span>
+    <span class="ms-auto badge badge-role">{{ recent_audit|length }} events</span>
   </div>
   <div class="card-body p-0">
     <div class="table-responsive">
       <table class="table table-sm small mb-0 align-middle">
-        <thead>
-          <tr class="table-light">
+        <thead class="table-light">
+          <tr>
             <th class="ps-3">Time</th>
             <th>Actor</th>
             <th>Module</th>
@@ -145,7 +418,7 @@
         <tbody>
           {% for ev in recent_audit %}
           <tr>
-            <td class="ps-3 text-muted"><i class="bi bi-clock me-1"></i>{{ ev.created_at|date:"Y-m-d H:i" }}</td>
+            <td class="ps-3 text-muted">{{ ev.created_at|date:"Y-m-d H:i" }}</td>
             <td><span class="badge rounded-pill text-bg-secondary">{{ ev.actor.institutional_id|default:"SYSTEM" }}</span></td>
             <td>{{ ev.module }}</td>
             <td><code>{{ ev.action }}</code></td>
@@ -157,5 +430,41 @@
     </div>
   </div>
 </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% if chart_config_json %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  const cfg = {{ chart_config_json|safe }};
+  const el = document.getElementById("mgmtUtilChart");
+  if (el && cfg) {
+    new Chart(el, {
+      type: "bar",
+      data: {
+        labels: cfg.labels,
+        datasets: [
+          {
+            label: "Today's Live Booked Seat-Slots",
+            data: cfg.live,
+            backgroundColor: "rgba(16, 185, 129, 0.78)",
+            borderRadius: 6
+          },
+          {
+            label: "ML Predicted Demand (Estimate)",
+            data: cfg.predicted,
+            backgroundColor: "rgba(79, 70, 229, 0.72)",
+            borderRadius: 6
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        scales: { y: { beginAtZero: true } }
+      }
+    });
+  }
+</script>
 {% endif %}
 {% endblock %}
