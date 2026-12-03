@@ -143,15 +143,9 @@ class ForecastingSRSTestSuite(TestCase):
         self.assertContains(fc_resp, run.model_version)
         self.assertContains(fc_resp, "ESTIMATE ONLY")
 
-        # Student sees separated ML Estimate badge on /library/
-        LibrarySession.objects.create(
-            session_date=today,
-            slot_order=1,
-            label="Slot 1 (09:00-11:00)",
-            start_time=time(9, 0),
-            end_time=time(11, 0),
-        )
+        # Student also accesses independent /forecasting/ page with study-slot planner & caveat
         self.client.force_login(self.student)
-        lib_resp = self.client.get(reverse("library:index"), {"date": today.isoformat()})
-        self.assertEqual(lib_resp.status_code, 200)
-        self.assertContains(lib_resp, "ML ESTIMATE")
+        stu_fc_resp = self.client.get(reverse("forecasting:index"))
+        self.assertEqual(stu_fc_resp.status_code, 200)
+        self.assertContains(stu_fc_resp, "ESTIMATE ONLY")
+        self.assertContains(stu_fc_resp, "Recommended Low-Crowd Study Slots")

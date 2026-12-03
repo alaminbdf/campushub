@@ -13,7 +13,6 @@ from django.views.decorators.http import require_POST
 
 from apps.accounts.models import OperationalRole, User
 from apps.accounts.permissions import role_required
-from apps.forecasting.models import ForecastRun
 from apps.library.models import (
     AttendeeSessionAllocation,
     BookingPolicy,
@@ -163,29 +162,6 @@ def index_view(request: HttpRequest) -> HttpResponse:
         for s in sessions
     ]
 
-    # Strictly separated Expected Demand Badges from ML Forecast (BR-ML-01 / H2)
-    latest_forecast = ForecastRun.objects.first()
-    expected_demand_badges = []
-    if latest_forecast:
-        preds = latest_forecast.predictions.select_related("zone").filter(target_date=selected_date)
-        for p in preds:
-            ratio = (
-                round((p.predicted_demand / p.configured_capacity) * 100)
-                if p.configured_capacity
-                else 0
-            )
-            crowd_level = "High" if ratio >= 75 else ("Moderate" if ratio >= 45 else "Low")
-            expected_demand_badges.append(
-                {
-                    "zone_name": p.zone.name,
-                    "slot_label": p.slot_label,
-                    "predicted": p.predicted_demand,
-                    "capacity": p.configured_capacity,
-                    "ratio": ratio,
-                    "crowd_level": crowd_level,
-                }
-            )
-
     user = request.user
     filter_zone_id = request.GET.get("zone_id", "").strip()
     filter_session_id = request.GET.get("session_id", "").strip()
@@ -250,11 +226,17 @@ def index_view(request: HttpRequest) -> HttpResponse:
     ).exclude(id=user.id).order_by("institutional_id")
 
     all_dates = sorted(
-        set(LibrarySession.objects.values_list("session_date", flat=True)) | {selected_date}
+        set(
+            LibrarySession.objects.filter(session_date__gte=today).values_list(
+                "session_date", flat=True
+            )
+        )
+        | {selected_date}
     )
 
     context = {
         "selected_date": selected_date,
+        "today_date": today,
         "available_dates": all_dates,
         "sessions": sessions,
         "seats": seats,
@@ -264,8 +246,6 @@ def index_view(request: HttpRequest) -> HttpResponse:
         "availability_rows": availability_rows,
         "seat_payload": seat_payload,
         "timeline_sessions": timeline_sessions,
-        "expected_demand_badges": expected_demand_badges,
-        "latest_forecast": latest_forecast,
         "my_allocations": my_allocations,
         "my_reservations": my_reservations,
         "pending_invites": pending_invites,

@@ -78,29 +78,26 @@
     display: inline-block;
   }
 
+  /* Maximize horizontal room on the Library 3D Studio page */
+  .content-container {
+    max-width: 100% !important;
+    padding: 12px 16px !important;
+  }
+
   .policy-rules-strip {
     background: linear-gradient(135deg, #f8fafc, #eef2ff);
     border: 1px solid #cbd5e1;
     border-radius: 14px;
     padding: 10px 16px;
-    margin-bottom: 12px;
+    margin-top: 14px;
     font-size: 0.79rem;
-  }
-
-  .ml-crowd-strip {
-    background: #fffbeb;
-    border: 1px solid #fde68a;
-    border-radius: 14px;
-    padding: 10px 16px;
-    margin-bottom: 16px;
-    font-size: 0.78rem;
   }
 
   .studio-grid {
     display: grid;
-    grid-template-columns: 250px minmax(0, 1.6fr) 320px;
-    gap: 18px;
-    align-items: start;
+    grid-template-columns: 196px minmax(0, 1fr) 258px;
+    gap: 12px;
+    align-items: stretch;
   }
 
   .floating-panel {
@@ -108,23 +105,23 @@
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border: 1px solid var(--panel-border);
-    border-radius: 20px;
-    padding: 18px;
+    border-radius: 18px;
+    padding: 13px 14px;
     box-shadow: 0 12px 32px rgba(15, 23, 42, 0.05);
   }
 
   .panel-heading {
-    font-size: 0.96rem;
+    font-size: 0.89rem;
     font-weight: 700;
     color: #0f172a;
-    margin-bottom: 14px;
+    margin-bottom: 10px;
   }
 
   .sub-label {
-    font-size: 0.72rem;
+    font-size: 0.68rem;
     font-weight: 700;
     color: #64748b;
-    margin: 14px 0 8px;
+    margin: 10px 0 6px;
     text-transform: uppercase;
     letter-spacing: 0.05em;
   }
@@ -228,7 +225,11 @@
     background: radial-gradient(circle at 50% 45%, #ffffff 0%, #e9eff6 100%);
     border: 1px solid #dbe4ee;
     border-radius: 22px;
-    padding: 10px;
+    padding: 36px 10px 8px;
+    min-height: 540px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     box-shadow: inset 0 2px 12px rgba(255, 255, 255, 0.95), 0 16px 36px rgba(15, 23, 42, 0.06);
     overflow: hidden;
   }
@@ -519,96 +520,66 @@
 
 {% block content %}
 <div class="booking-studio">
-  <!-- Top Bar + Interactive Date Switcher (FR-LIB-01) -->
+  <!-- Top Bar + Single Clean Booking Date Selector (FR-LIB-01) -->
   <div class="studio-topbar">
     <div class="studio-title-wrap">
       <div class="studio-badge-icon"><i class="bi bi-building"></i></div>
       <div>
-        <h5 class="mb-0 fw-bold">Library Seat Allocation &amp; Group Booking Engine</h5>
-        <div class="small text-muted">Isometric 3D Floorplan · Concurrency-Safe Seat &amp; Multi-Student Consent</div>
+        <h5 class="mb-0 fw-bold">Library Seat Allocation &amp; Group Booking</h5>
+        <div class="small text-muted">Isometric 3D Allocation Studio · Concurrency-Safe Seat &amp; Group Consent</div>
       </div>
     </div>
-
-    <form method="get" action="{% url 'library:index' %}" class="d-flex flex-wrap align-items-center gap-2">
-      <div class="btn-group btn-group-sm" role="group" aria-label="Available Session Dates">
-        {% for d in available_dates %}
-        <a href="?date={{ d|date:'Y-m-d' }}" class="btn {% if d == selected_date %}btn-primary{% else %}btn-outline-secondary{% endif %}">
-          {{ d|date:"M d" }}
-        </a>
-        {% endfor %}
-      </div>
-      <input type="date" name="date" value="{{ selected_date|date:'Y-m-d' }}" class="form-control form-control-sm" style="width:148px;" onchange="this.form.submit()">
-      <span class="badge bg-white text-dark border px-3 py-2 rounded-pill shadow-sm">
-        <i class="bi bi-clock text-primary me-1"></i><span id="topTimeLabel">All Day Overview</span>
-      </span>
-    </form>
 
     <div class="status-pills-row">
       <span class="live-pill avail"><span class="dot-ind" style="background:#10b981;"></span> <span id="availCount">0</span> Available</span>
       <span class="live-pill occ"><span class="dot-ind" style="background:#ef4444;"></span> <span id="occCount">0</span> Booked/Closed</span>
-      <span class="live-pill res"><span class="dot-ind" style="background:#f59e0b;"></span> <span id="resCount">0</span> Held (Pending Consent)</span>
+      <span class="live-pill res"><span class="dot-ind" style="background:#f59e0b;"></span> <span id="resCount">0</span> Held (Invite)</span>
     </div>
+
+    <form method="get" action="{% url 'library:index' %}" class="d-flex flex-wrap align-items-center gap-2">
+      <div class="d-inline-flex align-items-center gap-2 bg-light border rounded-pill px-3 py-1 shadow-sm">
+        <i class="bi bi-calendar-check-fill text-primary"></i>
+        <span class="small fw-semibold text-secondary">Booking Date:</span>
+        <input
+          type="date"
+          name="date"
+          value="{{ selected_date|date:'Y-m-d' }}"
+          class="form-control form-control-sm border-0 bg-transparent fw-bold p-0"
+          style="width:130px;box-shadow:none;"
+          onchange="this.form.submit()"
+          aria-label="Select Booking Date"
+        >
+      </div>
+      {% if selected_date != today_date %}
+      <a href="?date={{ today_date|date:'Y-m-d' }}" class="btn btn-sm btn-outline-primary rounded-pill px-3">Today</a>
+      {% endif %}
+    </form>
   </div>
 
-  <!-- Active Booking Policy Banner (FR-LIB-02) -->
-  <div class="policy-rules-strip d-flex flex-wrap align-items-center justify-content-between gap-2">
-    <div>
-      <strong class="text-primary"><i class="bi bi-shield-check me-1"></i>Active Booking Rules (FR-LIB-02):</strong>
-      <span class="ms-1">Max <strong>{{ policy.max_consecutive_sessions }}</strong> consecutive sessions</span> ·
-      <span>Daily limit: <strong>{% if policy.allow_multiple_bookings_per_day %}Multiple allowed{% else %}1 active booking/day (across all creators){% endif %}</strong></span> ·
-      <span>Check-in grace: <strong>{{ policy.checkin_grace_minutes }} min</strong></span> ·
-      <span>Group invite expiry: <strong>{{ policy.invite_expiry_minutes }} min</strong></span> ·
-      <span>Max cancel/rebook: <strong>{{ policy.max_daily_cancellations }}/day</strong></span>
-    </div>
-    {% if user.role in 'LIBRARY_SUPERVISOR,SYSTEM_ADMIN' %}
-    <a href="{% url 'accounts:policy_config' %}" class="badge bg-primary text-decoration-none">Configure Rules</a>
-    {% endif %}
-  </div>
-
-  <!-- Strictly Separated Expected Crowd Strip (BR-ML-01 / H2) -->
-  {% if expected_demand_badges %}
-  <div class="ml-crowd-strip">
-    <div class="d-flex flex-wrap align-items-center gap-2">
-      <span class="badge bg-warning text-dark fw-bold">
-        <i class="bi bi-cpu-fill me-1"></i>ML ESTIMATE — NOT LIVE SEAT AVAILABILITY
-      </span>
-      <span class="text-muted">Predicted crowd for {{ selected_date|date:"M d, Y" }}:</span>
-      {% for b in expected_demand_badges|slice:":6" %}
-      <span class="badge rounded-pill bg-white text-dark border">
-        {{ b.zone_name }} · {{ b.slot_label|truncatechars:14 }}:
-        <strong class="{% if b.crowd_level == 'High' %}text-danger{% elif b.crowd_level == 'Moderate' %}text-warning{% else %}text-success{% endif %}">
-          {{ b.crowd_level }} (~{{ b.predicted }}/{{ b.capacity }})
-        </strong>
-      </span>
-      {% endfor %}
-    </div>
-  </div>
-  {% endif %}
-
-  <!-- 3-Column Studio Workspace -->
+  <!-- 3-Column Studio Workspace (Expanded Center 3D Allocation View) -->
   <div class="studio-grid">
-    <!-- Left Panel: Dynamic Database Zone Explorer -->
+    <!-- Compact Left Panel: Zone & Status Filters -->
     <aside class="floating-panel">
-      <div class="panel-heading">Filters &amp; Zone Explorer</div>
+      <div class="panel-heading">Zone &amp; Seat Filter</div>
 
-      <button type="button" class="btn-random-seat" id="randomSeatBtn" onclick="pickRandomAvailableSeat()">
+      <button type="button" class="btn-random-seat py-2 px-2" id="randomSeatBtn" onclick="pickRandomAvailableSeat()">
         <i class="bi bi-shuffle"></i>
-        <span>Random Available Seat</span>
+        <span>Random Free Seat</span>
       </button>
-      <div class="small text-muted mt-1 text-center" id="randomSeatHint" style="font-size:0.72rem;">
-        Auto-selects a free seat in 1 click
+      <div class="small text-muted mt-1 text-center" id="randomSeatHint" style="font-size:0.69rem;">
+        1-click auto-pick
       </div>
 
-      <div class="sub-label">Database Library Zones</div>
-      <button type="button" class="zone-pill-btn active" data-zone="all" onclick="filterZone('all', this)">
-        <span>All Library Zones</span>
+      <div class="sub-label">Zones</div>
+      <button type="button" class="zone-pill-btn py-2 px-2 active" data-zone="all" onclick="filterZone('all', this)">
+        <span>All Zones</span>
         <i class="bi bi-layers text-success"></i>
       </button>
       {% for zf in zone_filters %}
-      <button type="button" class="zone-pill-btn" data-zone="{{ zf.slug }}" onclick="filterZone('{{ zf.slug }}', this)">
-        <span>
+      <button type="button" class="zone-pill-btn py-2 px-2" data-zone="{{ zf.slug }}" onclick="filterZone('{{ zf.slug }}', this)">
+        <span class="text-truncate pe-1">
           {{ zf.name }}
-          <small class="d-block text-muted" style="font-size:0.68rem;">Floor {{ zf.floor_no }}</small>
+          <small class="d-block text-muted" style="font-size:0.66rem;">Floor {{ zf.floor_no }}</small>
         </span>
         {% if zf.is_closed %}
         <span class="badge bg-danger rounded-pill">Closed</span>
@@ -618,33 +589,38 @@
       </button>
       {% endfor %}
 
-      <div class="sub-label">Live Status Filter</div>
-      <button type="button" class="status-filter-btn active" data-status="all" onclick="filterByStatus('all', this)">
+      <div class="sub-label">Status</div>
+      <button type="button" class="status-filter-btn py-1 px-2 active" data-status="all" onclick="filterByStatus('all', this)">
         <span class="orb-dot" style="background:linear-gradient(135deg,#10b981,#3b82f6);"></span>
         <span>All Seats</span>
       </button>
-      <button type="button" class="status-filter-btn" data-status="available" onclick="filterByStatus('available', this)">
+      <button type="button" class="status-filter-btn py-1 px-2" data-status="available" onclick="filterByStatus('available', this)">
         <span class="orb-dot" style="background:radial-gradient(circle at 30% 30%, #6ee7b7, #059669);"></span>
         <span>Available</span>
       </button>
-      <button type="button" class="status-filter-btn" data-status="occupied" onclick="filterByStatus('occupied', this)">
+      <button type="button" class="status-filter-btn py-1 px-2" data-status="occupied" onclick="filterByStatus('occupied', this)">
         <span class="orb-dot" style="background:radial-gradient(circle at 30% 30%, #cbd5e1, #64748b);"></span>
         <span>Booked / Closed</span>
       </button>
-      <button type="button" class="status-filter-btn" data-status="selected" onclick="filterByStatus('selected', this)">
+      <button type="button" class="status-filter-btn py-1 px-2" data-status="selected" onclick="filterByStatus('selected', this)">
         <span class="orb-dot" style="background:radial-gradient(circle at 30% 30%, #93c5fd, #2563eb);"></span>
-        <span>Your Selection</span>
+        <span>Selected</span>
       </button>
-      <button type="button" class="status-filter-btn" data-status="reserved" onclick="filterByStatus('reserved', this)">
+      <button type="button" class="status-filter-btn py-1 px-2" data-status="reserved" onclick="filterByStatus('reserved', this)">
         <span class="orb-dot" style="background:radial-gradient(circle at 30% 30%, #fde68a, #d97706);"></span>
-        <span>Held (Pending Invite)</span>
+        <span>Held (Invite)</span>
       </button>
     </aside>
 
-    <!-- Center Panel: Procedural Isometric 3D Architectural Cutaway -->
+    <!-- Expanded Center Panel: Procedural Isometric 3D Allocation Window -->
     <section class="iso-viewport" id="isoViewport">
       <div class="iso-stage-toolbar">
-        <span class="stage-badge"><i class="bi bi-box text-primary me-1"></i> Isometric 3D Cutaway · {{ selected_date|date:"M d, Y" }}</span>
+        <span class="stage-badge">
+          <i class="bi bi-calendar2-check-fill text-success me-1"></i>
+          Booking Date: <strong>{{ selected_date|date:"D, M d, Y" }}</strong>
+          <span class="mx-1 text-muted">·</span>
+          <i class="bi bi-clock text-primary me-1"></i><span id="topTimeLabel">All Day Overview</span>
+        </span>
 
         <div class="zoom-controls-group" role="group" aria-label="3D Floorplan Zoom Controls">
           <button type="button" class="zoom-btn" onclick="adjustZoom(-0.15)" title="Zoom Out" aria-label="Zoom Out">
@@ -663,7 +639,7 @@
       <div class="iso-tooltip" id="isoTooltip"></div>
 
       <div class="iso-zoom-canvas">
-        <svg id="iso3dSvg" viewBox="0 0 920 580" class="iso-3d-svg" role="img" aria-label="3D Isometric Library Floorplan">
+        <svg id="iso3dSvg" viewBox="180 6 680 442" class="iso-3d-svg" role="img" aria-label="3D Isometric Library Floorplan">
           <defs>
             <filter id="archShadow" x="-12%" y="-12%" width="128%" height="132%">
               <feDropShadow dx="0" dy="22" stdDeviation="18" flood-color="#0f172a" flood-opacity="0.16"/>
@@ -715,31 +691,32 @@
       </div>
     </section>
 
-    <!-- Right Panel: Student Booking OR Staff/Management Seat Inspector -->
+    <!-- Compact Right Panel: Seat Inspector & Booking -->
     <aside class="floating-panel right-inspector">
-      <div class="panel-heading">Seat Inspector &amp; Booking</div>
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <div class="panel-heading m-0">Seat Booking</div>
+        <span class="badge bg-primary-subtle text-primary-emphasis rounded-pill" style="font-size:0.7rem;">
+          {{ selected_date|date:"M d, Y" }}
+        </span>
+      </div>
 
-      <div class="sub-label mt-1">Selected Seat</div>
-      <div class="seat-summary-box">
-        <div class="chair-badge"><i class="bi bi-pc-display-horizontal"></i></div>
-        <div>
-          <div class="fw-bold text-dark" id="inspSeatTitle">Select a Seat</div>
-          <div class="small text-muted" id="inspZoneSubtitle">Click a beacon on the 3D map</div>
+      <div class="seat-summary-box p-2 mb-2">
+        <div class="chair-badge" style="width:36px;height:36px;font-size:1rem;"><i class="bi bi-pc-display-horizontal"></i></div>
+        <div class="min-w-0">
+          <div class="fw-bold text-dark small" id="inspSeatTitle">Select a Seat</div>
+          <div class="text-muted text-truncate" style="font-size:0.71rem;" id="inspZoneSubtitle">Click a beacon on the 3D map</div>
+          <div class="d-flex flex-wrap gap-1 mt-1" style="font-size:0.66rem;">
+            <span class="badge bg-white text-secondary border"><i class="bi bi-snow text-info"></i> AC</span>
+            <span class="badge bg-white text-secondary border"><i class="bi bi-plug text-primary"></i> <span id="inspPowerLabel">Power</span></span>
+            <span class="badge bg-white text-secondary border"><i class="bi bi-wifi text-success"></i> Wi-Fi</span>
+          </div>
         </div>
       </div>
 
-      <div class="sub-label">Amenities</div>
-      <ul class="amenity-list">
-        <li><i class="bi bi-snow"></i> AC Climate Zone</li>
-        <li><i class="bi bi-plug"></i> <span id="inspPowerLabel">Power Outlet Available</span></li>
-        <li><i class="bi bi-wifi"></i> High-Speed Campus Wi-Fi</li>
-      </ul>
-
       {% if user.role == 'STUDENT' %}
-      <div class="sub-label">Booking Type</div>
-      <div class="segmented-control">
-        <button type="button" class="seg-btn active" id="modeIndivBtn" onclick="switchMode('individual')">Individual</button>
-        <button type="button" class="seg-btn" id="modeGroupBtn" onclick="switchMode('group')">Group Booking</button>
+      <div class="segmented-control mb-2">
+        <button type="button" class="seg-btn active py-1" id="modeIndivBtn" onclick="switchMode('individual')">Individual</button>
+        <button type="button" class="seg-btn py-1" id="modeGroupBtn" onclick="switchMode('group')">Group</button>
       </div>
 
       <!-- Individual Booking Form -->
@@ -840,6 +817,21 @@
       <div class="tick-label">{{ session.label }}</div>
     </div>
     {% endfor %}
+  </div>
+
+  <!-- Active Booking Policy Rules (Moved below 3D studio so 3D allocation view gets maximum space) -->
+  <div class="policy-rules-strip d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <div>
+      <strong class="text-primary"><i class="bi bi-shield-check me-1"></i>Active Booking Rules (FR-LIB-02):</strong>
+      <span class="ms-1">Max <strong>{{ policy.max_consecutive_sessions }}</strong> consecutive sessions</span> ·
+      <span>Daily limit: <strong>{% if policy.allow_multiple_bookings_per_day %}Multiple allowed{% else %}1 active booking/day{% endif %}</strong></span> ·
+      <span>Check-in grace: <strong>{{ policy.checkin_grace_minutes }} min</strong></span> ·
+      <span>Group invite expiry: <strong>{{ policy.invite_expiry_minutes }} min</strong></span> ·
+      <span>Max cancel/rebook: <strong>{{ policy.max_daily_cancellations }}/day</strong></span>
+    </div>
+    {% if user.role in 'LIBRARY_SUPERVISOR,SYSTEM_ADMIN' %}
+    <a href="{% url 'accounts:policy_config' %}" class="badge bg-primary text-decoration-none">Configure Rules</a>
+    {% endif %}
   </div>
 
   {% if user.role == 'STUDENT' %}
@@ -1679,8 +1671,8 @@
     const p = iso(seat.x, seat.y, 28);
     const cardW = 112;
     const cardH = 60;
-    const cardX = Math.min(Math.max(p.x - cardW / 2, 16), 790);
-    const cardY = Math.max(p.y - cardH - 16, 12);
+    const cardX = Math.min(Math.max(p.x - cardW / 2, 188), 738);
+    const cardY = Math.max(p.y - cardH - 14, 10);
 
     calloutLayer.appendChild(svgEl("line", {
       x1: p.x, y1: p.y, x2: cardX + cardW / 2, y2: cardY + cardH,
@@ -1711,7 +1703,7 @@
     document.getElementById("inspSeatTitle").textContent = seat.title;
     document.getElementById("inspZoneSubtitle").textContent = seat.sub;
     const pwr = document.getElementById("inspPowerLabel");
-    if (pwr) pwr.textContent = seat.hasPower ? "Dual Power Sockets" : "Standard Study Desk (No Socket)";
+    if (pwr) pwr.textContent = seat.hasPower ? "Power" : "No Socket";
 
     const indivSeatInput = document.getElementById("inputSeatId");
     const grpSeatInput = document.getElementById("groupCreatorSeatId");
