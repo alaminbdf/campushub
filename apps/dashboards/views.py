@@ -72,6 +72,7 @@ def home_view(request: HttpRequest) -> HttpResponse:
         ForecastRun.objects.first()
         if user.role
         in {
+            OperationalRole.STUDENT,
             OperationalRole.LIBRARY_STAFF,
             OperationalRole.LIBRARY_SUPERVISOR,
             OperationalRole.MANAGEMENT_OFFICER,

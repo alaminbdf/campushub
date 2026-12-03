@@ -337,14 +337,14 @@
             </span>
           </a>
           {% endif %}
-          {% if user.role in 'LIBRARY_STAFF,LIBRARY_SUPERVISOR,MANAGEMENT_OFFICER,IT_STAFF,SYSTEM_ADMIN' %}
+          {% if user.role in 'STUDENT,LIBRARY_STAFF,LIBRARY_SUPERVISOR,MANAGEMENT_OFFICER,IT_STAFF,SYSTEM_ADMIN' %}
           <a href="{% url 'forecasting:index' %}" class="list-group-item list-group-item-action d-flex gap-3 border-0 rounded-3">
             <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0" style="width:40px;height:40px;background:var(--ch-primary-soft);color:var(--ch-primary);">
               <i class="bi bi-graph-up-arrow"></i>
             </span>
             <span>
-              <strong class="d-block">ML Library Demand Forecasting</strong>
-              <span class="small text-muted">Hybrid anonymized predicted occupancy strictly separated from live availability.</span>
+              <strong class="d-block">ML Library Demand Forecasting (Core Feature)</strong>
+              <span class="small text-muted">Time-aware RandomForest predicted occupancy, study-slot planner &amp; Chart.js analytics.</span>
             </span>
           </a>
           {% endif %}
@@ -378,9 +378,9 @@
   {% if latest_forecast %}
   <div class="col-md-6">
     <div class="card border-0 shadow-sm h-100">
-      <div class="card-header bg-white d-flex align-items-center gap-2 fw-bold">
-        <i class="bi bi-cpu-fill" style="color:var(--ch-primary);"></i>
-        <span>Latest ML Forecast Status</span>
+      <div class="card-header bg-white d-flex justify-content-between align-items-center gap-2 fw-bold">
+        <span><i class="bi bi-cpu-fill me-1" style="color:var(--ch-primary);"></i>ML Library Demand Forecast (Core Engine)</span>
+        <a href="{% url 'forecasting:index' %}" class="btn btn-sm btn-indigo py-0">Open ML Forecast</a>
       </div>
       <div class="card-body">
         <p class="mb-2 small"><strong>Model:</strong> <code>{{ latest_forecast.model_version }}</code> (Real days blended: <strong>{{ latest_forecast.real_days_used }}</strong>)</p>

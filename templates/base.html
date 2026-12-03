@@ -564,7 +564,7 @@
             </a>
           </li>
           {% endif %}
-          {% if user.role in 'LIBRARY_STAFF,LIBRARY_SUPERVISOR,MANAGEMENT_OFFICER,IT_STAFF,SYSTEM_ADMIN' %}
+          {% if user.role in 'STUDENT,LIBRARY_STAFF,LIBRARY_SUPERVISOR,MANAGEMENT_OFFICER,IT_STAFF,SYSTEM_ADMIN' %}
           <li>
             <a class="glass-nav-link mod-forecast {% if request.resolver_match.app_name == 'forecasting' %}active{% endif %}" href="{% url 'forecasting:index' %}">
               <span class="nav-icon-badge"><i class="bi bi-graph-up-arrow"></i></span>
