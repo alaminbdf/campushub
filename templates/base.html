@@ -68,16 +68,7 @@
       width: 100%;
     }
 
-    /* ================= DIU-STYLE HOVER SLIDE-OUT SIDEBAR ================= */
-    .sidebar-hover-edge {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 14px;
-      height: 100vh;
-      z-index: 1045;
-    }
-
+    /* ================= CLICK SLIDE-OUT SIDEBAR ================= */
     .glass-sidebar {
       position: fixed;
       top: 0;
@@ -358,13 +349,12 @@
       position: sticky;
       top: 0;
       z-index: 1020;
-      background: rgba(15, 23, 42, 0.94);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      color: #e2e8f0;
-      font-size: 0.78rem;
-      padding: 6px 18px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 0.8rem;
+      padding: 6px 16px;
+      min-height: 50px;
+      border-bottom: 1px solid #e2e8f0;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -372,14 +362,14 @@
     }
 
     .topbar-bell-btn {
-      min-width: 42px;
-      height: 40px;
-      padding: 0 12px;
-      border-radius: 11px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      color: #ffffff;
-      font-size: 1.24rem;
+      min-width: 40px;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      color: #0f172a;
+      font-size: 1.15rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -388,9 +378,9 @@
     }
     .topbar-bell-btn:hover,
     .topbar-bell-btn:focus-visible {
-      background: rgba(255, 255, 255, 0.22);
-      border-color: rgba(255, 255, 255, 0.42);
-      color: #ffffff;
+      background: #e2e8f0;
+      border-color: #cbd5e1;
+      color: #0f172a;
       transform: translateY(-1px);
     }
 
@@ -446,20 +436,38 @@
       justify-content: center;
       width: 38px;
       height: 36px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      color: #fff;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      color: #0f172a;
       border-radius: 10px;
       padding: 0;
       cursor: pointer;
       flex-shrink: 0;
-      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+      position: relative;
+      z-index: 1060;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    body.sidebar-open .mobile-menu-btn {
+      transform: translateX(calc(var(--sidebar-width) - 8px));
+      background: #ffffff;
+      border-color: #cbd5e1;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.18);
     }
 
     .mobile-menu-btn:hover {
-      background: rgba(255, 255, 255, 0.22);
-      border-color: rgba(255, 255, 255, 0.40);
-      transform: translateY(-1px);
+      background: #e2e8f0;
+      border-color: #cbd5e1;
+    }
+
+    .topbar-center {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 12px;
     }
 
     .mobile-menu-btn:focus-visible {
@@ -480,7 +488,7 @@
       height: 2px;
       width: 100%;
       border-radius: 999px;
-      background: #ffffff;
+      background: #0f172a;
       transition: transform 0.22s ease, opacity 0.22s ease;
     }
 
@@ -541,8 +549,7 @@
 <body>
   <div class="app-shell">
     {% if user.is_authenticated %}
-    <div class="sidebar-hover-edge" id="sidebarHoverEdge" aria-hidden="true"></div>
-    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar(false, true)"></div>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar(false)"></div>
 
     <aside class="glass-sidebar" id="glassSidebar" aria-hidden="true">
       <div class="sidebar-inner">
@@ -696,6 +703,9 @@
           </button>
           {% endif %}
         </div>
+        <div class="topbar-center">
+          {% block topbar_center %}{% endblock %}
+        </div>
         <div class="d-flex align-items-center gap-3">
           {% if user.is_authenticated %}
           <div class="dropdown">
@@ -798,59 +808,24 @@
       btnEl.setAttribute('aria-expanded', String(isOpen));
     }
 
-    function toggleSidebar(forceOpen, useBackdrop = false) {
+    function toggleSidebar(forceOpen) {
       const sidebar = document.getElementById('glassSidebar');
       const backdrop = document.getElementById('sidebarBackdrop');
       const button = document.getElementById('mobileMenuBtn');
       if (!sidebar) return;
 
-      clearTimeout(sidebarCloseTimer);
       const shouldOpen = typeof forceOpen === 'boolean'
         ? forceOpen
         : !sidebar.classList.contains('open');
 
       sidebar.classList.toggle('open', shouldOpen);
+      document.body.classList.toggle('sidebar-open', shouldOpen);
       sidebar.setAttribute('aria-hidden', String(!shouldOpen));
       if (backdrop) {
-        const showMask = shouldOpen && (useBackdrop || window.innerWidth < 992);
-        backdrop.classList.toggle('show', showMask);
+        backdrop.classList.toggle('show', shouldOpen);
       }
       if (button) button.setAttribute('aria-expanded', String(shouldOpen));
     }
-
-    document.addEventListener('DOMContentLoaded', function () {
-      const sidebar = document.getElementById('glassSidebar');
-      const button = document.getElementById('mobileMenuBtn');
-      const hoverEdge = document.getElementById('sidebarHoverEdge');
-      if (!sidebar) return;
-
-      function scheduleClose() {
-        clearTimeout(sidebarCloseTimer);
-        sidebarCloseTimer = setTimeout(function () {
-          toggleSidebar(false, false);
-        }, 160);
-      }
-
-      if (button) {
-        button.addEventListener('mouseenter', function () {
-          toggleSidebar(true, false);
-        });
-        button.addEventListener('mouseleave', scheduleClose);
-      }
-
-      if (hoverEdge) {
-        hoverEdge.addEventListener('mouseenter', function () {
-          toggleSidebar(true, false);
-        });
-      }
-
-      sidebar.addEventListener('mouseenter', function () {
-        clearTimeout(sidebarCloseTimer);
-        toggleSidebar(true, false);
-      });
-
-      sidebar.addEventListener('mouseleave', scheduleClose);
-    });
 
     // Auto-dismiss compact floating pop-up toasts after 4 seconds
     document.addEventListener('DOMContentLoaded', function () {

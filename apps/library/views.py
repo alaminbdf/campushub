@@ -140,7 +140,7 @@ def index_view(request: HttpRequest) -> HttpResponse:
                 "code": seat.seat_code,
                 "id": seat.id,
                 "title": f"Seat {seat.seat_code}",
-                "sub": f"({seat.zone.name} · Floor {seat.zone.floor_no})",
+                "sub": seat.zone.name,
                 "zone": _zone_slug(seat.zone.name),
                 "zoneName": seat.zone.name,
                 "hasPower": seat.has_power_outlet,

@@ -18,7 +18,7 @@ from apps.accounts.models import (
     log_audit,
 )
 from apps.facilities.models import FacilityTicket
-from apps.forecasting.models import ForecastRun
+from apps.forecasting.models import ForecastPrediction, ForecastRun
 from apps.library.models import (
     AttendeeSessionAllocation,
     LibrarySeat,
@@ -537,10 +537,54 @@ def home_view(request: HttpRequest) -> HttpResponse:
     # Backward-compatible stats dict alongside richer kpi_cards
     stats = {card["label"]: card["value"] for card in kpi_cards}
 
+    # Dynamic Role-Scoped ML Forecast Widget Data
+    ml_widget_json = ""
+    ml_best_slot = None
+    ml_peak_slot = None
+    ml_zone_options = []
+    if latest_forecast:
+        all_preds = list(
+            ForecastPrediction.objects.filter(run=latest_forecast)
+            .select_related("zone")
+            .order_by("target_date", "slot_order")
+        )
+        today_preds = [p for p in all_preds if p.target_date == today]
+        if not today_preds and all_preds:
+            first_dt = all_preds[0].target_date
+            today_preds = [p for p in all_preds if p.target_date == first_dt]
+        if today_preds:
+            sorted_by_crowd = sorted(today_preds, key=lambda p: p.predicted_demand)
+            ml_best_slot = sorted_by_crowd[0]
+            ml_peak_slot = sorted_by_crowd[-1]
+            # Group by zone for interactive chart switching
+            by_zone = {}
+            for p in today_preds:
+                zname = p.zone.name
+                ratio = (p.predicted_demand / p.configured_capacity) if p.configured_capacity else 0
+                level = "High" if ratio >= 0.75 else ("Moderate" if ratio >= 0.45 else "Low")
+                by_zone.setdefault(zname, []).append(
+                    {
+                        "slot": f"Slot {p.slot_order}",
+                        "predicted": round(p.predicted_demand, 2),
+                        "level": level,
+                    }
+                )
+            ml_zone_options = list(by_zone.keys())
+            ml_widget_json = json.dumps(
+                {
+                    "date": str(today_preds[0].target_date),
+                    "zones": by_zone,
+                }
+            )
+
     context = {
         "stats": stats,
         "kpi_cards": kpi_cards,
         "latest_forecast": latest_forecast,
+        "ml_widget_json": ml_widget_json,
+        "ml_best_slot": ml_best_slot,
+        "ml_peak_slot": ml_peak_slot,
+        "ml_zone_options": ml_zone_options,
         "recent_audit": recent_audit,
         "csv_exports": csv_exports,
         "chart_config_json": json.dumps(chart_config) if chart_config else "",

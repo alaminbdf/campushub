@@ -83,15 +83,34 @@ class Command(BaseCommand):
         BookingPolicy.get_active()
         SystemPolicy.get_active()
 
+        # Rename legacy zones in-place so existing seat FKs stay intact, all on Floor 1
+        zone_renames = [
+            ("Quiet Study Zone", "Silent Study"),
+            ("Group Study Zone", "General Section"),
+            ("Digital Media & Research Zone", "Newspaper & Periodicals"),
+        ]
+        for old_name, new_name in zone_renames:
+            old_z = LibraryZone.objects.filter(name=old_name).first()
+            if old_z and not LibraryZone.objects.filter(name=new_name).exists():
+                old_z.name = new_name
+                old_z.floor_no = 1
+                old_z.save(update_fields=["name", "floor_no"])
+
         quiet_zone, _ = LibraryZone.objects.get_or_create(
-            name="Quiet Study Zone", defaults={"floor_no": 2}
+            name="Silent Study", defaults={"floor_no": 1}
         )
         collab_zone, _ = LibraryZone.objects.get_or_create(
-            name="Group Study Zone", defaults={"floor_no": 3}
+            name="General Section", defaults={"floor_no": 1}
         )
         media_zone, _ = LibraryZone.objects.get_or_create(
-            name="Digital Media & Research Zone", defaults={"floor_no": 2}
+            name="Newspaper & Periodicals", defaults={"floor_no": 1}
         )
+        bd_zone, _ = LibraryZone.objects.get_or_create(
+            name="Bangladesh Corner", defaults={"floor_no": 1}
+        )
+        LibraryZone.objects.filter(
+            id__in=[quiet_zone.id, collab_zone.id, media_zone.id, bd_zone.id]
+        ).update(floor_no=1)
 
         for idx in range(1, 7):
             LibrarySeat.objects.get_or_create(
@@ -107,6 +126,11 @@ class Command(BaseCommand):
             LibrarySeat.objects.get_or_create(
                 seat_code=f"M-10{idx}",
                 defaults={"zone": media_zone, "has_power_outlet": True},
+            )
+        for idx in range(1, 5):
+            LibrarySeat.objects.get_or_create(
+                seat_code=f"B-10{idx}",
+                defaults={"zone": bd_zone, "has_power_outlet": True},
             )
 
         today = timezone.localdate()
