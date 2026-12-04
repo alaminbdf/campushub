@@ -12,10 +12,10 @@
   <style>
     :root {
       --sidebar-width: 268px;
-      --canvas-bg: #f3f5fb;
+      --canvas-bg: #e7edf5;
       --glass-border: rgba(255, 255, 255, 0.14);
       --ch-primary: #4f46e5;
-      --ch-primary-soft: #eef2ff;
+      --ch-primary-soft: #e6ebfa;
       --ch-font-display: 'Plus Jakarta Sans', sans-serif;
     }
 
@@ -60,6 +60,14 @@
     h1, h2, h3, h4, h5, h6, .brand-title {
       font-family: 'Plus Jakarta Sans', sans-serif;
     }
+    h3.fw-bold {
+      font-size: 1.55rem;
+      letter-spacing: -0.02em;
+    }
+    h4.fw-bold {
+      font-size: 1.38rem;
+      letter-spacing: -0.015em;
+    }
 
     /* Rock-solid Flexbox shell (prevents right-side horizontal overflow) */
     .app-shell {
@@ -68,7 +76,7 @@
       width: 100%;
     }
 
-    /* ================= GLASSY OVERLAY SIDEBAR (HOVER DRAWER) ================= */
+    /* ================= CLICK SLIDE-OUT SIDEBAR ================= */
     .glass-sidebar {
       position: fixed;
       top: 0;
@@ -78,53 +86,27 @@
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
-      padding: 20px 16px;
+      padding: 20px 14px;
       color: #f8fafc;
-      background:
-        linear-gradient(165deg, rgba(15, 23, 42, 0.94) 0%, rgba(30, 27, 75, 0.92) 52%, rgba(12, 74, 110, 0.92) 100%),
-        url("https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=900&q=70") center/cover no-repeat;
-      border-right: 1px solid rgba(255, 255, 255, 0.16);
+      background: linear-gradient(180deg, #0f1c35 0%, #0d182e 100%);
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
       box-shadow: none;
       overflow: hidden;
       z-index: 1050;
-      transform: translateX(calc(-100% - 24px));
-      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s ease;
+      transform: translate3d(calc(-100% - 12px), 0, 0);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform;
     }
 
     .glass-sidebar.open {
-      transform: translateX(0);
-      box-shadow: 16px 0 48px rgba(15, 23, 42, 0.45);
+      transform: translate3d(0, 0, 0);
+      box-shadow: 10px 0 30px rgba(15, 23, 42, 0.28);
     }
 
-    /* Ambient glowing orbs behind sidebar glass */
     .sidebar-orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(55px);
-      opacity: 0.42;
-      pointer-events: none;
-      z-index: 0;
-    }
-    .sidebar-orb-1 {
-      width: 180px; height: 180px;
-      background: radial-gradient(circle, #6366f1, transparent 70%);
-      top: -40px; left: -50px;
-      animation: floatSidebarOrb 11s ease-in-out infinite alternate;
-    }
-    .sidebar-orb-2 {
-      width: 200px; height: 200px;
-      background: radial-gradient(circle, #06b6d4, transparent 70%);
-      bottom: -50px; right: -60px;
-      animation: floatSidebarOrb 14s ease-in-out infinite alternate-reverse;
+      display: none;
     }
 
-    @keyframes floatSidebarOrb {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(20px, -18px) scale(1.12); }
-    }
-
-    /* Glass inner wrapper sits above orbs */
     .sidebar-inner {
       position: relative;
       z-index: 1;
@@ -133,12 +115,13 @@
       height: 100%;
     }
 
-    /* Brand Header */
+    /* Brand Header (Full width, no cross button) */
     .sidebar-header-row {
       display: flex;
       align-items: center;
-      gap: 8px;
       margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .brand-box {
@@ -147,80 +130,55 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 10px 12px;
-      border-radius: 16px;
-      background: rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 6px 8px;
+      border-radius: 12px;
       text-decoration: none;
       color: #ffffff;
-      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22);
+      transition: background 0.18s ease;
     }
-
-    .sidebar-close-btn {
-      width: 36px;
-      height: 36px;
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: #e2e8f0;
-      font-size: 1.05rem;
-      cursor: pointer;
-      transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
-    }
-    .sidebar-close-btn:hover {
-      background: rgba(255, 255, 255, 0.20);
+    .brand-box:hover {
+      background: rgba(255, 255, 255, 0.06);
       color: #ffffff;
-      transform: scale(1.05);
     }
 
     .brand-logo {
       width: 40px; height: 40px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #6366f1, #06b6d4);
+      border-radius: 11px;
+      background: linear-gradient(135deg, #2563eb, #10b981);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 1.2rem;
       color: #fff;
-      box-shadow: 0 8px 18px rgba(99, 102, 241, 0.45);
+      box-shadow: 0 6px 14px rgba(16, 185, 129, 0.28);
       flex-shrink: 0;
     }
 
     .brand-title {
-      font-size: 1.12rem;
+      font-size: 1.14rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       line-height: 1.1;
     }
 
     .brand-sub {
-      font-size: 0.7rem;
-      color: #cbd5e1;
+      font-size: 0.71rem;
+      color: #34d399;
+      font-weight: 600;
     }
 
     .nav-section-label {
-      font-size: 0.68rem;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: rgba(203, 213, 225, 0.65);
-      padding: 6px 12px 8px;
+      display: none;
     }
 
-    /* Glassy Navigation Links */
+    /* Clean DIU Portal-Style Navigation Rows */
     .glass-nav {
       list-style: none;
       padding: 0;
       margin: 0;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 4px;
       flex: 1;
       overflow-y: auto;
     }
@@ -229,101 +187,109 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 10px 12px;
-      border-radius: 14px;
+      padding: 11px 14px;
+      border-radius: 9px;
       text-decoration: none;
-      color: rgba(241, 245, 249, 0.90);
-      font-size: 0.9rem;
-      font-weight: 500;
-      border: 1px solid transparent;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      transition: all 0.2s ease;
+      color: rgba(241, 245, 249, 0.92);
+      font-size: 0.96rem;
+      font-weight: 600;
+      background: transparent;
+      border: none;
+      transition: background 0.18s ease, color 0.18s ease, padding-left 0.18s ease;
+    }
+
+    .glass-nav-link::after {
+      content: "\F285";
+      font-family: "bootstrap-icons";
+      margin-left: auto;
+      font-size: 0.74rem;
+      opacity: 0.45;
+      transition: opacity 0.18s ease, transform 0.18s ease;
     }
 
     .glass-nav-link:hover {
+      background: rgba(255, 255, 255, 0.09);
       color: #ffffff;
-      transform: translateX(3px);
+      padding-left: 17px;
+    }
+
+    .glass-nav-link:hover::after {
+      opacity: 0.9;
+      transform: translateX(2px);
+    }
+
+    .glass-nav-link.active {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .glass-nav-link.active::after {
+      opacity: 0.95;
     }
 
     .nav-icon-badge {
-      width: 32px; height: 32px;
-      border-radius: 10px;
+      width: 24px;
+      height: 24px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.98rem;
+      font-size: 1.05rem;
       flex-shrink: 0;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      transition: all 0.2s ease;
+      color: #e2e8f0;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
     }
 
-    /* Distinct Per-Module Glass Colors (Visible on Default, Hover & Active) */
-    .mod-dashboard { background: rgba(99, 102, 241, 0.12); border-color: rgba(129, 140, 248, 0.24); }
-    .mod-dashboard .nav-icon-badge { color: #c7d2fe; background: rgba(99, 102, 241, 0.30); border-color: rgba(129, 140, 248, 0.45); }
-    .mod-dashboard:hover { background: rgba(99, 102, 241, 0.24); border-color: rgba(165, 180, 252, 0.48); }
-    .mod-dashboard.active {
-      color: #fff; font-weight: 600;
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.58), rgba(124, 58, 237, 0.42));
-      border-color: rgba(165, 180, 252, 0.75);
-      box-shadow: 0 8px 22px rgba(79, 70, 229, 0.40), inset 0 1px 1px rgba(255, 255, 255, 0.3);
+    .glass-nav-link:hover .nav-icon-badge,
+    .glass-nav-link.active .nav-icon-badge {
+      color: #ffffff;
     }
-    .mod-dashboard.active .nav-icon-badge { background: #6366f1; color: #fff; border-color: transparent; }
 
-    .mod-library { background: rgba(16, 185, 129, 0.12); border-color: rgba(52, 211, 153, 0.24); }
-    .mod-library .nav-icon-badge { color: #a7f3d0; background: rgba(16, 185, 129, 0.30); border-color: rgba(52, 211, 153, 0.45); }
-    .mod-library:hover { background: rgba(16, 185, 129, 0.24); border-color: rgba(110, 231, 183, 0.48); }
-    .mod-library.active {
-      color: #fff; font-weight: 600;
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.55), rgba(13, 148, 136, 0.40));
-      border-color: rgba(110, 231, 183, 0.75);
-      box-shadow: 0 8px 22px rgba(5, 150, 105, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+    /* DIU-Style Expandable Sidebar Submenu */
+    .glass-nav-toggle {
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
     }
-    .mod-library.active .nav-icon-badge { background: #10b981; color: #fff; border-color: transparent; }
-
-    .mod-lostfound { background: rgba(245, 158, 11, 0.12); border-color: rgba(251, 191, 36, 0.24); }
-    .mod-lostfound .nav-icon-badge { color: #fde68a; background: rgba(245, 158, 11, 0.30); border-color: rgba(251, 191, 36, 0.45); }
-    .mod-lostfound:hover { background: rgba(245, 158, 11, 0.24); border-color: rgba(252, 211, 77, 0.48); }
-    .mod-lostfound.active {
-      color: #fff; font-weight: 600;
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.55), rgba(234, 88, 12, 0.40));
-      border-color: rgba(252, 211, 77, 0.75);
-      box-shadow: 0 8px 22px rgba(217, 119, 6, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+    .glass-nav-toggle[aria-expanded="true"]::after {
+      transform: rotate(90deg);
+      opacity: 0.95;
     }
-    .mod-lostfound.active .nav-icon-badge { background: #f59e0b; color: #fff; border-color: transparent; }
-
-    .mod-facilities { background: rgba(244, 63, 94, 0.12); border-color: rgba(251, 113, 133, 0.24); }
-    .mod-facilities .nav-icon-badge { color: #fecdd3; background: rgba(244, 63, 94, 0.30); border-color: rgba(251, 113, 133, 0.45); }
-    .mod-facilities:hover { background: rgba(244, 63, 94, 0.24); border-color: rgba(253, 164, 175, 0.48); }
-    .mod-facilities.active {
-      color: #fff; font-weight: 600;
-      background: linear-gradient(135deg, rgba(244, 63, 94, 0.55), rgba(219, 39, 119, 0.40));
-      border-color: rgba(253, 164, 175, 0.75);
-      box-shadow: 0 8px 22px rgba(225, 29, 72, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+    .nav-submenu {
+      list-style: none;
+      padding: 4px 0 4px 20px;
+      margin: 2px 0 4px 18px;
+      border-left: 1px solid rgba(255, 255, 255, 0.14);
+      display: none;
+      flex-direction: column;
+      gap: 3px;
     }
-    .mod-facilities.active .nav-icon-badge { background: #f43f5e; color: #fff; border-color: transparent; }
-
-    .mod-forecast { background: rgba(14, 165, 233, 0.12); border-color: rgba(56, 189, 248, 0.24); }
-    .mod-forecast .nav-icon-badge { color: #bae6fd; background: rgba(14, 165, 233, 0.30); border-color: rgba(56, 189, 248, 0.45); }
-    .mod-forecast:hover { background: rgba(14, 165, 233, 0.24); border-color: rgba(125, 211, 252, 0.48); }
-    .mod-forecast.active {
-      color: #fff; font-weight: 600;
-      background: linear-gradient(135deg, rgba(14, 165, 233, 0.58), rgba(6, 182, 212, 0.42));
-      border-color: rgba(125, 211, 252, 0.75);
-      box-shadow: 0 8px 22px rgba(2, 132, 199, 0.40), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+    .nav-submenu.open {
+      display: flex;
     }
-    .mod-forecast.active .nav-icon-badge { background: #0ea5e9; color: #fff; border-color: transparent; }
-
-    .mod-admin { background: rgba(168, 85, 247, 0.12); border-color: rgba(192, 132, 252, 0.24); }
-    .mod-admin .nav-icon-badge { color: #e9d5ff; background: rgba(168, 85, 247, 0.30); border-color: rgba(192, 132, 252, 0.45); }
-    .mod-admin:hover { background: rgba(168, 85, 247, 0.24); border-color: rgba(216, 180, 254, 0.48); }
-    .mod-admin.active {
-      color: #fff; font-weight: 600;
-      background: linear-gradient(135deg, rgba(168, 85, 247, 0.58), rgba(124, 58, 237, 0.42));
-      border-color: rgba(216, 180, 254, 0.75);
-      box-shadow: 0 8px 22px rgba(124, 58, 237, 0.40), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+    .nav-sublink {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 500;
+      color: rgba(203, 213, 225, 0.86);
+      text-decoration: none;
+      transition: background 0.16s ease, color 0.16s ease;
     }
-    .mod-admin.active .nav-icon-badge { background: #a855f7; color: #fff; border-color: transparent; }
+    .nav-sublink:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+    .nav-sublink.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: #ffffff;
+      font-weight: 600;
+    }
 
     /* Bottom Glassy Profile Card */
     .sidebar-user-card {
@@ -391,18 +357,79 @@
       position: sticky;
       top: 0;
       z-index: 1020;
-      background: rgba(15, 23, 42, 0.92);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      color: #e2e8f0;
-      font-size: 0.78rem;
-      padding: 8px 20px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+      background: #eff3f9;
+      color: #0f172a;
+      font-size: 0.8rem;
+      padding: 6px 16px;
+      min-height: 50px;
+      border-bottom: 1px solid #d5dfec;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
     }
+
+    .topbar-bell-btn {
+      min-width: 40px;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      color: #0f172a;
+      font-size: 1.15rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+    }
+    .topbar-bell-btn:hover,
+    .topbar-bell-btn:focus-visible {
+      background: #e2e8f0;
+      border-color: #cbd5e1;
+      color: #0f172a;
+      transform: translateY(-1px);
+    }
+
+    /* Compact Floating Pop-Up Toast Messages */
+    @keyframes chToastSlideIn {
+      from { opacity: 0; transform: translateY(-10px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .ch-toast-stack {
+      position: fixed;
+      top: 56px;
+      right: 20px;
+      z-index: 1090;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 370px;
+      width: calc(100vw - 32px);
+      pointer-events: none;
+    }
+    .ch-toast-popup {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 13px;
+      border-radius: 12px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      line-height: 1.3;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #10b981;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+      animation: chToastSlideIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .ch-toast-popup.ch-toast-danger  { border-left-color: #ef4444; }
+    .ch-toast-popup.ch-toast-warning { border-left-color: #f59e0b; }
+    .ch-toast-popup.ch-toast-info    { border-left-color: #0ea5e9; }
 
     .topbar-left {
       display: flex;
@@ -417,20 +444,38 @@
       justify-content: center;
       width: 38px;
       height: 36px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      color: #fff;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      color: #0f172a;
       border-radius: 10px;
       padding: 0;
       cursor: pointer;
       flex-shrink: 0;
-      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+      position: relative;
+      z-index: 1060;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    body.sidebar-open .mobile-menu-btn {
+      transform: translateX(calc(var(--sidebar-width) - 8px));
+      background: #ffffff;
+      border-color: #cbd5e1;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.18);
     }
 
     .mobile-menu-btn:hover {
-      background: rgba(255, 255, 255, 0.22);
-      border-color: rgba(255, 255, 255, 0.40);
-      transform: translateY(-1px);
+      background: #e2e8f0;
+      border-color: #cbd5e1;
+    }
+
+    .topbar-center {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 12px;
     }
 
     .mobile-menu-btn:focus-visible {
@@ -451,7 +496,7 @@
       height: 2px;
       width: 100%;
       border-radius: 999px;
-      background: #ffffff;
+      background: #0f172a;
       transition: transform 0.22s ease, opacity 0.22s ease;
     }
 
@@ -466,32 +511,37 @@
     }
 
     .content-container {
-      padding: 24px 28px;
+      padding: 14px 22px;
       max-width: 1480px;
       width: 100%;
       margin: 0 auto;
     }
 
-    /* Modern shared card defaults for child templates */
+    /* Modern shared card defaults for child templates (soft eye-friendly tint) */
     .card {
+      background-color: #f8fafd;
       border-radius: 16px;
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+      border: 1px solid #d7e0ec;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
+    .card-header,
+    .card-header.bg-white {
+      background-color: #f0f4fa !important;
+      border-bottom: 1px solid #dce4ef;
+    }
 
-    /* Overlay drawer backdrop (all screen sizes) */
+    /* Overlay drawer backdrop (GPU-friendly, zero blur lag) */
     .sidebar-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.48);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      background: rgba(15, 23, 42, 0.32);
       z-index: 1040;
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      transition: opacity 0.24s ease, visibility 0.24s ease;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+      will-change: opacity;
     }
 
     .sidebar-backdrop.show {
@@ -515,9 +565,6 @@
     <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar(false)"></div>
 
     <aside class="glass-sidebar" id="glassSidebar" aria-hidden="true">
-      <div class="sidebar-orb sidebar-orb-1" aria-hidden="true"></div>
-      <div class="sidebar-orb sidebar-orb-2" aria-hidden="true"></div>
-
       <div class="sidebar-inner">
         <div class="sidebar-header-row">
           <a href="{% url 'dashboards:home' %}" class="brand-box">
@@ -527,9 +574,6 @@
               <div class="brand-sub">Smart Campus Suite</div>
             </div>
           </a>
-          <button type="button" class="sidebar-close-btn" onclick="toggleSidebar(false)" aria-label="Close navigation menu">
-            <i class="bi bi-x-lg"></i>
-          </button>
         </div>
 
         <div class="nav-section-label">Menu</div>
@@ -540,7 +584,40 @@
               <span>Dashboard</span>
             </a>
           </li>
-          {% if user.role in 'STUDENT,LIBRARY_STAFF,LIBRARY_SUPERVISOR,MANAGEMENT_OFFICER,SYSTEM_ADMIN' %}
+          {% if user.role in 'STUDENT,LIBRARY_STAFF,LIBRARY_SUPERVISOR' %}
+          <li>
+            <button
+              type="button"
+              class="glass-nav-link glass-nav-toggle {% if request.resolver_match.app_name == 'library' %}active{% endif %}"
+              aria-expanded="{% if request.resolver_match.app_name == 'library' %}true{% else %}false{% endif %}"
+              onclick="toggleNavSubmenu(this, 'libSubmenu')"
+            >
+              <span class="nav-icon-badge"><i class="bi bi-book-half"></i></span>
+              <span>Library</span>
+            </button>
+            <ul class="nav-submenu {% if request.resolver_match.app_name == 'library' %}open{% endif %}" id="libSubmenu">
+              <li>
+                <a class="nav-sublink {% if request.resolver_match.app_name == 'library' and request.resolver_match.url_name == 'index' %}active{% endif %}" href="{% url 'library:index' %}">
+                  <i class="bi bi-box"></i><span>3D Seat Studio</span>
+                </a>
+              </li>
+              {% if user.role == 'STUDENT' %}
+              <li>
+                <a class="nav-sublink {% if request.resolver_match.url_name == 'my_bookings' %}active{% endif %}" href="{% url 'library:my_bookings' %}">
+                  <i class="bi bi-calendar2-check"></i><span>My Bookings &amp; Invites</span>
+                </a>
+              </li>
+              {% endif %}
+              {% if user.role in 'LIBRARY_STAFF,LIBRARY_SUPERVISOR' %}
+              <li>
+                <a class="nav-sublink {% if request.resolver_match.url_name == 'operations' %}active{% endif %}" href="{% url 'library:operations' %}">
+                  <i class="bi bi-sliders"></i><span>Operations Console</span>
+                </a>
+              </li>
+              {% endif %}
+            </ul>
+          </li>
+          {% elif user.role in 'MANAGEMENT_OFFICER,SYSTEM_ADMIN' %}
           <li>
             <a class="glass-nav-link mod-library {% if request.resolver_match.app_name == 'library' %}active{% endif %}" href="{% url 'library:index' %}">
               <span class="nav-icon-badge"><i class="bi bi-book-half"></i></span>
@@ -564,7 +641,7 @@
             </a>
           </li>
           {% endif %}
-          {% if user.role in 'LIBRARY_STAFF,LIBRARY_SUPERVISOR,MANAGEMENT_OFFICER,IT_STAFF,SYSTEM_ADMIN' %}
+          {% if user.role in 'STUDENT,LIBRARY_STAFF,LIBRARY_SUPERVISOR,MANAGEMENT_OFFICER,IT_STAFF,SYSTEM_ADMIN' %}
           <li>
             <a class="glass-nav-link mod-forecast {% if request.resolver_match.app_name == 'forecasting' %}active{% endif %}" href="{% url 'forecasting:index' %}">
               <span class="nav-icon-badge"><i class="bi bi-graph-up-arrow"></i></span>
@@ -596,15 +673,6 @@
             </a>
           </li>
           {% endif %}
-          <li>
-            <a class="glass-nav-link mod-dashboard {% if request.resolver_match.url_name == 'notifications' %}active{% endif %}" href="{% url 'accounts:notifications' %}">
-              <span class="nav-icon-badge"><i class="bi bi-bell-fill"></i></span>
-              <span class="flex-grow-1">Notifications</span>
-              {% if unread_notification_count %}
-              <span class="badge rounded-pill bg-danger">{{ unread_notification_count }}</span>
-              {% endif %}
-            </a>
-          </li>
         </ul>
 
         <div class="sidebar-user-card">
@@ -647,15 +715,15 @@
             </span>
           </button>
           {% endif %}
-          <span><strong>Academic Capstone Prototype (DIU Context)</strong></span>
+        </div>
+        <div class="topbar-center">
+          {% block topbar_center %}{% endblock %}
         </div>
         <div class="d-flex align-items-center gap-3">
-          <span class="d-none d-md-inline">Synthetic prototype data</span>
           {% if user.is_authenticated %}
           <div class="dropdown">
             <button
-              class="btn btn-sm position-relative d-inline-flex align-items-center gap-1 text-light"
-              style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.22);border-radius:10px;padding:4px 10px;"
+              class="btn topbar-bell-btn position-relative"
               type="button"
               data-bs-toggle="dropdown"
               aria-expanded="false"
@@ -663,7 +731,7 @@
             >
               <i class="bi bi-bell-fill"></i>
               {% if unread_notification_count %}
-              <span class="badge rounded-pill bg-danger" style="font-size:0.68rem;">{{ unread_notification_count }}</span>
+              <span class="badge rounded-pill bg-danger" style="font-size:0.7rem;">{{ unread_notification_count }}</span>
               {% endif %}
             </button>
             <div class="dropdown-menu dropdown-menu-end shadow-lg border-0 p-0" style="width:340px;border-radius:14px;overflow:hidden;">
@@ -677,26 +745,39 @@
                 </form>
                 {% endif %}
               </div>
-              <div style="max-height:280px;overflow-y:auto;">
+              <div style="max-height:320px;overflow-y:auto;">
                 {% for n in recent_notifications %}
                 <div class="px-3 py-2 border-bottom small {% if not n.is_read %}bg-primary-subtle{% endif %}">
-                  <div class="d-flex justify-content-between align-items-start gap-2">
-                    <div class="fw-semibold text-dark">{{ n.title }}</div>
-                    <span class="badge bg-secondary-subtle text-secondary-emphasis rounded-pill">{{ n.module }}</span>
+                  <div class="d-flex align-items-center gap-1 mb-1 flex-wrap">
+                    <span class="badge bg-dark rounded-pill" style="font-size:0.65rem;">{{ n.module|upper }}</span>
+                    {% if not n.is_read %}<span class="badge bg-danger rounded-pill" style="font-size:0.65rem;">NEW</span>{% endif %}
+                    <strong class="text-dark">{{ n.title }}</strong>
                   </div>
-                  <div class="text-muted mt-1" style="font-size:0.76rem;">{{ n.message }}</div>
-                  <div class="d-flex justify-content-between align-items-center mt-1">
-                    <span class="text-muted" style="font-size:0.7rem;">{{ n.created_at|date:"M d, H:i" }}</span>
-                    <form method="post" action="{% url 'accounts:mark_notification_read' n.id %}">
-                      {% csrf_token %}
-                      <button type="submit" class="btn btn-link btn-sm p-0 text-decoration-none" style="font-size:0.74rem;">
-                        {% if n.link_url %}Open{% elif not n.is_read %}Mark read{% else %}Viewed{% endif %}
-                      </button>
-                    </form>
+                  <div class="text-muted" style="font-size:0.76rem;">{{ n.message }}</div>
+                  <div class="d-flex justify-content-between align-items-center mt-2">
+                    <span class="text-secondary" style="font-size:0.7rem;"><i class="bi bi-clock me-1"></i>{{ n.created_at|date:"Y-m-d H:i" }}</span>
+                    <div class="d-flex gap-1">
+                      {% if n.link_url %}
+                      <form method="post" action="{% url 'accounts:mark_notification_read' n.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ n.link_url }}">
+                        <button type="submit" class="btn btn-outline-primary py-0 px-2" style="font-size:0.72rem;">Open</button>
+                      </form>
+                      {% endif %}
+                      {% if not n.is_read %}
+                      <form method="post" action="{% url 'accounts:mark_notification_read' n.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-secondary py-0 px-2" style="font-size:0.72rem;">Mark Read</button>
+                      </form>
+                      {% endif %}
+                    </div>
                   </div>
                 </div>
                 {% empty %}
-                <div class="p-3 text-center text-muted small">No notifications yet.</div>
+                <div class="p-4 text-center text-muted small">
+                  <i class="bi bi-check-circle text-success fs-4 d-block mb-1"></i>
+                  <span class="fw-semibold text-dark">You are all caught up!</span>
+                </div>
                 {% endfor %}
               </div>
               <div class="bg-light text-center py-2">
@@ -716,12 +797,25 @@
         </div>
         {% endif %}
         {% if messages %}
+        <div class="ch-toast-stack" id="chToastStack" role="status" aria-live="polite">
           {% for message in messages %}
-          <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
-            {{ message }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          {% with tag=message.tags %}
+          <div class="ch-toast-popup ch-toast-{% if tag == 'error' %}danger{% else %}{{ tag|default:'success' }}{% endif %}">
+            {% if tag == 'error' or tag == 'danger' %}
+            <i class="bi bi-x-octagon-fill text-danger fs-6"></i>
+            {% elif tag == 'warning' %}
+            <i class="bi bi-exclamation-triangle-fill text-warning fs-6"></i>
+            {% elif tag == 'info' %}
+            <i class="bi bi-info-circle-fill text-info fs-6"></i>
+            {% else %}
+            <i class="bi bi-check-circle-fill text-success fs-6"></i>
+            {% endif %}
+            <span class="flex-grow-1">{{ message }}</span>
+            <button type="button" class="btn-close" style="font-size:0.68rem;" onclick="this.closest('.ch-toast-popup').remove()" aria-label="Close"></button>
           </div>
+          {% endwith %}
           {% endfor %}
+        </div>
         {% endif %}
 
         {% block content %}{% endblock %}
@@ -731,25 +825,51 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
+    let sidebarCloseTimer = null;
+
+    function toggleNavSubmenu(btnEl, submenuId) {
+      const sub = document.getElementById(submenuId);
+      if (!sub) return;
+      const isOpen = sub.classList.toggle('open');
+      btnEl.setAttribute('aria-expanded', String(isOpen));
+    }
+
     function toggleSidebar(forceOpen) {
       const sidebar = document.getElementById('glassSidebar');
       const backdrop = document.getElementById('sidebarBackdrop');
       const button = document.getElementById('mobileMenuBtn');
       if (!sidebar) return;
+
       const shouldOpen = typeof forceOpen === 'boolean'
         ? forceOpen
         : !sidebar.classList.contains('open');
+
       sidebar.classList.toggle('open', shouldOpen);
+      document.body.classList.toggle('sidebar-open', shouldOpen);
       sidebar.setAttribute('aria-hidden', String(!shouldOpen));
-      if (backdrop) backdrop.classList.toggle('show', shouldOpen);
+      if (backdrop) {
+        backdrop.classList.toggle('show', shouldOpen);
+      }
       if (button) button.setAttribute('aria-expanded', String(shouldOpen));
     }
+
+    // Auto-dismiss compact floating pop-up toasts after 4 seconds
+    document.addEventListener('DOMContentLoaded', function () {
+      const toasts = document.querySelectorAll('.ch-toast-popup');
+      toasts.forEach(function (el, idx) {
+        setTimeout(function () {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(-8px)';
+          setTimeout(function () { el.remove(); }, 260);
+        }, 4000 + idx * 500);
+      });
+    });
 
     document.addEventListener('keydown', function (event) {
       if (event.key === 'Escape') {
         const sidebar = document.getElementById('glassSidebar');
         if (sidebar && sidebar.classList.contains('open')) {
-          toggleSidebar(false);
+          toggleSidebar(false, false);
         }
       }
     });

@@ -78,29 +78,19 @@
     display: inline-block;
   }
 
-  .policy-rules-strip {
-    background: linear-gradient(135deg, #f8fafc, #eef2ff);
-    border: 1px solid #cbd5e1;
-    border-radius: 14px;
-    padding: 10px 16px;
-    margin-bottom: 12px;
-    font-size: 0.79rem;
-  }
-
-  .ml-crowd-strip {
-    background: #fffbeb;
-    border: 1px solid #fde68a;
-    border-radius: 14px;
-    padding: 10px 16px;
-    margin-bottom: 16px;
-    font-size: 0.78rem;
+  /* Zero-scroll 100vh Library 3D Studio */
+  .content-container {
+    max-width: 100% !important;
+    padding: 8px 14px !important;
   }
 
   .studio-grid {
     display: grid;
-    grid-template-columns: 250px minmax(0, 1.6fr) 320px;
-    gap: 18px;
-    align-items: start;
+    grid-template-columns: 296px minmax(0, 1fr);
+    gap: 12px;
+    align-items: stretch;
+    height: calc(100vh - 122px);
+    min-height: 460px;
   }
 
   .floating-panel {
@@ -108,23 +98,118 @@
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border: 1px solid var(--panel-border);
-    border-radius: 20px;
-    padding: 18px;
-    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.05);
+    border-radius: 16px;
+    padding: 12px 14px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+    overflow-y: auto;
+  }
+
+  /* Merged Light Topbar Controls (Strict Horizontal Left-to-Right) */
+  .topbar-studio-title {
+    font-family: var(--ch-font-display);
+    font-size: 1.28rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .topbar-studio-title i {
+    font-size: 1.32rem;
+  }
+
+  .topbar-status-pills {
+    display: inline-flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .topbar-status-btn {
+    width: auto !important;
+    margin-bottom: 0 !important;
+    display: inline-flex !important;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 11px !important;
+    border-radius: 999px !important;
+    font-size: 0.76rem;
+    font-weight: 600;
+    border: 1px solid #e2e8f0 !important;
+    background: #f8fafc !important;
+    color: #334155 !important;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+  .topbar-status-btn:hover {
+    background: #eef2ff !important;
+    border-color: #c7d2fe !important;
+    color: #0f172a !important;
+  }
+  .topbar-status-btn.active {
+    background: #0f172a !important;
+    color: #ffffff !important;
+    border-color: #0f172a !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+  }
+
+  .topbar-action-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    background: #f1f5f9;
+    color: #0f172a !important;
+    text-decoration: none;
+    border: 1px solid #e2e8f0;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    white-space: nowrap;
+  }
+  .topbar-action-link:hover {
+    background: #e2e8f0;
+  }
+
+  .topbar-date-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    padding: 4px 11px;
+    color: #0f172a;
+    font-size: 0.76rem;
+  }
+  .topbar-date-pill input[type="date"] {
+    background: transparent;
+    border: none;
+    color: #0f172a;
+    font-size: 0.76rem;
+    font-weight: 600;
+    width: 118px;
+    outline: none;
   }
 
   .panel-heading {
-    font-size: 0.96rem;
+    font-size: 0.89rem;
     font-weight: 700;
     color: #0f172a;
-    margin-bottom: 14px;
+    margin-bottom: 10px;
   }
 
   .sub-label {
-    font-size: 0.72rem;
+    font-size: 0.68rem;
     font-weight: 700;
     color: #64748b;
-    margin: 14px 0 8px;
+    margin: 10px 0 6px;
     text-transform: uppercase;
     letter-spacing: 0.05em;
   }
@@ -228,7 +313,11 @@
     background: radial-gradient(circle at 50% 45%, #ffffff 0%, #e9eff6 100%);
     border: 1px solid #dbe4ee;
     border-radius: 22px;
-    padding: 10px;
+    padding: 36px 10px 8px;
+    min-height: 540px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     box-shadow: inset 0 2px 12px rgba(255, 255, 255, 0.95), 0 16px 36px rgba(15, 23, 42, 0.06);
     overflow: hidden;
   }
@@ -453,22 +542,98 @@
 
   .invitee-row-card {
     background: #f8fafc;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #dbe4f0;
     border-radius: 12px;
     padding: 10px;
+    margin-bottom: 8px;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  .invitee-row-card:hover {
+    border-color: #a5b4fc;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.07);
+  }
+
+  .invitee-quota-pill {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #eef2ff;
+    color: #4338ca;
+    border: 1px solid #c7d2fe;
+    white-space: nowrap;
+  }
+
+  .btn-add-invitee {
+    width: 100%;
+    border: 1.5px dashed #818cf8;
+    border-radius: 11px;
+    padding: 8px 12px;
     margin-bottom: 10px;
+    background: linear-gradient(135deg, #eef2ff 0%, #ecfeff 100%);
+    color: #3730a3;
+    font-size: 0.79rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .btn-add-invitee:hover:not(:disabled) {
+    background: linear-gradient(135deg, #e0e7ff 0%, #cffafe 100%);
+    border-style: solid;
+    border-color: #4f46e5;
+    color: #312e81;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(79, 70, 229, 0.14);
+  }
+
+  .btn-add-invitee:disabled {
+    background: #f1f5f9;
+    border-style: solid;
+    border-color: #cbd5e1;
+    color: #64748b;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .btn-remove-invitee {
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+    color: #e11d48;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .btn-remove-invitee:hover {
+    background: #ffe4e6;
+    border-color: #fb7185;
+    color: #be123c;
   }
 
   .bottom-timeline-bar {
-    margin-top: 18px;
+    margin-top: 8px;
     background: var(--panel-bg);
     border: 1px solid var(--panel-border);
-    border-radius: 18px;
-    padding: 12px 20px;
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+    border-radius: 14px;
+    padding: 6px 14px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px;
   }
 
   .time-tick {
@@ -517,134 +682,213 @@
 </style>
 {% endblock %}
 
+{% block topbar_center %}
+<div class="topbar-studio-title">
+  <i class="bi bi-building text-emerald-400" style="color:#34d399;"></i>
+  <span>Library Seats</span>
+</div>
+
+<div class="topbar-status-pills" role="group" aria-label="Filter seats by status">
+  <button type="button" class="topbar-status-btn status-filter-btn active" data-status="all" onclick="filterByStatus('all', this)">
+    All
+  </button>
+  <button type="button" class="topbar-status-btn status-filter-btn" data-status="available" onclick="filterByStatus('available', this)">
+    <span class="dot-ind" style="background:#10b981;"></span>
+    <span id="availCount">0</span> Available
+  </button>
+  <button type="button" class="topbar-status-btn status-filter-btn" data-status="occupied" onclick="filterByStatus('occupied', this)">
+    <span class="dot-ind" style="background:#ef4444;"></span>
+    <span id="occCount">0</span> Booked/Closed
+  </button>
+  <button type="button" class="topbar-status-btn status-filter-btn" data-status="reserved" onclick="filterByStatus('reserved', this)">
+    <span class="dot-ind" style="background:#f59e0b;"></span>
+    <span id="resCount">0</span> Held
+  </button>
+</div>
+
+<form method="get" action="{% url 'library:index' %}" class="d-flex align-items-center gap-2">
+  {% if user.role == 'STUDENT' %}
+  <a href="{% url 'library:my_bookings' %}" class="topbar-action-link">
+    <i class="bi bi-calendar2-check"></i><span>My Bookings</span>
+    {% if pending_invites_count %}
+    <span class="badge bg-danger rounded-pill" style="font-size:0.66rem;">{{ pending_invites_count }}</span>
+    {% endif %}
+  </a>
+  {% elif user.role in 'LIBRARY_STAFF,LIBRARY_SUPERVISOR' %}
+  <a href="{% url 'library:operations' %}?date={{ selected_date|date:'Y-m-d' }}" class="topbar-action-link">
+    <i class="bi bi-sliders"></i><span>Library Ops</span>
+  </a>
+  {% endif %}
+  <button type="button" class="topbar-action-link" data-bs-toggle="modal" data-bs-target="#bookingRulesModal">
+    <i class="bi bi-info-circle"></i><span>Rules</span>
+  </button>
+  <div class="topbar-date-pill">
+    <i class="bi bi-calendar3"></i>
+    <input
+      type="date"
+      name="date"
+      value="{{ selected_date|date:'Y-m-d' }}"
+      onchange="this.form.submit()"
+      aria-label="Booking Date"
+    >
+  </div>
+  {% if selected_date != today_date %}
+  <a href="?date={{ today_date|date:'Y-m-d' }}" class="topbar-action-link">Today</a>
+  {% endif %}
+</form>
+{% endblock %}
+
 {% block content %}
 <div class="booking-studio">
-  <!-- Top Bar + Interactive Date Switcher (FR-LIB-01) -->
-  <div class="studio-topbar">
-    <div class="studio-title-wrap">
-      <div class="studio-badge-icon"><i class="bi bi-building"></i></div>
-      <div>
-        <h5 class="mb-0 fw-bold">Library Seat Allocation &amp; Group Booking Engine</h5>
-        <div class="small text-muted">Isometric 3D Floorplan · Concurrency-Safe Seat &amp; Multi-Student Consent</div>
-      </div>
-    </div>
-
-    <form method="get" action="{% url 'library:index' %}" class="d-flex flex-wrap align-items-center gap-2">
-      <div class="btn-group btn-group-sm" role="group" aria-label="Available Session Dates">
-        {% for d in available_dates %}
-        <a href="?date={{ d|date:'Y-m-d' }}" class="btn {% if d == selected_date %}btn-primary{% else %}btn-outline-secondary{% endif %}">
-          {{ d|date:"M d" }}
-        </a>
-        {% endfor %}
-      </div>
-      <input type="date" name="date" value="{{ selected_date|date:'Y-m-d' }}" class="form-control form-control-sm" style="width:148px;" onchange="this.form.submit()">
-      <span class="badge bg-white text-dark border px-3 py-2 rounded-pill shadow-sm">
-        <i class="bi bi-clock text-primary me-1"></i><span id="topTimeLabel">All Day Overview</span>
-      </span>
-    </form>
-
-    <div class="status-pills-row">
-      <span class="live-pill avail"><span class="dot-ind" style="background:#10b981;"></span> <span id="availCount">0</span> Available</span>
-      <span class="live-pill occ"><span class="dot-ind" style="background:#ef4444;"></span> <span id="occCount">0</span> Booked/Closed</span>
-      <span class="live-pill res"><span class="dot-ind" style="background:#f59e0b;"></span> <span id="resCount">0</span> Held (Pending Consent)</span>
-    </div>
-  </div>
-
-  <!-- Active Booking Policy Banner (FR-LIB-02) -->
-  <div class="policy-rules-strip d-flex flex-wrap align-items-center justify-content-between gap-2">
-    <div>
-      <strong class="text-primary"><i class="bi bi-shield-check me-1"></i>Active Booking Rules (FR-LIB-02):</strong>
-      <span class="ms-1">Max <strong>{{ policy.max_consecutive_sessions }}</strong> consecutive sessions</span> ·
-      <span>Daily limit: <strong>{% if policy.allow_multiple_bookings_per_day %}Multiple allowed{% else %}1 active booking/day (across all creators){% endif %}</strong></span> ·
-      <span>Check-in grace: <strong>{{ policy.checkin_grace_minutes }} min</strong></span> ·
-      <span>Group invite expiry: <strong>{{ policy.invite_expiry_minutes }} min</strong></span> ·
-      <span>Max cancel/rebook: <strong>{{ policy.max_daily_cancellations }}/day</strong></span>
-    </div>
-    {% if user.role in 'LIBRARY_SUPERVISOR,SYSTEM_ADMIN' %}
-    <a href="{% url 'accounts:policy_config' %}" class="badge bg-primary text-decoration-none">Configure Rules</a>
-    {% endif %}
-  </div>
-
-  <!-- Strictly Separated Expected Crowd Strip (BR-ML-01 / H2) -->
-  {% if expected_demand_badges %}
-  <div class="ml-crowd-strip">
-    <div class="d-flex flex-wrap align-items-center gap-2">
-      <span class="badge bg-warning text-dark fw-bold">
-        <i class="bi bi-cpu-fill me-1"></i>ML ESTIMATE — NOT LIVE SEAT AVAILABILITY
-      </span>
-      <span class="text-muted">Predicted crowd for {{ selected_date|date:"M d, Y" }}:</span>
-      {% for b in expected_demand_badges|slice:":6" %}
-      <span class="badge rounded-pill bg-white text-dark border">
-        {{ b.zone_name }} · {{ b.slot_label|truncatechars:14 }}:
-        <strong class="{% if b.crowd_level == 'High' %}text-danger{% elif b.crowd_level == 'Moderate' %}text-warning{% else %}text-success{% endif %}">
-          {{ b.crowd_level }} (~{{ b.predicted }}/{{ b.capacity }})
-        </strong>
-      </span>
-      {% endfor %}
-    </div>
-  </div>
-  {% endif %}
-
-  <!-- 3-Column Studio Workspace -->
+  <!-- 2-Column Zero-Scroll Studio Workspace: Left = Booking, Right = 3D Map -->
   <div class="studio-grid">
-    <!-- Left Panel: Dynamic Database Zone Explorer -->
+    <!-- Left Panel: Seat Booking & Dropdowns -->
     <aside class="floating-panel">
-      <div class="panel-heading">Filters &amp; Zone Explorer</div>
-
-      <button type="button" class="btn-random-seat" id="randomSeatBtn" onclick="pickRandomAvailableSeat()">
-        <i class="bi bi-shuffle"></i>
-        <span>Random Available Seat</span>
-      </button>
-      <div class="small text-muted mt-1 text-center" id="randomSeatHint" style="font-size:0.72rem;">
-        Auto-selects a free seat in 1 click
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <div class="panel-heading m-0">Seat Booking</div>
+        <button type="button" class="btn btn-sm btn-outline-success rounded-pill py-0 px-2" style="font-size:0.72rem;font-weight:600;" id="randomSeatBtn" onclick="pickRandomAvailableSeat()">
+          <i class="bi bi-shuffle me-1"></i>Random
+        </button>
       </div>
 
-      <div class="sub-label">Database Library Zones</div>
-      <button type="button" class="zone-pill-btn active" data-zone="all" onclick="filterZone('all', this)">
-        <span>All Library Zones</span>
-        <i class="bi bi-layers text-success"></i>
-      </button>
-      {% for zf in zone_filters %}
-      <button type="button" class="zone-pill-btn" data-zone="{{ zf.slug }}" onclick="filterZone('{{ zf.slug }}', this)">
-        <span>
-          {{ zf.name }}
-          <small class="d-block text-muted" style="font-size:0.68rem;">Floor {{ zf.floor_no }}</small>
-        </span>
-        {% if zf.is_closed %}
-        <span class="badge bg-danger rounded-pill">Closed</span>
-        {% else %}
-        <i class="bi bi-grid text-primary"></i>
-        {% endif %}
-      </button>
-      {% endfor %}
+      <!-- Zone Dropdown -->
+      <div class="mb-2">
+        <label for="zoneDropdown" class="sub-label mt-0 mb-1 d-block">Zone</label>
+        <select id="zoneDropdown" class="form-select form-select-sm" onchange="onZoneDropdownChange(this.value)">
+          <option value="all">All Zones</option>
+          {% for zf in zone_filters %}
+          <option value="{{ zf.slug }}">{{ zf.name }}{% if zf.is_closed %} (Closed){% endif %}</option>
+          {% endfor %}
+        </select>
+      </div>
 
-      <div class="sub-label">Live Status Filter</div>
-      <button type="button" class="status-filter-btn active" data-status="all" onclick="filterByStatus('all', this)">
-        <span class="orb-dot" style="background:linear-gradient(135deg,#10b981,#3b82f6);"></span>
-        <span>All Seats</span>
-      </button>
-      <button type="button" class="status-filter-btn" data-status="available" onclick="filterByStatus('available', this)">
-        <span class="orb-dot" style="background:radial-gradient(circle at 30% 30%, #6ee7b7, #059669);"></span>
-        <span>Available</span>
-      </button>
-      <button type="button" class="status-filter-btn" data-status="occupied" onclick="filterByStatus('occupied', this)">
-        <span class="orb-dot" style="background:radial-gradient(circle at 30% 30%, #cbd5e1, #64748b);"></span>
-        <span>Booked / Closed</span>
-      </button>
-      <button type="button" class="status-filter-btn" data-status="selected" onclick="filterByStatus('selected', this)">
-        <span class="orb-dot" style="background:radial-gradient(circle at 30% 30%, #93c5fd, #2563eb);"></span>
-        <span>Your Selection</span>
-      </button>
-      <button type="button" class="status-filter-btn" data-status="reserved" onclick="filterByStatus('reserved', this)">
-        <span class="orb-dot" style="background:radial-gradient(circle at 30% 30%, #fde68a, #d97706);"></span>
-        <span>Held (Pending Invite)</span>
-      </button>
+      <!-- Seat Dropdown -->
+      <div class="mb-2">
+        <label for="seatDropdown" class="sub-label mt-1 mb-1 d-block">Seat</label>
+        <select id="seatDropdown" class="form-select form-select-sm" onchange="onSeatDropdownChange(this.value)">
+          <option value="">-- Select a seat --</option>
+          {% for seat in seats %}
+          <option value="{{ seat.seat_code }}" data-zone="{{ seat.zone.name|slugify }}">{{ seat.seat_code }} — {{ seat.zone.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      {% if user.role == 'STUDENT' %}
+      <div class="segmented-control my-2">
+        <button type="button" class="seg-btn active py-1" id="modeIndivBtn" onclick="switchMode('individual')">Individual</button>
+        <button type="button" class="seg-btn py-1" id="modeGroupBtn" onclick="switchMode('group')">Group</button>
+      </div>
+
+      <!-- Individual Booking Form (Dropdowns) -->
+      <form method="post" action="{% url 'library:book_individual' %}" id="seatReserveForm">
+        {% csrf_token %}
+        <input type="hidden" name="operational_date" value="{{ selected_date|date:'Y-m-d' }}">
+        <input type="hidden" name="seat_id" id="inputSeatId" value="">
+        <input type="hidden" name="idempotency_key" value="{{ idempotency_token }}">
+
+        <label for="indivSession1" class="sub-label mt-1 mb-1 d-block">Session 1 (Required)</label>
+        <select class="form-select form-select-sm mb-2 session-dropdown" name="session_ids" id="indivSession1" onchange="onSessionDropdownChange()" required>
+          <option value="">Choose session...</option>
+          {% for session in sessions %}
+          <option value="{{ session.id }}">{{ session.label }}</option>
+          {% endfor %}
+        </select>
+
+        <label for="indivSession2" class="sub-label mt-1 mb-1 d-block">Session 2 (Optional · Max 2/day)</label>
+        <select class="form-select form-select-sm mb-2 session-dropdown" name="session_ids" id="indivSession2" onchange="onSessionDropdownChange()">
+          <option value="">None (1 session only)</option>
+          {% for session in sessions %}
+          <option value="{{ session.id }}">{{ session.label }}</option>
+          {% endfor %}
+        </select>
+
+        <button type="submit" class="btn-gradient-pass mt-2" id="confirmPassBtn">
+          Confirm Reservation
+        </button>
+      </form>
+
+      <!-- Multi-Attendee Group Booking Form (Dropdowns, Max 3 Invitees = 4 Seats) -->
+      <form method="post" action="{% url 'library:book_group' %}" id="groupReserveForm" class="d-none">
+        {% csrf_token %}
+        <input type="hidden" name="operational_date" value="{{ selected_date|date:'Y-m-d' }}">
+        <input type="hidden" name="creator_seat_id" id="groupCreatorSeatId" value="">
+        <input type="hidden" name="idempotency_key" value="{{ idempotency_token }}">
+
+        <label for="groupSession1" class="sub-label mt-1 mb-1 d-block">Your Session 1</label>
+        <select class="form-select form-select-sm mb-2 creator-session-dropdown" name="creator_session_ids" id="groupSession1" onchange="onSessionDropdownChange()" required>
+          <option value="">Choose session...</option>
+          {% for session in sessions %}
+          <option value="{{ session.id }}">{{ session.label }}</option>
+          {% endfor %}
+        </select>
+
+        <label for="groupSession2" class="sub-label mt-1 mb-1 d-block">Your Session 2 (Optional)</label>
+        <select class="form-select form-select-sm mb-2 creator-session-dropdown" name="creator_session_ids" id="groupSession2" onchange="onSessionDropdownChange()">
+          <option value="">None (1 session only)</option>
+          {% for session in sessions %}
+          <option value="{{ session.id }}">{{ session.label }}</option>
+          {% endfor %}
+        </select>
+
+        <div class="d-flex justify-content-between align-items-center mt-2 mb-1">
+          <span class="sub-label m-0">Invitees</span>
+          <span class="invitee-quota-pill" id="inviteeQuotaBadge">1 / 3 · 2/4 Seats</span>
+        </div>
+
+        <div id="inviteeRowsContainer">
+          <div class="invitee-row-card" data-row-idx="0">
+            <input type="hidden" name="invitee_row_indices" value="0">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <strong class="small invitee-card-title"><i class="bi bi-person-check text-primary me-1"></i>Invitee #1</strong>
+            </div>
+            <select class="form-select form-select-sm mb-1" name="invitee_inst_id_0" required>
+              <option value="">Select student...</option>
+              {% for student in other_students %}
+              <option value="{{ student.institutional_id }}">{{ student.institutional_id }} — {{ student.first_name|default:student.username }}</option>
+              {% endfor %}
+            </select>
+            <select class="form-select form-select-sm mb-1" name="invitee_seat_id_0" required>
+              {% for seat in seats %}
+              <option value="{{ seat.id }}">{{ seat.seat_code }} — {{ seat.zone.name }}</option>
+              {% endfor %}
+            </select>
+            <select class="form-select form-select-sm" name="invitee_session_ids_0" required>
+              <option value="">Select session...</option>
+              {% for session in sessions %}
+              <option value="{{ session.id }}">{{ session.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <button type="button" class="btn-add-invitee" id="addInviteeBtn" onclick="addInviteeRow()">
+          <i class="bi bi-person-plus-fill"></i>
+          <span id="addInviteeBtnText">Add Invitee (2 left)</span>
+        </button>
+
+        <button type="submit" class="btn-gradient-pass mt-2" id="confirmGroupPassBtn">Send Group Invites</button>
+      </form>
+      {% else %}
+      <div class="alert alert-light border small mt-2 mb-0">
+        <div class="fw-bold mb-1"><i class="bi bi-person-workspace me-1 text-primary"></i>{{ user.get_role_display }}</div>
+        {% if user.role in 'LIBRARY_STAFF,LIBRARY_SUPERVISOR' %}
+        <a href="{% url 'library:operations' %}?date={{ selected_date|date:'Y-m-d' }}" class="btn btn-sm btn-success w-100 mt-1">
+          <i class="bi bi-sliders me-1"></i>Open Library Ops
+        </a>
+        {% endif %}
+      </div>
+      {% endif %}
     </aside>
 
-    <!-- Center Panel: Procedural Isometric 3D Architectural Cutaway -->
+    <!-- Main Right Panel: Procedural Isometric 3D Allocation Window -->
     <section class="iso-viewport" id="isoViewport">
       <div class="iso-stage-toolbar">
-        <span class="stage-badge"><i class="bi bi-box text-primary me-1"></i> Isometric 3D Cutaway · {{ selected_date|date:"M d, Y" }}</span>
+        <span class="stage-badge">
+          <i class="bi bi-calendar2-check-fill text-success me-1"></i>
+          <strong>{{ selected_date|date:"D, M d, Y" }}</strong>
+          <span class="mx-1 text-muted">·</span>
+          <i class="bi bi-clock text-primary me-1"></i><span id="topTimeLabel">All Sessions</span>
+        </span>
 
         <div class="zoom-controls-group" role="group" aria-label="3D Floorplan Zoom Controls">
           <button type="button" class="zoom-btn" onclick="adjustZoom(-0.15)" title="Zoom Out" aria-label="Zoom Out">
@@ -663,7 +907,7 @@
       <div class="iso-tooltip" id="isoTooltip"></div>
 
       <div class="iso-zoom-canvas">
-        <svg id="iso3dSvg" viewBox="0 0 920 580" class="iso-3d-svg" role="img" aria-label="3D Isometric Library Floorplan">
+        <svg id="iso3dSvg" viewBox="180 0 680 398" preserveAspectRatio="xMidYMid meet" class="iso-3d-svg" role="img" aria-label="3D Isometric Library Floorplan">
           <defs>
             <filter id="archShadow" x="-12%" y="-12%" width="128%" height="132%">
               <feDropShadow dx="0" dy="22" stdDeviation="18" flood-color="#0f172a" flood-opacity="0.16"/>
@@ -714,118 +958,6 @@
         </svg>
       </div>
     </section>
-
-    <!-- Right Panel: Student Booking OR Staff/Management Seat Inspector -->
-    <aside class="floating-panel right-inspector">
-      <div class="panel-heading">Seat Inspector &amp; Booking</div>
-
-      <div class="sub-label mt-1">Selected Seat</div>
-      <div class="seat-summary-box">
-        <div class="chair-badge"><i class="bi bi-pc-display-horizontal"></i></div>
-        <div>
-          <div class="fw-bold text-dark" id="inspSeatTitle">Select a Seat</div>
-          <div class="small text-muted" id="inspZoneSubtitle">Click a beacon on the 3D map</div>
-        </div>
-      </div>
-
-      <div class="sub-label">Amenities</div>
-      <ul class="amenity-list">
-        <li><i class="bi bi-snow"></i> AC Climate Zone</li>
-        <li><i class="bi bi-plug"></i> <span id="inspPowerLabel">Power Outlet Available</span></li>
-        <li><i class="bi bi-wifi"></i> High-Speed Campus Wi-Fi</li>
-      </ul>
-
-      {% if user.role == 'STUDENT' %}
-      <div class="sub-label">Booking Type</div>
-      <div class="segmented-control">
-        <button type="button" class="seg-btn active" id="modeIndivBtn" onclick="switchMode('individual')">Individual</button>
-        <button type="button" class="seg-btn" id="modeGroupBtn" onclick="switchMode('group')">Group Booking</button>
-      </div>
-
-      <!-- Individual Booking Form -->
-      <form method="post" action="{% url 'library:book_individual' %}" id="seatReserveForm">
-        {% csrf_token %}
-        <input type="hidden" name="operational_date" value="{{ selected_date|date:'Y-m-d' }}">
-        <input type="hidden" name="seat_id" id="inputSeatId" value="">
-        <input type="hidden" name="idempotency_key" value="{{ idempotency_token }}">
-
-        <div class="sub-label mt-2">Sessions (Max {{ policy.max_consecutive_sessions }} Consecutive)</div>
-        {% for session in sessions %}
-        <div class="form-check small mb-1">
-          <input class="form-check-input session-checkbox" type="checkbox" name="session_ids" value="{{ session.id }}" id="session_{{ session.id }}" onchange="onSessionCheckChange()">
-          <label class="form-check-label" for="session_{{ session.id }}">{{ session.label }}</label>
-        </div>
-        {% empty %}
-        <div class="small text-danger mb-2">No sessions configured for {{ selected_date }}.</div>
-        {% endfor %}
-
-        <button type="submit" class="btn-gradient-pass mt-2" id="confirmPassBtn">
-          Confirm Reservation
-        </button>
-      </form>
-
-      <!-- Multi-Attendee Group Booking Form (FR-LIB-04..10) -->
-      <form method="post" action="{% url 'library:book_group' %}" id="groupReserveForm" class="d-none">
-        {% csrf_token %}
-        <input type="hidden" name="operational_date" value="{{ selected_date|date:'Y-m-d' }}">
-        <input type="hidden" name="creator_seat_id" id="groupCreatorSeatId" value="">
-        <input type="hidden" name="idempotency_key" value="{{ idempotency_token }}">
-
-        <div class="sub-label mt-2">Your Sessions (Creator)</div>
-        {% for session in sessions %}
-        <div class="form-check small mb-1">
-          <input class="form-check-input creator-session-chk" type="checkbox" name="creator_session_ids" value="{{ session.id }}" id="creator_session_{{ session.id }}" onchange="onSessionCheckChange()">
-          <label class="form-check-label" for="creator_session_{{ session.id }}">{{ session.label }}</label>
-        </div>
-        {% endfor %}
-
-        <div class="d-flex justify-content-between align-items-center mt-3 mb-2">
-          <span class="sub-label m-0">Named Invitees (Consent Required)</span>
-          <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" onclick="addInviteeRow()" style="font-size:0.74rem;">
-            <i class="bi bi-person-plus me-1"></i>Add Invitee
-          </button>
-        </div>
-
-        <div id="inviteeRowsContainer">
-          <!-- Row 0 rendered by default -->
-          <div class="invitee-row-card" data-row-idx="0">
-            <input type="hidden" name="invitee_row_indices" value="0">
-            <div class="d-flex justify-content-between align-items-center mb-1">
-              <strong class="small">Invitee #1</strong>
-            </div>
-            <select class="form-select form-select-sm mb-2" name="invitee_inst_id_0" required>
-              <option value="">Select student...</option>
-              {% for student in other_students %}
-              <option value="{{ student.institutional_id }}">{{ student.institutional_id }} — {{ student.first_name|default:student.username }}</option>
-              {% endfor %}
-            </select>
-            <select class="form-select form-select-sm mb-2" name="invitee_seat_id_0" required>
-              {% for seat in seats %}
-              <option value="{{ seat.id }}">{{ seat.seat_code }} ({{ seat.zone.name }})</option>
-              {% endfor %}
-            </select>
-            <div class="small fw-semibold text-muted mb-1">Sessions:</div>
-            {% for session in sessions %}
-            <div class="form-check small">
-              <input class="form-check-input" type="checkbox" name="invitee_session_ids_0" value="{{ session.id }}" id="inv0_sess_{{ session.id }}">
-              <label class="form-check-label" for="inv0_sess_{{ session.id }}">{{ session.label }}</label>
-            </div>
-            {% endfor %}
-          </div>
-        </div>
-
-        <div class="small text-muted mb-2" style="font-size:0.73rem;">
-          <i class="bi bi-hourglass-split me-1"></i>All invitees must accept within <strong>{{ policy.invite_expiry_minutes }} min</strong> or held seats auto-release.
-        </div>
-        <button type="submit" class="btn-gradient-pass" id="confirmGroupPassBtn">Send Group Invitations</button>
-      </form>
-      {% else %}
-      <div class="alert alert-light border small mb-0">
-        <div class="fw-bold mb-1"><i class="bi bi-person-workspace me-1 text-primary"></i>Operational View ({{ user.get_role_display }})</div>
-        <p class="mb-2 text-muted">Standard seat reservations are restricted to active student accounts. Use the Operations Console below to manage check-ins, closures, no-shows, or supervisor overrides.</p>
-      </div>
-      {% endif %}
-    </aside>
   </div>
 
   <!-- Bottom Dynamic Session Timeline Bar -->
@@ -841,446 +973,53 @@
     </div>
     {% endfor %}
   </div>
+</div>
 
-  {% if user.role == 'STUDENT' %}
-  <!-- ==================== STUDENT WORKSPACE (FR-LIB-06, FR-LIB-13..16) ==================== -->
-  <div class="row g-4 mt-2">
-    <!-- Pending Group Invitations -->
-    <div class="col-lg-5">
-      <div class="card border-0 shadow-sm h-100">
-        <div class="card-header bg-white d-flex align-items-center justify-content-between">
-          <span class="fw-bold"><i class="bi bi-envelope-paper-heart-fill me-1 text-warning"></i>Pending Group Invitations (LIB-05)</span>
-          <span class="badge bg-warning text-dark rounded-pill">{{ pending_invites|length }}</span>
-        </div>
-        <div class="card-body">
-          {% for inv in pending_invites %}
-          <div class="border rounded-3 p-3 mb-2 small bg-warning-subtle">
-            <div class="d-flex justify-content-between align-items-start mb-1">
-              <strong>Invited by {{ inv.creator.institutional_id }}</strong>
-              <span class="badge bg-dark rounded-pill">{{ inv.operational_date }}</span>
-            </div>
-            {% if inv.invite_expires_at %}
-            <div class="text-danger fw-semibold mb-1">
-              <i class="bi bi-alarm me-1"></i>Consent Deadline: {{ inv.invite_expires_at|date:"Y-m-d H:i" }}
-            </div>
-            {% endif %}
-            <ul class="mb-2 ps-3">
-              {% for al in inv.allocations.all %}
-              <li>{{ al.attendee.institutional_id }} → <strong>{{ al.seat.seat_code }}</strong> ({{ al.session.label }}) [{{ al.get_consent_status_display }}]</li>
-              {% endfor %}
-            </ul>
-            <form method="post" action="{% url 'library:respond_invite' inv.id %}" class="d-flex gap-2">
-              {% csrf_token %}
-              <button name="decision" value="accept" class="btn btn-sm btn-success flex-grow-1"><i class="bi bi-check-lg me-1"></i>Accept Slot</button>
-              <button name="decision" value="decline" class="btn btn-sm btn-outline-danger flex-grow-1"><i class="bi bi-x-lg me-1"></i>Decline</button>
-            </form>
-          </div>
-          {% empty %}
-          <div class="text-muted small py-4 text-center">No pending group invitations awaiting your consent.</div>
-          {% endfor %}
-        </div>
+<!-- Compact Active Booking Rules Modal (FR-LIB-02 — keeps 3D Studio zero-scroll) -->
+<div class="modal fade" id="bookingRulesModal" tabindex="-1" aria-labelledby="bookingRulesModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg" style="border-radius:16px;">
+      <div class="modal-header border-bottom">
+        <h6 class="modal-title fw-bold" id="bookingRulesModalLabel">
+          <i class="bi bi-shield-check text-primary me-1"></i>Active Booking Rules (FR-LIB-02)
+        </h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-    </div>
-
-    <!-- My Reservations (Modify & Cancel) -->
-    <div class="col-lg-7">
-      <div class="card border-0 shadow-sm h-100">
-        <div class="card-header bg-white fw-bold">
-          <i class="bi bi-calendar2-check-fill me-1 text-primary"></i>My Reservations — Modify &amp; Cancel (FR-LIB-14..15 / LIB-06)
-        </div>
-        <div class="card-body">
-          {% for res in my_reservations %}
-          <div class="border rounded-3 p-3 mb-2 small">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
-              <div>
-                <span class="badge bg-secondary rounded-pill">{{ res.get_booking_type_display }}</span>
-                <strong class="ms-1">Date: {{ res.operational_date }}</strong>
-                <span class="text-muted">(Creator: {{ res.creator.institutional_id }})</span>
-              </div>
-              <span class="badge bg-{% if res.status == 'CONFIRMED' %}success{% elif res.status == 'PENDING_CONSENT' %}warning text-dark{% else %}secondary{% endif %} rounded-pill">
-                {{ res.get_status_display }}
-              </span>
-            </div>
-            <div class="text-muted mb-2">
-              {% for al in res.allocations.all %}
-              <span class="me-2"><i class="bi bi-geo-fill text-primary"></i> {{ al.attendee.institutional_id }}: <strong>{{ al.seat.seat_code }}</strong> · {{ al.session.label }} ({{ al.get_status_display }})</span>
-              {% endfor %}
-            </div>
-
-            {% if res.creator_id == user.id and res.status in 'PENDING_CONSENT,CONFIRMED' %}
-            <div class="d-flex flex-wrap gap-2 align-items-center">
-              <form method="post" action="{% url 'library:cancel' res.id %}" class="d-flex gap-1">
-                {% csrf_token %}
-                <input name="reason" class="form-control form-control-sm" placeholder="Cancel reason" style="width:165px;" required>
-                <button class="btn btn-sm btn-outline-danger">Cancel</button>
-              </form>
-              {% if sessions and res.operational_date == selected_date %}
-              <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#modRes_{{ res.id }}">
-                <i class="bi bi-pencil-square me-1"></i>Modify Seat/Sessions
-              </button>
-              {% endif %}
-            </div>
-            {% if sessions and res.operational_date == selected_date %}
-            <div class="collapse mt-2" id="modRes_{{ res.id }}">
-              <form method="post" action="{% url 'library:modify' res.id %}" class="p-2 rounded bg-light border">
-                {% csrf_token %}
-                <div class="row g-2 align-items-end">
-                  <div class="col-md-5">
-                    <label class="form-label small fw-semibold mb-1">New Seat (Creator)</label>
-                    <select name="seat_id" class="form-select form-select-sm">
-                      {% for st in seats %}
-                      <option value="{{ st.id }}">{{ st.seat_code }} ({{ st.zone.name }})</option>
-                      {% endfor %}
-                    </select>
-                  </div>
-                  <div class="col-md-5">
-                    <label class="form-label small fw-semibold mb-1">Sessions</label>
-                    <div class="d-flex flex-wrap gap-2">
-                      {% for sess in sessions %}
-                      <div class="form-check m-0">
-                        <input class="form-check-input" type="checkbox" name="session_ids" value="{{ sess.id }}" id="mod_{{ res.id }}_{{ sess.id }}">
-                        <label class="form-check-label" for="mod_{{ res.id }}_{{ sess.id }}">S{{ sess.slot_order }}</label>
-                      </div>
-                      {% endfor %}
-                    </div>
-                  </div>
-                  <div class="col-md-2">
-                    <button class="btn btn-sm btn-primary w-100">Save</button>
-                  </div>
-                </div>
-                {% if res.booking_type == 'GROUP' %}
-                <div class="text-warning-emphasis mt-1" style="font-size:0.72rem;">
-                  Note (LIB-05 Alt 1.c): Modifying a group booking requests renewed consent from invitees.
-                </div>
-                {% endif %}
-              </form>
-            </div>
-            {% endif %}
-            {% endif %}
-          </div>
-          {% empty %}
-          <div class="text-muted small py-4 text-center">You have no reservations yet. Select a seat above to book.</div>
-          {% endfor %}
-        </div>
+      <div class="modal-body small">
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item d-flex justify-content-between px-0">
+            <span>Daily Session Cap (Individual + Group)</span>
+            <strong>Max 2 sessions / day</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between px-0">
+            <span>Max Consecutive Sessions</span>
+            <strong>{{ policy.max_consecutive_sessions }} consecutive</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between px-0">
+            <span>Group Size Limit</span>
+            <strong>1 Host + Max 3 Invitees (4 seats)</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between px-0">
+            <span>Check-In Grace Window</span>
+            <strong>{{ policy.checkin_grace_minutes }} minutes</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between px-0">
+            <span>Group Invite Consent Expiry</span>
+            <strong>{{ policy.invite_expiry_minutes }} minutes</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between px-0">
+            <span>Max Daily Cancel / Rebooks</span>
+            <strong>{{ policy.max_daily_cancellations }} / day</strong>
+          </li>
+        </ul>
       </div>
-    </div>
-
-    <!-- My Allocations & Self Check-In -->
-    <div class="col-12">
-      <div class="card border-0 shadow-sm">
-        <div class="card-header bg-white fw-bold">
-          <i class="bi bi-qr-code-scan me-1 text-success"></i>My Session Allocations &amp; Self Check-In (FR-LIB-16 / LIB-07)
-        </div>
-        <div class="card-body p-0">
-          <div class="table-responsive">
-            <table class="table table-sm small align-middle mb-0">
-              <thead class="table-light">
-                <tr>
-                  <th class="ps-3">Date</th>
-                  <th>Session</th>
-                  <th>Seat &amp; Zone</th>
-                  <th>Attendee</th>
-                  <th>Consent</th>
-                  <th>Allocation Status</th>
-                  <th class="pe-3">Check-In</th>
-                </tr>
-              </thead>
-              <tbody>
-                {% for al in my_allocations %}
-                <tr>
-                  <td class="ps-3">{{ al.session.session_date }}</td>
-                  <td>{{ al.session.label }}</td>
-                  <td><strong>{{ al.seat.seat_code }}</strong> ({{ al.seat.zone.name }})</td>
-                  <td>{{ al.attendee.institutional_id }}</td>
-                  <td><span class="badge bg-light text-dark border rounded-pill">{{ al.get_consent_status_display }}</span></td>
-                  <td>
-                    <span class="badge bg-{% if al.status == 'CHECKED_IN' %}success{% elif al.status == 'CONFIRMED' %}primary{% elif al.status == 'PENDING' %}warning text-dark{% else %}secondary{% endif %} rounded-pill">
-                      {{ al.get_status_display }}
-                    </span>
-                  </td>
-                  <td class="pe-3">
-                    {% if al.attendee_id == user.id and al.status == 'CONFIRMED' %}
-                    <form method="post" action="{% url 'library:checkin' al.id %}">
-                      {% csrf_token %}
-                      <button class="btn btn-sm btn-success py-0"><i class="bi bi-check2-circle me-1"></i>Self Check-In</button>
-                    </form>
-                    {% elif al.checked_in_at %}
-                    <span class="text-success"><i class="bi bi-check-all"></i> {{ al.checked_in_at|date:"H:i" }}</span>
-                    {% else %}—{% endif %}
-                  </td>
-                </tr>
-                {% empty %}
-                <tr><td colspan="7" class="ps-3 text-muted py-3">No seat allocations recorded yet.</td></tr>
-                {% endfor %}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-  {% endif %}
-
-  {% if user.role in 'LIBRARY_STAFF,LIBRARY_SUPERVISOR' %}
-  <!-- ==================== STAFF & SUPERVISOR OPERATIONS CONSOLE ==================== -->
-  <div class="mt-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-      <h4 class="mb-0 fw-bold"><i class="bi bi-sliders me-2 text-success"></i>Library Operations Console ({{ selected_date|date:"M d, Y" }})</h4>
-      <div class="d-flex flex-wrap gap-2">
-        <form method="post" action="{% url 'library:identify_noshows' %}">
-          {% csrf_token %}
-          <button class="btn btn-sm btn-outline-warning text-dark fw-semibold">
-            <i class="bi bi-eye-fill me-1"></i>Stage 1: Identify Overdue No-Shows
-          </button>
-        </form>
-        <form method="post" action="{% url 'library:release_noshows' %}">
-          {% csrf_token %}
-          <button class="btn btn-sm btn-danger fw-semibold">
-            <i class="bi bi-arrow-repeat me-1"></i>Stage 2: Sweep &amp; Release No-Show Seats
-          </button>
-        </form>
-      </div>
-    </div>
-
-    <!-- Daily Roster & Check-In / Hold Controls (FR-LIB-19, LIB-11 Alt 1.b) -->
-    <div class="card border-0 shadow-sm mb-4">
-      <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <span class="fw-bold"><i class="bi bi-people-fill me-1 text-primary"></i>Daily Schedule &amp; Attendee Roster (FR-LIB-19)</span>
-        <form method="get" class="d-flex gap-2 align-items-center">
-          <input type="hidden" name="date" value="{{ selected_date|date:'Y-m-d' }}">
-          <select name="zone_id" class="form-select form-select-sm" style="width:170px;">
-            <option value="">All Zones</option>
-            {% for z in zones %}
-            <option value="{{ z.id }}" {% if filter_zone_id == z.id|stringformat:"s" %}selected{% endif %}>{{ z.name }}</option>
-            {% endfor %}
-          </select>
-          <select name="session_id" class="form-select form-select-sm" style="width:180px;">
-            <option value="">All Sessions</option>
-            {% for s in sessions %}
-            <option value="{{ s.id }}" {% if filter_session_id == s.id|stringformat:"s" %}selected{% endif %}>{{ s.label }}</option>
-            {% endfor %}
-          </select>
-          <button class="btn btn-sm btn-outline-dark">Filter</button>
-        </form>
-      </div>
-      <div class="card-body p-0">
-        <div class="table-responsive">
-          <table class="table table-sm small align-middle mb-0">
-            <thead class="table-light">
-              <tr>
-                <th class="ps-3">Session</th>
-                <th>Seat &amp; Zone</th>
-                <th>Attendee</th>
-                <th>Status</th>
-                <th>Hold Exception (LIB-11)</th>
-                <th class="pe-3">Desk Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for da in duty_allocations %}
-              <tr>
-                <td class="ps-3">{{ da.session.label }}</td>
-                <td><strong>{{ da.seat.seat_code }}</strong> ({{ da.seat.zone.name }})</td>
-                <td><span class="badge bg-secondary rounded-pill">{{ da.attendee.institutional_id }}</span></td>
-                <td>
-                  <span class="badge bg-{% if da.status == 'CHECKED_IN' %}success{% elif da.status == 'CONFIRMED' %}primary{% elif da.status == 'NO_SHOW' or da.status == 'RELEASED' %}danger{% else %}secondary{% endif %} rounded-pill">
-                    {{ da.get_status_display }}
-                  </span>
-                </td>
-                <td>
-                  {% if da.hold_exception %}
-                  <form method="post" action="{% url 'library:toggle_hold' da.id %}" class="d-inline">
-                    {% csrf_token %}
-                    <input type="hidden" name="hold" value="0">
-                    <span class="badge bg-info text-dark" title="{{ da.hold_reason }}">Held: {{ da.hold_reason|truncatechars:20 }}</span>
-                    <button class="btn btn-link btn-sm p-0 ms-1 text-danger small">Clear</button>
-                  </form>
-                  {% elif da.status == 'CONFIRMED' %}
-                  <form method="post" action="{% url 'library:toggle_hold' da.id %}" class="d-flex gap-1">
-                    {% csrf_token %}
-                    <input type="hidden" name="hold" value="1">
-                    <input name="reason" class="form-control form-control-sm" placeholder="Late arrival hold reason" style="width:145px;" required>
-                    <button class="btn btn-sm btn-outline-info py-0">Hold</button>
-                  </form>
-                  {% else %}—{% endif %}
-                </td>
-                <td class="pe-3">
-                  <div class="d-flex gap-1">
-                    {% if da.status == 'CONFIRMED' %}
-                    <form method="post" action="{% url 'library:checkin' da.id %}">
-                      {% csrf_token %}
-                      <button class="btn btn-sm btn-success py-0">Staff Check-In</button>
-                    </form>
-                    {% endif %}
-                    {% if da.status in 'PENDING,CONFIRMED' %}
-                    <form method="post" action="{% url 'library:cancel' da.reservation_id %}">
-                      {% csrf_token %}
-                      <input type="hidden" name="reason" value="Cancelled by library desk staff">
-                      <button class="btn btn-sm btn-outline-danger py-0">Cancel</button>
-                    </form>
-                    {% endif %}
-                  </div>
-                </td>
-              </tr>
-              {% empty %}
-              <tr><td colspan="6" class="ps-3 text-muted py-3">No allocations scheduled for this filter on {{ selected_date }}.</td></tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <div class="row g-4">
-      <!-- Temporary Seat Closure & Reopen (FR-LIB-20, LIB-08) -->
-      <div class="col-lg-6">
-        <div class="card border-0 shadow-sm h-100">
-          <div class="card-header bg-white fw-bold"><i class="bi bi-slash-circle-fill me-1 text-danger"></i>Temporary Seat Closure &amp; Reopen (LIB-08)</div>
-          <div class="card-body">
-            <form method="post" action="{% url 'library:close_seat' %}" class="row g-2 mb-3">
-              {% csrf_token %}
-              <div class="col-sm-6">
-                <label class="form-label small fw-semibold mb-1">Seat</label>
-                <select name="seat_id" class="form-select form-select-sm" required>
-                  {% for st in seats %}
-                  <option value="{{ st.id }}">{{ st.seat_code }} ({{ st.zone.name }})</option>
-                  {% endfor %}
-                </select>
-              </div>
-              <div class="col-sm-6">
-                <label class="form-label small fw-semibold mb-1">Session ({{ selected_date }})</label>
-                <select name="session_id" class="form-select form-select-sm" required>
-                  {% for s in sessions %}
-                  <option value="{{ s.id }}">{{ s.label }}</option>
-                  {% endfor %}
-                </select>
-              </div>
-              <div class="col-12">
-                <input name="reason" class="form-control form-control-sm" placeholder="Mandatory closure reason (e.g., Broken power socket)" required>
-              </div>
-              <div class="col-12 d-flex justify-content-between align-items-center">
-                <div class="form-check small">
-                  <input class="form-check-input" type="checkbox" name="cancel_conflicts" id="seatConflictChk">
-                  <label class="form-check-label" for="seatConflictChk">Cancel conflicting reservations &amp; notify students</label>
-                </div>
-                <button class="btn btn-sm btn-warning fw-semibold">Close Seat</button>
-              </div>
-            </form>
-
-            <div class="small fw-bold text-muted mb-2">Active Seat Closures on {{ selected_date }}:</div>
-            <ul class="list-group list-group-flush small">
-              {% for cl in active_seat_closures %}
-              <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
-                <span><strong>{{ cl.seat.seat_code }}</strong> · {{ cl.session.label }} — <span class="text-muted">{{ cl.reason }}</span></span>
-                <form method="post" action="{% url 'library:reopen_seat' cl.id %}">
-                  {% csrf_token %}
-                  <button class="btn btn-sm btn-outline-success py-0">Reopen</button>
-                </form>
-              </li>
-              {% empty %}
-              <li class="list-group-item px-0 text-muted">No temporary seat closures on this date.</li>
-              {% endfor %}
-            </ul>
-          </div>
-        </div>
-      </div>
-
-      <!-- Zone Closure Management -->
-      <div class="col-lg-6">
-        <div class="card border-0 shadow-sm h-100">
-          <div class="card-header bg-white fw-bold"><i class="bi bi-building-lock me-1 text-warning"></i>Zone Closure &amp; Reopen Control</div>
-          <div class="card-body">
-            {% for z in zones %}
-            <div class="border rounded-3 p-2 mb-2 small d-flex flex-wrap justify-content-between align-items-center gap-2">
-              <div>
-                <strong>{{ z.name }}</strong> (Floor {{ z.floor_no }})
-                {% if z.is_closed %}
-                <span class="badge bg-danger rounded-pill ms-1">CLOSED</span>
-                <div class="text-muted">Reason: {{ z.closure_reason }}</div>
-                {% else %}
-                <span class="badge bg-success rounded-pill ms-1">OPEN</span>
-                {% endif %}
-              </div>
-              {% if z.is_closed %}
-              <form method="post" action="{% url 'library:zone_closure' %}">
-                {% csrf_token %}
-                <input type="hidden" name="zone_id" value="{{ z.id }}">
-                <input type="hidden" name="action" value="reopen">
-                <button class="btn btn-sm btn-success">Reopen Zone</button>
-              </form>
-              {% else %}
-              <form method="post" action="{% url 'library:zone_closure' %}" class="d-flex flex-wrap gap-1 align-items-center">
-                {% csrf_token %}
-                <input type="hidden" name="zone_id" value="{{ z.id }}">
-                <input type="hidden" name="action" value="close">
-                <input name="reason" class="form-control form-control-sm" placeholder="Closure reason" style="width:145px;" required>
-                <div class="form-check m-0" title="Cancel conflicting active reservations">
-                  <input class="form-check-input" type="checkbox" name="cancel_conflicts" id="zc_{{ z.id }}">
-                  <label class="form-check-label" for="zc_{{ z.id }}">Resolve</label>
-                </div>
-                <button class="btn btn-sm btn-outline-danger">Close</button>
-              </form>
-              {% endif %}
-            </div>
-            {% endfor %}
-          </div>
-        </div>
-      </div>
-
-      {% if user.role == 'LIBRARY_SUPERVISOR' %}
-      <!-- Library Supervisor Audited Override (FR-LIB-21 / BR-LIB-12) -->
-      <div class="col-12">
-        <div class="card border-0 shadow-sm border-start border-4 border-primary">
-          <div class="card-header bg-white d-flex justify-content-between align-items-center">
-            <span class="fw-bold"><i class="bi bi-shield-exclamation me-1 text-primary"></i>Supervisor Audited Override Reservation (FR-LIB-21 / BR-LIB-12)</span>
-            <span class="badge badge-role">Supervisor Exclusive · Logged to AuditEvent</span>
-          </div>
-          <div class="card-body">
-            <form method="post" action="{% url 'library:supervisor_override' %}" class="row g-2 align-items-end">
-              {% csrf_token %}
-              <input type="hidden" name="operational_date" value="{{ selected_date|date:'Y-m-d' }}">
-              <div class="col-md-3">
-                <label class="form-label small fw-semibold mb-1">Student</label>
-                <select name="student_id" class="form-select form-select-sm" required>
-                  {% for st_u in all_students %}
-                  <option value="{{ st_u.id }}">{{ st_u.institutional_id }} — {{ st_u.first_name|default:st_u.username }}</option>
-                  {% endfor %}
-                </select>
-              </div>
-              <div class="col-md-2">
-                <label class="form-label small fw-semibold mb-1">Seat</label>
-                <select name="seat_id" class="form-select form-select-sm" required>
-                  {% for st in seats %}
-                  <option value="{{ st.id }}">{{ st.seat_code }} ({{ st.zone.name }})</option>
-                  {% endfor %}
-                </select>
-              </div>
-              <div class="col-md-3">
-                <label class="form-label small fw-semibold mb-1">Sessions ({{ selected_date }})</label>
-                <div class="d-flex flex-wrap gap-2">
-                  {% for s in sessions %}
-                  <div class="form-check m-0 small">
-                    <input class="form-check-input" type="checkbox" name="session_ids" value="{{ s.id }}" id="ovr_s_{{ s.id }}">
-                    <label class="form-check-label" for="ovr_s_{{ s.id }}">S{{ s.slot_order }}</label>
-                  </div>
-                  {% endfor %}
-                </div>
-              </div>
-              <div class="col-md-3">
-                <label class="form-label small fw-semibold mb-1">Mandatory Override Justification</label>
-                <input name="override_reason" class="form-control form-control-sm" placeholder="Documented academic/exam justification" required>
-              </div>
-              <div class="col-md-1">
-                <button class="btn btn-sm btn-indigo w-100">Override</button>
-              </div>
-            </form>
-          </div>
-        </div>
+      {% if user.role in 'LIBRARY_SUPERVISOR,SYSTEM_ADMIN' %}
+      <div class="modal-footer border-top py-2">
+        <a href="{% url 'accounts:policy_config' %}" class="btn btn-sm btn-indigo">Configure Rules</a>
       </div>
       {% endif %}
     </div>
   </div>
-  {% endif %}
 </div>
 
 {% if user.role == 'STUDENT' %}
@@ -1288,27 +1027,28 @@
   <div class="invitee-row-card" data-row-idx="__IDX__">
     <input type="hidden" name="invitee_row_indices" value="__IDX__">
     <div class="d-flex justify-content-between align-items-center mb-1">
-      <strong class="small">Invitee #__NUM__</strong>
-      <button type="button" class="btn btn-link btn-sm text-danger p-0 text-decoration-none" onclick="this.closest('.invitee-row-card').remove()">Remove</button>
+      <strong class="small invitee-card-title"><i class="bi bi-person-check text-primary me-1"></i>Invitee #__NUM__</strong>
+      <button type="button" class="btn-remove-invitee" onclick="removeInviteeRow(this)">
+        <i class="bi bi-trash3"></i><span>Remove</span>
+      </button>
     </div>
-    <select class="form-select form-select-sm mb-2" name="invitee_inst_id___IDX__" required>
+    <select class="form-select form-select-sm mb-1" name="invitee_inst_id___IDX__" required>
       <option value="">Select student...</option>
       {% for student in other_students %}
       <option value="{{ student.institutional_id }}">{{ student.institutional_id }} — {{ student.first_name|default:student.username }}</option>
       {% endfor %}
     </select>
-    <select class="form-select form-select-sm mb-2" name="invitee_seat_id___IDX__" required>
+    <select class="form-select form-select-sm mb-1" name="invitee_seat_id___IDX__" required>
       {% for seat in seats %}
-      <option value="{{ seat.id }}">{{ seat.seat_code }} ({{ seat.zone.name }})</option>
+      <option value="{{ seat.id }}">{{ seat.seat_code }} — {{ seat.zone.name }}</option>
       {% endfor %}
     </select>
-    <div class="small fw-semibold text-muted mb-1">Sessions:</div>
-    {% for session in sessions %}
-    <div class="form-check small">
-      <input class="form-check-input" type="checkbox" name="invitee_session_ids___IDX__" value="{{ session.id }}" id="inv__IDX___sess_{{ session.id }}">
-      <label class="form-check-label" for="inv__IDX___sess_{{ session.id }}">{{ session.label }}</label>
-    </div>
-    {% endfor %}
+    <select class="form-select form-select-sm" name="invitee_session_ids___IDX__" required>
+      <option value="">Select session...</option>
+      {% for session in sessions %}
+      <option value="{{ session.id }}">{{ session.label }}</option>
+      {% endfor %}
+    </select>
   </div>
 </template>
 {% endif %}
@@ -1318,7 +1058,7 @@
 {{ seat_payload|json_script:"library-seat-data" }}
 <script>
   const ISO_ORIGIN_X = 470;
-  const ISO_ORIGIN_Y = 78;
+  const ISO_ORIGIN_Y = 44;
   const COS30 = 0.8660254;
   const SIN30 = 0.5;
 
@@ -1521,7 +1261,6 @@
     ].forEach(gw => partLayer.appendChild(svgEl("polygon", { points: pts(gw), fill: "url(#glassPane)", stroke: "#38bdf8", "stroke-width": "0.9" })));
 
     [
-      { x: 235, y: 12, text: "STUDY FLOORPLAN", bg: "#ffffff", fg: "#334155", border: "#cbd5e1" },
       { x: 232, y: 318, text: "SERVICE DESK", bg: "#f3e8ff", fg: "#6b21a8", border: "#c084fc" },
       { x: 372, y: 235, text: "GROUP PODS", bg: "#e0f2fe", fg: "#075985", border: "#38bdf8" }
     ].forEach(b => {
@@ -1559,9 +1298,11 @@
     if (currentTimelineSessionId !== "all" && seat.sessionStates && seat.sessionStates[currentTimelineSessionId]) {
       return seat.sessionStates[currentTimelineSessionId];
     }
-    const checkedIds = Array.from(document.querySelectorAll(".session-checkbox:checked, .creator-session-chk:checked")).map(el => el.value);
-    if (checkedIds.length > 0 && seat.sessionStates) {
-      const states = checkedIds.map(sid => seat.sessionStates[sid] || "occupied");
+    const selectedIds = Array.from(document.querySelectorAll(".session-dropdown, .creator-session-dropdown"))
+      .filter(el => !el.closest("form")?.classList.contains("d-none") && el.value)
+      .map(el => el.value);
+    if (selectedIds.length > 0 && seat.sessionStates) {
+      const states = selectedIds.map(sid => seat.sessionStates[sid] || "occupied");
       if (states.includes("occupied")) return "occupied";
       if (states.includes("reserved")) return "reserved";
       return "available";
@@ -1598,9 +1339,7 @@
     if (pool.length === 0) return;
     const candidates = pool.length > 1 ? pool.filter(s => s.code !== currentSelectedCode) : pool;
     const chosen = candidates[Math.floor(Math.random() * candidates.length)];
-    currentSelectedCode = chosen.code;
-    document.getElementById("randomSeatHint").textContent = `Picked ${chosen.title} (${chosen.zoneName})`;
-    renderSeatsAndCallout();
+    chooseSeat(chosen.code);
   }
 
   function renderSeatsAndCallout() {
@@ -1638,10 +1377,15 @@
         transform: `translate(${p.x}, ${p.y})`
       });
 
-      g.addEventListener("click", () => chooseSeat(seat.code));
+      g.addEventListener("click", (e) => {
+        e.stopPropagation();
+        chooseSeat(seat.code, e);
+      });
       g.addEventListener("mouseenter", (e) => showTooltip(e, seat, baseState));
       g.addEventListener("mousemove", (e) => moveTooltip(e));
-      g.addEventListener("mouseleave", hideTooltip);
+      g.addEventListener("mouseleave", () => {
+        if (!pinnedTooltipSeat) hideTooltip();
+      });
 
       const halo = svgEl("ellipse", {
         cx: 0, cy: 0, rx: isSelected ? 11 : 8, ry: isSelected ? 6.5 : 4.6,
@@ -1669,91 +1413,109 @@
     updateFloatingCalloutAndInspector();
   }
 
+  let pinnedTooltipSeat = null;
+
   function updateFloatingCalloutAndInspector() {
     const calloutLayer = document.getElementById("layerCallout");
-    if (!calloutLayer || SEATS_3D.length === 0) return;
-    const seat = SEATS_3D.find(s => s.code === currentSelectedCode) || SEATS_3D[0];
-    const dispStatus = getSeatDisplayStatus(seat);
-    calloutLayer.innerHTML = "";
+    if (calloutLayer) calloutLayer.innerHTML = "";
 
-    const p = iso(seat.x, seat.y, 28);
-    const cardW = 112;
-    const cardH = 60;
-    const cardX = Math.min(Math.max(p.x - cardW / 2, 16), 790);
-    const cardY = Math.max(p.y - cardH - 16, 12);
-
-    calloutLayer.appendChild(svgEl("line", {
-      x1: p.x, y1: p.y, x2: cardX + cardW / 2, y2: cardY + cardH,
-      stroke: "#2563eb", "stroke-width": "1.4", "stroke-dasharray": "3,2"
-    }));
-
-    const cardG = svgEl("g", { transform: `translate(${cardX}, ${cardY})` });
-    cardG.appendChild(svgEl("rect", { width: cardW, height: cardH, rx: 12, fill: "#ffffff", stroke: "#93c5fd", "stroke-width": "1.5" }));
-
-    const t1 = svgEl("text", { x: cardW / 2, y: 17, "text-anchor": "middle", "font-size": "11", "font-weight": "800", fill: "#0f172a" });
-    t1.textContent = `Seat ${seat.code}`;
-    const t2 = svgEl("text", { x: cardW / 2, y: 29, "text-anchor": "middle", "font-size": "8", fill: "#64748b" });
-    t2.textContent = seat.zoneName;
-    const t3 = svgEl("text", {
-      x: cardW / 2, y: 42, "text-anchor": "middle", "font-size": "8.5", "font-weight": "700",
-      fill: dispStatus === "available" ? "#059669" : "#d97706"
-    });
-    t3.textContent = dispStatus.toUpperCase();
-    const t4 = svgEl("text", { x: cardW / 2, y: 53, "text-anchor": "middle", "font-size": "8", "font-weight": "600", fill: "#2563eb" });
-    t4.textContent = seat.hasPower ? "Power Outlet" : "Standard Desk";
-
-    cardG.appendChild(t1);
-    cardG.appendChild(t2);
-    cardG.appendChild(t3);
-    cardG.appendChild(t4);
-    calloutLayer.appendChild(cardG);
-
-    document.getElementById("inspSeatTitle").textContent = seat.title;
-    document.getElementById("inspZoneSubtitle").textContent = seat.sub;
-    const pwr = document.getElementById("inspPowerLabel");
-    if (pwr) pwr.textContent = seat.hasPower ? "Dual Power Sockets" : "Standard Study Desk (No Socket)";
-
+    const seat = SEATS_3D.find(s => s.code === currentSelectedCode) || null;
+    const seatDropdown = document.getElementById("seatDropdown");
     const indivSeatInput = document.getElementById("inputSeatId");
     const grpSeatInput = document.getElementById("groupCreatorSeatId");
+    const btn = document.getElementById("confirmPassBtn");
+
+    if (!seat) {
+      if (seatDropdown) seatDropdown.value = "";
+      if (indivSeatInput) indivSeatInput.value = "";
+      if (grpSeatInput) grpSeatInput.value = "";
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Select a Seat";
+      }
+      return;
+    }
+
+    const dispStatus = getSeatDisplayStatus(seat);
+    if (seatDropdown) seatDropdown.value = seat.code;
     if (indivSeatInput) indivSeatInput.value = seat.id;
     if (grpSeatInput) grpSeatInput.value = seat.id;
 
-    const btn = document.getElementById("confirmPassBtn");
     if (btn) {
       btn.disabled = dispStatus !== "available";
       btn.textContent = dispStatus === "available"
-        ? "Confirm Individual Reservation"
+        ? `Confirm ${seat.code}`
         : `Seat ${seat.code} (${dispStatus.toUpperCase()})`;
     }
   }
 
   function showTooltip(e, seat, dispStatus) {
     const tip = document.getElementById("isoTooltip");
+    if (!tip) return;
     tip.textContent = `${seat.title} · ${seat.zoneName} · ${dispStatus.toUpperCase()}`;
     tip.classList.add("visible");
-    moveTooltip(e);
+    if (e) moveTooltip(e);
   }
 
   function moveTooltip(e) {
     const viewport = document.getElementById("isoViewport").getBoundingClientRect();
     const tip = document.getElementById("isoTooltip");
+    if (!tip || !e) return;
     tip.style.left = `${e.clientX - viewport.left}px`;
     tip.style.top = `${e.clientY - viewport.top}px`;
   }
 
   function hideTooltip() {
-    document.getElementById("isoTooltip").classList.remove("visible");
+    const tip = document.getElementById("isoTooltip");
+    if (tip) tip.classList.remove("visible");
   }
 
-  function chooseSeat(code) {
+  function chooseSeat(code, evt) {
     currentSelectedCode = code;
+    pinnedTooltipSeat = SEATS_3D.find(s => s.code === code) || null;
+    renderSeatsAndCallout();
+    if (pinnedTooltipSeat) {
+      const dispStatus = getSeatDisplayStatus(pinnedTooltipSeat);
+      showTooltip(evt, pinnedTooltipSeat, dispStatus);
+      if (!evt) {
+        const tip = document.getElementById("isoTooltip");
+        if (tip) {
+          tip.style.left = "50%";
+          tip.style.top = "56px";
+        }
+      }
+    }
+  }
+
+  function clearSeatSelection() {
+    currentSelectedCode = "";
+    pinnedTooltipSeat = null;
+    hideTooltip();
     renderSeatsAndCallout();
   }
 
-  function filterZone(zone, btn) {
-    currentZone = zone;
-    document.querySelectorAll(".zone-pill-btn").forEach(el => el.classList.remove("active"));
-    if (btn) btn.classList.add("active");
+  function onZoneDropdownChange(zoneSlug) {
+    currentZone = zoneSlug || "all";
+    const seatSel = document.getElementById("seatDropdown");
+    if (seatSel) {
+      Array.from(seatSel.options).forEach(opt => {
+        if (!opt.value) return;
+        const optZone = opt.getAttribute("data-zone") || "";
+        opt.hidden = currentZone !== "all" && optZone !== currentZone;
+      });
+    }
+    renderSeatsAndCallout();
+  }
+
+  function onSeatDropdownChange(seatCode) {
+    if (!seatCode) {
+      clearSeatSelection();
+      return;
+    }
+    chooseSeat(seatCode);
+  }
+
+  function onSessionDropdownChange() {
     renderSeatsAndCallout();
   }
 
@@ -1786,38 +1548,86 @@
     if (topLabel) topLabel.textContent = slotLabel;
 
     if (sessionId !== "all") {
-      const indivChk = document.getElementById(`session_${sessionId}`);
-      const grpChk = document.getElementById(`creator_session_${sessionId}`);
-      if (indivChk && !indivChk.closest("form").classList.contains("d-none")) {
-        indivChk.checked = true;
+      const indivSel = document.getElementById("indivSession1");
+      const grpSel = document.getElementById("groupSession1");
+      if (indivSel && !indivSel.closest("form").classList.contains("d-none")) {
+        indivSel.value = sessionId;
       }
-      if (grpChk && !grpChk.closest("form").classList.contains("d-none")) {
-        grpChk.checked = true;
+      if (grpSel && !grpSel.closest("form").classList.contains("d-none")) {
+        grpSel.value = sessionId;
       }
     }
     renderSeatsAndCallout();
   }
 
-  function onSessionCheckChange() {
-    renderSeatsAndCallout();
+  const MAX_INVITEES = 3; // 1 Host + up to 3 Invitees = Max 4 Seats
+
+  function syncInviteeControls() {
+    const container = document.getElementById("inviteeRowsContainer");
+    const addBtn = document.getElementById("addInviteeBtn");
+    const addTxt = document.getElementById("addInviteeBtnText");
+    const badge = document.getElementById("inviteeQuotaBadge");
+    if (!container) return;
+
+    const cards = container.querySelectorAll(".invitee-row-card");
+    const count = cards.length;
+    cards.forEach((card, i) => {
+      const titleEl = card.querySelector(".invitee-card-title");
+      if (titleEl) {
+        titleEl.innerHTML = `<i class="bi bi-person-check text-primary me-1"></i>Invitee #${i + 1}`;
+      }
+    });
+
+    if (badge) {
+      badge.textContent = `${count} / ${MAX_INVITEES} · ${count + 1}/4 Seats`;
+    }
+    if (addBtn && addTxt) {
+      const remaining = MAX_INVITEES - count;
+      addBtn.disabled = remaining <= 0;
+      addTxt.textContent = remaining > 0
+        ? `Add Invitee (${remaining} left)`
+        : "Max 3 Invitees Reached (4 Seats)";
+    }
   }
 
   function addInviteeRow() {
     const tpl = document.getElementById("inviteeRowTemplate");
     const container = document.getElementById("inviteeRowsContainer");
     if (!tpl || !container) return;
+    const currentCount = container.querySelectorAll(".invitee-row-card").length;
+    if (currentCount >= MAX_INVITEES) {
+      syncInviteeControls();
+      return;
+    }
     const idx = nextInviteeIdx++;
-    const num = container.querySelectorAll(".invitee-row-card").length + 1;
+    const num = currentCount + 1;
     const html = tpl.innerHTML.replaceAll("__IDX__", String(idx)).replaceAll("__NUM__", String(num));
     const wrapper = document.createElement("div");
     wrapper.innerHTML = html.trim();
     container.appendChild(wrapper.firstElementChild);
+    syncInviteeControls();
+  }
+
+  function removeInviteeRow(btnEl) {
+    const card = btnEl.closest(".invitee-row-card");
+    if (card) card.remove();
+    syncInviteeControls();
   }
 
   document.addEventListener("DOMContentLoaded", () => {
     buildArchitecture();
     renderSeatsAndCallout();
     applyZoom();
+    syncInviteeControls();
+
+    const vp = document.getElementById("isoViewport");
+    if (vp) {
+      vp.addEventListener("click", (e) => {
+        if (!e.target.closest(".seat-beacon") && !e.target.closest(".iso-stage-toolbar")) {
+          clearSeatSelection();
+        }
+      });
+    }
   });
 </script>
 {% endblock %}

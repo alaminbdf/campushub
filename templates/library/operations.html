@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+{% block title %}Library Operations Console{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+  <div class="d-flex align-items-center gap-3">
+    <span class="avatar-circle" style="width:44px;height:44px;background:linear-gradient(135deg,#059669,#0d9488);">
+      <i class="bi bi-sliders fs-5"></i>
+    </span>
+    <div>
+      <h4 class="mb-0 fw-bold">Library Ops ({{ selected_date|date:"M d, Y" }})</h4>
+    </div>
+  </div>
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <form method="get" class="d-inline-flex align-items-center gap-2 bg-white border rounded-pill px-3 py-1 shadow-sm">
+      <i class="bi bi-calendar3 text-primary"></i>
+      <input type="date" name="date" value="{{ selected_date|date:'Y-m-d' }}" class="form-control form-control-sm border-0 p-0 fw-semibold" style="width:130px;box-shadow:none;" onchange="this.form.submit()">
+    </form>
+    <a href="{% url 'library:index' %}?date={{ selected_date|date:'Y-m-d' }}" class="btn btn-sm btn-indigo rounded-pill px-3">
+      <i class="bi bi-box-fill me-1"></i>3D Floor View
+    </a>
+  </div>
+</div>
+
+<!-- Two-Stage No-Show Sweep Toolbar -->
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-body py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div class="small">
+      <strong><i class="bi bi-hourglass-split text-danger me-1"></i>No-Show Policy Sweep (FR-LIB-17..18 / LIB-11):</strong>
+      <span class="text-muted">Check-in grace: {{ policy.checkin_grace_minutes }} min · Allocations with active Hold Exception are protected.</span>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <form method="post" action="{% url 'library:identify_noshows' %}">
+        {% csrf_token %}
+        <button class="btn btn-sm btn-outline-warning text-dark fw-semibold">
+          <i class="bi bi-eye-fill me-1"></i>Stage 1: Identify Overdue No-Shows
+        </button>
+      </form>
+      <form method="post" action="{% url 'library:release_noshows' %}">
+        {% csrf_token %}
+        <button class="btn btn-sm btn-danger fw-semibold">
+          <i class="bi bi-arrow-repeat me-1"></i>Stage 2: Sweep &amp; Release No-Show Seats
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Daily Roster & Check-In / Hold Controls (FR-LIB-19, LIB-11 Alt 1.b) -->
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <span class="fw-bold"><i class="bi bi-people-fill me-1 text-primary"></i>Daily Schedule &amp; Attendee Roster (FR-LIB-19)</span>
+    <form method="get" class="d-flex gap-2 align-items-center">
+      <input type="hidden" name="date" value="{{ selected_date|date:'Y-m-d' }}">
+      <select name="zone_id" class="form-select form-select-sm" style="width:170px;">
+        <option value="">All Zones</option>
+        {% for z in zones %}
+        <option value="{{ z.id }}" {% if filter_zone_id == z.id|stringformat:"s" %}selected{% endif %}>{{ z.name }}</option>
+        {% endfor %}
+      </select>
+      <select name="session_id" class="form-select form-select-sm" style="width:180px;">
+        <option value="">All Sessions</option>
+        {% for s in sessions %}
+        <option value="{{ s.id }}" {% if filter_session_id == s.id|stringformat:"s" %}selected{% endif %}>{{ s.label }}</option>
+        {% endfor %}
+      </select>
+      <button class="btn btn-sm btn-outline-dark">Filter</button>
+    </form>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-sm small align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-3">Session</th>
+            <th>Seat &amp; Zone</th>
+            <th>Attendee</th>
+            <th>Status</th>
+            <th>Hold Exception (LIB-11)</th>
+            <th class="pe-3">Desk Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for da in duty_allocations %}
+          <tr>
+            <td class="ps-3">{{ da.session.label }}</td>
+            <td><strong>{{ da.seat.seat_code }}</strong> ({{ da.seat.zone.name }})</td>
+            <td><span class="badge bg-secondary rounded-pill">{{ da.attendee.institutional_id }}</span></td>
+            <td>
+              <span class="badge bg-{% if da.status == 'CHECKED_IN' %}success{% elif da.status == 'CONFIRMED' %}primary{% elif da.status == 'NO_SHOW' or da.status == 'RELEASED' %}danger{% else %}secondary{% endif %} rounded-pill">
+                {{ da.get_status_display }}
+              </span>
+            </td>
+            <td>
+              {% if da.hold_exception %}
+              <form method="post" action="{% url 'library:toggle_hold' da.id %}" class="d-inline">
+                {% csrf_token %}
+                <input type="hidden" name="hold" value="0">
+                <span class="badge bg-info text-dark" title="{{ da.hold_reason }}">Held: {{ da.hold_reason|truncatechars:20 }}</span>
+                <button class="btn btn-link btn-sm p-0 ms-1 text-danger small">Clear</button>
+              </form>
+              {% elif da.status == 'CONFIRMED' %}
+              <form method="post" action="{% url 'library:toggle_hold' da.id %}" class="d-flex gap-1">
+                {% csrf_token %}
+                <input type="hidden" name="hold" value="1">
+                <input name="reason" class="form-control form-control-sm" placeholder="Late arrival hold reason" style="width:145px;" required>
+                <button class="btn btn-sm btn-outline-info py-0">Hold</button>
+              </form>
+              {% else %}—{% endif %}
+            </td>
+            <td class="pe-3">
+              <div class="d-flex gap-1">
+                {% if da.status == 'CONFIRMED' %}
+                <form method="post" action="{% url 'library:checkin' da.id %}">
+                  {% csrf_token %}
+                  <button class="btn btn-sm btn-success py-0">Staff Check-In</button>
+                </form>
+                {% endif %}
+                {% if da.status in 'PENDING,CONFIRMED' %}
+                <form method="post" action="{% url 'library:cancel' da.reservation_id %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="reason" value="Cancelled by library desk staff">
+                  <button class="btn btn-sm btn-outline-danger py-0">Cancel</button>
+                </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="ps-3 text-muted py-3">No allocations scheduled for this filter on {{ selected_date }}.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Temporary Seat Closure & Reopen (FR-LIB-20, LIB-08) -->
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white fw-bold"><i class="bi bi-slash-circle-fill me-1 text-danger"></i>Temporary Seat Closure &amp; Reopen (LIB-08)</div>
+      <div class="card-body">
+        <form method="post" action="{% url 'library:close_seat' %}" class="row g-2 mb-3">
+          {% csrf_token %}
+          <div class="col-sm-6">
+            <label class="form-label small fw-semibold mb-1">Seat</label>
+            <select name="seat_id" class="form-select form-select-sm" required>
+              {% for st in seats %}
+              <option value="{{ st.id }}">{{ st.seat_code }} ({{ st.zone.name }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label small fw-semibold mb-1">Session ({{ selected_date }})</label>
+            <select name="session_id" class="form-select form-select-sm" required>
+              {% for s in sessions %}
+              <option value="{{ s.id }}">{{ s.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-12">
+            <input name="reason" class="form-control form-control-sm" placeholder="Mandatory closure reason (e.g., Broken power socket)" required>
+          </div>
+          <div class="col-12 d-flex justify-content-between align-items-center">
+            <div class="form-check small">
+              <input class="form-check-input" type="checkbox" name="cancel_conflicts" id="seatConflictChk">
+              <label class="form-check-label" for="seatConflictChk">Cancel conflicting reservations &amp; notify students</label>
+            </div>
+            <button class="btn btn-sm btn-warning fw-semibold">Close Seat</button>
+          </div>
+        </form>
+
+        <div class="small fw-bold text-muted mb-2">Active Seat Closures on {{ selected_date }}:</div>
+        <ul class="list-group list-group-flush small">
+          {% for cl in active_seat_closures %}
+          <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+            <span><strong>{{ cl.seat.seat_code }}</strong> · {{ cl.session.label }} — <span class="text-muted">{{ cl.reason }}</span></span>
+            <form method="post" action="{% url 'library:reopen_seat' cl.id %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-outline-success py-0">Reopen</button>
+            </form>
+          </li>
+          {% empty %}
+          <li class="list-group-item px-0 text-muted">No temporary seat closures on this date.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Zone Closure Management -->
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white fw-bold"><i class="bi bi-building-lock me-1 text-warning"></i>Zone Closure &amp; Reopen Control</div>
+      <div class="card-body">
+        {% for z in zones %}
+        <div class="border rounded-3 p-2 mb-2 small d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div>
+            <strong>{{ z.name }}</strong> (Floor {{ z.floor_no }})
+            {% if z.is_closed %}
+            <span class="badge bg-danger rounded-pill ms-1">CLOSED</span>
+            <div class="text-muted">Reason: {{ z.closure_reason }}</div>
+            {% else %}
+            <span class="badge bg-success rounded-pill ms-1">OPEN</span>
+            {% endif %}
+          </div>
+          {% if z.is_closed %}
+          <form method="post" action="{% url 'library:zone_closure' %}">
+            {% csrf_token %}
+            <input type="hidden" name="zone_id" value="{{ z.id }}">
+            <input type="hidden" name="action" value="reopen">
+            <button class="btn btn-sm btn-success">Reopen Zone</button>
+          </form>
+          {% else %}
+          <form method="post" action="{% url 'library:zone_closure' %}" class="d-flex flex-wrap gap-1 align-items-center">
+            {% csrf_token %}
+            <input type="hidden" name="zone_id" value="{{ z.id }}">
+            <input type="hidden" name="action" value="close">
+            <input name="reason" class="form-control form-control-sm" placeholder="Closure reason" style="width:145px;" required>
+            <div class="form-check m-0" title="Cancel conflicting active reservations">
+              <input class="form-check-input" type="checkbox" name="cancel_conflicts" id="zc_{{ z.id }}">
+              <label class="form-check-label" for="zc_{{ z.id }}">Resolve</label>
+            </div>
+            <button class="btn btn-sm btn-outline-danger">Close</button>
+          </form>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  {% if user.role == 'LIBRARY_SUPERVISOR' %}
+  <!-- Library Supervisor Audited Override (FR-LIB-21 / BR-LIB-12) -->
+  <div class="col-12">
+    <div class="card border-0 shadow-sm border-start border-4 border-primary">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <span class="fw-bold"><i class="bi bi-shield-exclamation me-1 text-primary"></i>Supervisor Audited Override Reservation (FR-LIB-21 / BR-LIB-12)</span>
+        <span class="badge badge-role">Supervisor Exclusive · Logged to AuditEvent</span>
+      </div>
+      <div class="card-body">
+        <form method="post" action="{% url 'library:supervisor_override' %}" class="row g-2 align-items-end">
+          {% csrf_token %}
+          <input type="hidden" name="operational_date" value="{{ selected_date|date:'Y-m-d' }}">
+          <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1">Student</label>
+            <select name="student_id" class="form-select form-select-sm" required>
+              {% for st_u in all_students %}
+              <option value="{{ st_u.id }}">{{ st_u.institutional_id }} — {{ st_u.first_name|default:st_u.username }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-semibold mb-1">Seat</label>
+            <select name="seat_id" class="form-select form-select-sm" required>
+              {% for st in seats %}
+              <option value="{{ st.id }}">{{ st.seat_code }} ({{ st.zone.name }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1">Sessions ({{ selected_date }})</label>
+            <div class="d-flex flex-wrap gap-2">
+              {% for s in sessions %}
+              <div class="form-check m-0 small">
+                <input class="form-check-input" type="checkbox" name="session_ids" value="{{ s.id }}" id="ovr_s_{{ s.id }}">
+                <label class="form-check-label" for="ovr_s_{{ s.id }}">S{{ s.slot_order }}</label>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1">Mandatory Override Justification</label>
+            <input name="override_reason" class="form-control form-control-sm" placeholder="Documented academic/exam justification" required>
+          </div>
+          <div class="col-md-1">
+            <button class="btn btn-sm btn-indigo w-100">Override</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

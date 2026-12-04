@@ -5,6 +5,8 @@ app_name = "library"
 
 urlpatterns = [
     path("", views.index_view, name="index"),
+    path("my-bookings/", views.my_bookings_view, name="my_bookings"),
+    path("operations/", views.operations_view, name="operations"),
     path("book/individual/", views.book_individual_view, name="book_individual"),
     path("book/group/", views.book_group_view, name="book_group"),
     path("invite/<uuid:reservation_id>/respond/", views.respond_invite_view, name="respond_invite"),
