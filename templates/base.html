@@ -12,10 +12,10 @@
   <style>
     :root {
       --sidebar-width: 268px;
-      --canvas-bg: #f3f5fb;
+      --canvas-bg: #e7edf5;
       --glass-border: rgba(255, 255, 255, 0.14);
       --ch-primary: #4f46e5;
-      --ch-primary-soft: #eef2ff;
+      --ch-primary-soft: #e6ebfa;
       --ch-font-display: 'Plus Jakarta Sans', sans-serif;
     }
 
@@ -60,6 +60,14 @@
     h1, h2, h3, h4, h5, h6, .brand-title {
       font-family: 'Plus Jakarta Sans', sans-serif;
     }
+    h3.fw-bold {
+      font-size: 1.55rem;
+      letter-spacing: -0.02em;
+    }
+    h4.fw-bold {
+      font-size: 1.38rem;
+      letter-spacing: -0.015em;
+    }
 
     /* Rock-solid Flexbox shell (prevents right-side horizontal overflow) */
     .app-shell {
@@ -85,14 +93,14 @@
       box-shadow: none;
       overflow: hidden;
       z-index: 1050;
-      transform: translateX(calc(-100% - 24px));
-      transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.26s ease;
+      transform: translate3d(calc(-100% - 12px), 0, 0);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform;
     }
 
     .glass-sidebar.open {
-      transform: translateX(0);
-      box-shadow: 12px 0 36px rgba(15, 23, 42, 0.32);
+      transform: translate3d(0, 0, 0);
+      box-shadow: 10px 0 30px rgba(15, 23, 42, 0.28);
     }
 
     .sidebar-orb {
@@ -182,9 +190,9 @@
       padding: 11px 14px;
       border-radius: 9px;
       text-decoration: none;
-      color: rgba(241, 245, 249, 0.88);
-      font-size: 0.9rem;
-      font-weight: 500;
+      color: rgba(241, 245, 249, 0.92);
+      font-size: 0.96rem;
+      font-weight: 600;
       background: transparent;
       border: none;
       transition: background 0.18s ease, color 0.18s ease, padding-left 0.18s ease;
@@ -349,12 +357,12 @@
       position: sticky;
       top: 0;
       z-index: 1020;
-      background: #ffffff;
+      background: #eff3f9;
       color: #0f172a;
       font-size: 0.8rem;
       padding: 6px 16px;
       min-height: 50px;
-      border-bottom: 1px solid #e2e8f0;
+      border-bottom: 1px solid #d5dfec;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -509,26 +517,31 @@
       margin: 0 auto;
     }
 
-    /* Modern shared card defaults for child templates */
+    /* Modern shared card defaults for child templates (soft eye-friendly tint) */
     .card {
+      background-color: #f8fafd;
       border-radius: 16px;
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+      border: 1px solid #d7e0ec;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
+    .card-header,
+    .card-header.bg-white {
+      background-color: #f0f4fa !important;
+      border-bottom: 1px solid #dce4ef;
+    }
 
-    /* Overlay drawer backdrop (all screen sizes) */
+    /* Overlay drawer backdrop (GPU-friendly, zero blur lag) */
     .sidebar-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.48);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      background: rgba(15, 23, 42, 0.32);
       z-index: 1040;
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      transition: opacity 0.24s ease, visibility 0.24s ease;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+      will-change: opacity;
     }
 
     .sidebar-backdrop.show {
@@ -732,26 +745,39 @@
                 </form>
                 {% endif %}
               </div>
-              <div style="max-height:280px;overflow-y:auto;">
+              <div style="max-height:320px;overflow-y:auto;">
                 {% for n in recent_notifications %}
                 <div class="px-3 py-2 border-bottom small {% if not n.is_read %}bg-primary-subtle{% endif %}">
-                  <div class="d-flex justify-content-between align-items-start gap-2">
-                    <div class="fw-semibold text-dark">{{ n.title }}</div>
-                    <span class="badge bg-secondary-subtle text-secondary-emphasis rounded-pill">{{ n.module }}</span>
+                  <div class="d-flex align-items-center gap-1 mb-1 flex-wrap">
+                    <span class="badge bg-dark rounded-pill" style="font-size:0.65rem;">{{ n.module|upper }}</span>
+                    {% if not n.is_read %}<span class="badge bg-danger rounded-pill" style="font-size:0.65rem;">NEW</span>{% endif %}
+                    <strong class="text-dark">{{ n.title }}</strong>
                   </div>
-                  <div class="text-muted mt-1" style="font-size:0.76rem;">{{ n.message }}</div>
-                  <div class="d-flex justify-content-between align-items-center mt-1">
-                    <span class="text-muted" style="font-size:0.7rem;">{{ n.created_at|date:"M d, H:i" }}</span>
-                    <form method="post" action="{% url 'accounts:mark_notification_read' n.id %}">
-                      {% csrf_token %}
-                      <button type="submit" class="btn btn-link btn-sm p-0 text-decoration-none" style="font-size:0.74rem;">
-                        {% if n.link_url %}Open{% elif not n.is_read %}Mark read{% else %}Viewed{% endif %}
-                      </button>
-                    </form>
+                  <div class="text-muted" style="font-size:0.76rem;">{{ n.message }}</div>
+                  <div class="d-flex justify-content-between align-items-center mt-2">
+                    <span class="text-secondary" style="font-size:0.7rem;"><i class="bi bi-clock me-1"></i>{{ n.created_at|date:"Y-m-d H:i" }}</span>
+                    <div class="d-flex gap-1">
+                      {% if n.link_url %}
+                      <form method="post" action="{% url 'accounts:mark_notification_read' n.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ n.link_url }}">
+                        <button type="submit" class="btn btn-outline-primary py-0 px-2" style="font-size:0.72rem;">Open</button>
+                      </form>
+                      {% endif %}
+                      {% if not n.is_read %}
+                      <form method="post" action="{% url 'accounts:mark_notification_read' n.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-secondary py-0 px-2" style="font-size:0.72rem;">Mark Read</button>
+                      </form>
+                      {% endif %}
+                    </div>
                   </div>
                 </div>
                 {% empty %}
-                <div class="p-3 text-center text-muted small">No notifications yet.</div>
+                <div class="p-4 text-center text-muted small">
+                  <i class="bi bi-check-circle text-success fs-4 d-block mb-1"></i>
+                  <span class="fw-semibold text-dark">You are all caught up!</span>
+                </div>
                 {% endfor %}
               </div>
               <div class="bg-light text-center py-2">
