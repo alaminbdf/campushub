@@ -248,6 +248,50 @@
       color: #ffffff;
     }
 
+    /* DIU-Style Expandable Sidebar Submenu */
+    .glass-nav-toggle {
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+    }
+    .glass-nav-toggle[aria-expanded="true"]::after {
+      transform: rotate(90deg);
+      opacity: 0.95;
+    }
+    .nav-submenu {
+      list-style: none;
+      padding: 4px 0 4px 20px;
+      margin: 2px 0 4px 18px;
+      border-left: 1px solid rgba(255, 255, 255, 0.14);
+      display: none;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .nav-submenu.open {
+      display: flex;
+    }
+    .nav-sublink {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 500;
+      color: rgba(203, 213, 225, 0.86);
+      text-decoration: none;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .nav-sublink:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+    .nav-sublink.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
     /* Bottom Glassy Profile Card */
     .sidebar-user-card {
       margin-top: 14px;
@@ -520,7 +564,40 @@
               <span>Dashboard</span>
             </a>
           </li>
-          {% if user.role in 'STUDENT,LIBRARY_STAFF,LIBRARY_SUPERVISOR,MANAGEMENT_OFFICER,SYSTEM_ADMIN' %}
+          {% if user.role in 'STUDENT,LIBRARY_STAFF,LIBRARY_SUPERVISOR' %}
+          <li>
+            <button
+              type="button"
+              class="glass-nav-link glass-nav-toggle {% if request.resolver_match.app_name == 'library' %}active{% endif %}"
+              aria-expanded="{% if request.resolver_match.app_name == 'library' %}true{% else %}false{% endif %}"
+              onclick="toggleNavSubmenu(this, 'libSubmenu')"
+            >
+              <span class="nav-icon-badge"><i class="bi bi-book-half"></i></span>
+              <span>Library</span>
+            </button>
+            <ul class="nav-submenu {% if request.resolver_match.app_name == 'library' %}open{% endif %}" id="libSubmenu">
+              <li>
+                <a class="nav-sublink {% if request.resolver_match.app_name == 'library' and request.resolver_match.url_name == 'index' %}active{% endif %}" href="{% url 'library:index' %}">
+                  <i class="bi bi-box"></i><span>3D Seat Studio</span>
+                </a>
+              </li>
+              {% if user.role == 'STUDENT' %}
+              <li>
+                <a class="nav-sublink {% if request.resolver_match.url_name == 'my_bookings' %}active{% endif %}" href="{% url 'library:my_bookings' %}">
+                  <i class="bi bi-calendar2-check"></i><span>My Bookings &amp; Invites</span>
+                </a>
+              </li>
+              {% endif %}
+              {% if user.role in 'LIBRARY_STAFF,LIBRARY_SUPERVISOR' %}
+              <li>
+                <a class="nav-sublink {% if request.resolver_match.url_name == 'operations' %}active{% endif %}" href="{% url 'library:operations' %}">
+                  <i class="bi bi-sliders"></i><span>Operations Console</span>
+                </a>
+              </li>
+              {% endif %}
+            </ul>
+          </li>
+          {% elif user.role in 'MANAGEMENT_OFFICER,SYSTEM_ADMIN' %}
           <li>
             <a class="glass-nav-link mod-library {% if request.resolver_match.app_name == 'library' %}active{% endif %}" href="{% url 'library:index' %}">
               <span class="nav-icon-badge"><i class="bi bi-book-half"></i></span>
@@ -713,6 +790,13 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     let sidebarCloseTimer = null;
+
+    function toggleNavSubmenu(btnEl, submenuId) {
+      const sub = document.getElementById(submenuId);
+      if (!sub) return;
+      const isOpen = sub.classList.toggle('open');
+      btnEl.setAttribute('aria-expanded', String(isOpen));
+    }
 
     function toggleSidebar(forceOpen, useBackdrop = false) {
       const sidebar = document.getElementById('glassSidebar');
