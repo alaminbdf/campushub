@@ -76,31 +76,38 @@
       width: 100%;
     }
 
-    /* ================= CLICK SLIDE-OUT SIDEBAR ================= */
+    /* ================= FLOATING AURORA SMOKED GLASS SIDEBAR ================= */
     .glass-sidebar {
       position: fixed;
-      top: 0;
-      left: 0;
-      height: 100vh;
+      top: 14px;
+      bottom: 14px;
+      left: 14px;
+      height: calc(100vh - 28px);
       width: var(--sidebar-width);
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
       padding: 20px 14px;
+      border-radius: 22px;
       color: #f8fafc;
-      background: linear-gradient(180deg, #0f1c35 0%, #0d182e 100%);
-      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(20, 184, 166, 0.24), transparent 52%),
+        radial-gradient(circle at 90% 88%, rgba(99, 102, 241, 0.22), transparent 52%),
+        rgba(15, 23, 42, 0.76);
+      backdrop-filter: blur(22px) saturate(145%);
+      -webkit-backdrop-filter: blur(22px) saturate(145%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       box-shadow: none;
       overflow: hidden;
       z-index: 1050;
-      transform: translate3d(calc(-100% - 12px), 0, 0);
+      transform: translate3d(calc(-100% - 28px), 0, 0);
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform;
     }
 
     .glass-sidebar.open {
       transform: translate3d(0, 0, 0);
-      box-shadow: 10px 0 30px rgba(15, 23, 42, 0.28);
+      box-shadow: 0 22px 48px rgba(15, 23, 42, 0.38);
     }
 
     .sidebar-orb {
@@ -457,10 +464,9 @@
     }
 
     body.sidebar-open .mobile-menu-btn {
-      transform: translateX(calc(var(--sidebar-width) - 8px));
-      background: #ffffff;
-      border-color: #cbd5e1;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.18);
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.9);
     }
 
     .mobile-menu-btn:hover {
@@ -475,7 +481,12 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 0 12px;
+      padding: 0 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .topbar-center::-webkit-scrollbar {
+      display: none;
     }
 
     .mobile-menu-btn:focus-visible {
@@ -531,11 +542,13 @@
       border-bottom: 1px solid #dce4ef;
     }
 
-    /* Overlay drawer backdrop (GPU-friendly, zero blur lag) */
+    /* Overlay drawer backdrop (blurred empty area — click anywhere to close) */
     .sidebar-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.32);
+      background: rgba(15, 23, 42, 0.24);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       z-index: 1040;
       opacity: 0;
       visibility: hidden;
@@ -644,8 +657,8 @@
           {% if user.role in 'STUDENT,LIBRARY_STAFF,LIBRARY_SUPERVISOR,MANAGEMENT_OFFICER,IT_STAFF,SYSTEM_ADMIN' %}
           <li>
             <a class="glass-nav-link mod-forecast {% if request.resolver_match.app_name == 'forecasting' %}active{% endif %}" href="{% url 'forecasting:index' %}">
-              <span class="nav-icon-badge"><i class="bi bi-graph-up-arrow"></i></span>
-              <span>ML Forecast</span>
+              <span class="nav-icon-badge"><i class="bi bi-activity"></i></span>
+              <span>Crowd Pulse</span>
             </a>
           </li>
           {% endif %}
@@ -719,7 +732,7 @@
         <div class="topbar-center">
           {% block topbar_center %}{% endblock %}
         </div>
-        <div class="d-flex align-items-center gap-3">
+        <div class="d-flex align-items-center gap-3 flex-shrink-0">
           {% if user.is_authenticated %}
           <div class="dropdown">
             <button

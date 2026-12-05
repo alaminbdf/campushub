@@ -13,7 +13,7 @@
   </div>
   <div class="d-flex gap-2">
     <a href="{% url 'accounts:ops_backup_export' %}" class="btn btn-sm btn-indigo">
-      <i class="bi bi-download me-1"></i>Export JSON Config Snapshot (OPS-02)
+      <i class="bi bi-download me-1"></i>Export JSON Config Snapshot
     </a>
   </div>
 </div>
@@ -47,7 +47,7 @@
   <div class="col-md-6">
     <div class="card border-0 shadow-sm h-100">
       <div class="card-body">
-        <div class="small text-muted text-uppercase fw-semibold mb-2">Integrity &amp; Readiness Checks (NFR-REL-02)</div>
+        <div class="small text-muted text-uppercase fw-semibold mb-2">Integrity &amp; Readiness Checks</div>
         <div class="row g-2 small">
           {% for chk in integrity_checks %}
           <div class="col-sm-6 d-flex align-items-center gap-2">
@@ -86,7 +86,7 @@
   <!-- Open Incident -->
   <div class="col-lg-5">
     <div class="card border-0 shadow-sm h-100">
-      <div class="card-header bg-white fw-bold"><i class="bi bi-exclamation-octagon-fill me-1 text-danger"></i>Log Technical Incident (OPS-01)</div>
+      <div class="card-header bg-white fw-bold"><i class="bi bi-exclamation-octagon-fill me-1 text-danger"></i>Log Technical Incident</div>
       <div class="card-body">
         <form method="post" action="{% url 'accounts:ops_incident_create' %}">
           {% csrf_token %}

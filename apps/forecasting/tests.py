@@ -148,4 +148,5 @@ class ForecastingSRSTestSuite(TestCase):
         stu_fc_resp = self.client.get(reverse("forecasting:index"))
         self.assertEqual(stu_fc_resp.status_code, 200)
         self.assertContains(stu_fc_resp, "ESTIMATE ONLY")
-        self.assertContains(stu_fc_resp, "Recommended Low-Crowd Study Slots")
+        self.assertContains(stu_fc_resp, "Best Quiet Window")
+        self.assertContains(stu_fc_resp, "Crowd Heatmap")

@@ -3,45 +3,74 @@
 
 {% block extra_css %}
 <style>
-  .portal-tile-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  .hero-service-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     gap: 14px;
+    padding: 18px 20px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #1e293b 0%, #312e81 100%);
+    color: #ffffff !important;
+    text-decoration: none;
+    box-shadow: 0 10px 24px rgba(30, 41, 59, 0.18);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
   }
-  .portal-tile {
+  .hero-service-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px rgba(30, 41, 59, 0.24);
+  }
+  .hero-service-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+  }
+  .hero-open-pill {
+    padding: 5px 13px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .service-dock-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .service-dock-item {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
-    gap: 8px;
-    min-height: 112px;
-    padding: 16px 10px;
-    border-radius: 14px;
-    color: #ffffff !important;
+    gap: 6px;
+    padding: 14px 10px;
+    border-radius: 13px;
+    background: #ffffff;
+    border: 1px solid #d7e0ec;
+    color: #0f172a !important;
     text-decoration: none;
     font-weight: 700;
-    font-size: 0.86rem;
-    line-height: 1.2;
-    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
-    transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    font-size: 0.8rem;
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
   }
-  .portal-tile i {
-    font-size: 1.65rem;
+  .service-dock-item i {
+    font-size: 1.25rem;
+    color: var(--ch-primary);
   }
-  .portal-tile:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.18);
-    filter: brightness(1.05);
+  .service-dock-item:hover {
+    transform: translateY(-2px);
+    border-color: #818cf8;
+    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.1);
   }
-  .tile-navy   { background: #2d2a6e; }
-  .tile-green  { background: #0f8a4b; }
-  .tile-cyan   { background: #00b8e6; }
-  .tile-purple { background: #6b46c1; }
-  .tile-red    { background: #d62839; }
-  .tile-amber  { background: #f5b700; color: #1e293b !important; }
-  .tile-dark   { background: #1e293b; }
-  .tile-teal   { background: #0ea5a4; }
 </style>
 {% endblock %}
 
@@ -342,59 +371,128 @@
         <span>Quick Services</span>
       </div>
       <div class="card-body">
-        <div class="portal-tile-grid">
-          {% if user.role in 'STUDENT,LIBRARY_STAFF,LIBRARY_SUPERVISOR,MANAGEMENT_OFFICER,SYSTEM_ADMIN' %}
-          <a href="{% url 'library:index' %}" class="portal-tile tile-navy">
-            <i class="bi bi-journal-bookmark-fill"></i>
-            <span>Library</span>
+        <!-- Role-Scoped Featured Hero Workspace -->
+        {% if user.role == 'STUDENT' %}
+        <a href="{% url 'library:index' %}" class="hero-service-card">
+          <div class="d-flex align-items-center gap-3">
+            <span class="hero-service-icon"><i class="bi bi-journal-bookmark-fill"></i></span>
+            <div>
+              <div class="text-uppercase opacity-75 fw-semibold" style="font-size:0.68rem;letter-spacing:0.06em;">Primary Workspace</div>
+              <div class="fw-bold fs-6">Library 3D Seat Studio</div>
+            </div>
+          </div>
+          <span class="hero-open-pill">Open →</span>
+        </a>
+        {% elif user.role in 'LIBRARY_STAFF,LIBRARY_SUPERVISOR' %}
+        <a href="{% url 'library:operations' %}" class="hero-service-card">
+          <div class="d-flex align-items-center gap-3">
+            <span class="hero-service-icon"><i class="bi bi-sliders"></i></span>
+            <div>
+              <div class="text-uppercase opacity-75 fw-semibold" style="font-size:0.68rem;letter-spacing:0.06em;">Primary Workspace</div>
+              <div class="fw-bold fs-6">Library Ops Console</div>
+            </div>
+          </div>
+          <span class="hero-open-pill">Open →</span>
+        </a>
+        {% elif user.role in 'LF_REVIEWER,SECURITY_OFFICER' %}
+        <a href="{% url 'lost_found:index' %}" class="hero-service-card">
+          <div class="d-flex align-items-center gap-3">
+            <span class="hero-service-icon"><i class="bi bi-search-heart-fill"></i></span>
+            <div>
+              <div class="text-uppercase opacity-75 fw-semibold" style="font-size:0.68rem;letter-spacing:0.06em;">Primary Workspace</div>
+              <div class="fw-bold fs-6">Lost &amp; Found Desk</div>
+            </div>
+          </div>
+          <span class="hero-open-pill">Open →</span>
+        </a>
+        {% elif user.role == 'UTILITY_STAFF' %}
+        <a href="{% url 'facilities:index' %}" class="hero-service-card">
+          <div class="d-flex align-items-center gap-3">
+            <span class="hero-service-icon"><i class="bi bi-tools"></i></span>
+            <div>
+              <div class="text-uppercase opacity-75 fw-semibold" style="font-size:0.68rem;letter-spacing:0.06em;">Primary Workspace</div>
+              <div class="fw-bold fs-6">Facility Tickets Queue</div>
+            </div>
+          </div>
+          <span class="hero-open-pill">Open →</span>
+        </a>
+        {% elif user.role == 'IT_STAFF' %}
+        <a href="{% url 'accounts:ops_health' %}" class="hero-service-card">
+          <div class="d-flex align-items-center gap-3">
+            <span class="hero-service-icon"><i class="bi bi-heart-pulse-fill"></i></span>
+            <div>
+              <div class="text-uppercase opacity-75 fw-semibold" style="font-size:0.68rem;letter-spacing:0.06em;">Primary Workspace</div>
+              <div class="fw-bold fs-6">IT Operations &amp; Health</div>
+            </div>
+          </div>
+          <span class="hero-open-pill">Open →</span>
+        </a>
+        {% elif user.role == 'MANAGEMENT_OFFICER' %}
+        <a href="{% url 'forecasting:index' %}" class="hero-service-card">
+          <div class="d-flex align-items-center gap-3">
+            <span class="hero-service-icon"><i class="bi bi-graph-up-arrow"></i></span>
+            <div>
+              <div class="text-uppercase opacity-75 fw-semibold" style="font-size:0.68rem;letter-spacing:0.06em;">Primary Workspace</div>
+              <div class="fw-bold fs-6">Crowd Pulse</div>
+            </div>
+          </div>
+          <span class="hero-open-pill">Open →</span>
+        </a>
+        {% elif user.role == 'SYSTEM_ADMIN' %}
+        <a href="{% url 'accounts:admin_users' %}" class="hero-service-card">
+          <div class="d-flex align-items-center gap-3">
+            <span class="hero-service-icon"><i class="bi bi-shield-lock-fill"></i></span>
+            <div>
+              <div class="text-uppercase opacity-75 fw-semibold" style="font-size:0.68rem;letter-spacing:0.06em;">Primary Workspace</div>
+              <div class="fw-bold fs-6">Admin &amp; Audit Control</div>
+            </div>
+          </div>
+          <span class="hero-open-pill">Open →</span>
+        </a>
+        {% endif %}
+
+        <!-- Compact Role-Scoped Service Dock -->
+        <div class="service-dock-grid">
+          {% if user.role in 'LIBRARY_STAFF,LIBRARY_SUPERVISOR,MANAGEMENT_OFFICER,SYSTEM_ADMIN' %}
+          <a href="{% url 'library:index' %}" class="service-dock-item">
+            <i class="bi bi-box"></i>
+            <span>Seat Studio</span>
           </a>
           {% endif %}
           {% if user.role == 'STUDENT' %}
-          <a href="{% url 'library:my_bookings' %}" class="portal-tile tile-green">
-            <i class="bi bi-calendar2-check-fill"></i>
+          <a href="{% url 'library:my_bookings' %}" class="service-dock-item">
+            <i class="bi bi-calendar2-check-fill" style="color:#059669;"></i>
             <span>My Bookings</span>
           </a>
           {% endif %}
-          {% if user.role in 'LIBRARY_STAFF,LIBRARY_SUPERVISOR' %}
-          <a href="{% url 'library:operations' %}" class="portal-tile tile-green">
-            <i class="bi bi-sliders"></i>
-            <span>Library Ops</span>
-          </a>
-          {% endif %}
-          {% if user.role in 'STUDENT,LF_REVIEWER,SECURITY_OFFICER,MANAGEMENT_OFFICER' %}
-          <a href="{% url 'lost_found:index' %}" class="portal-tile tile-cyan">
-            <i class="bi bi-search-heart-fill"></i>
+          {% if user.role in 'STUDENT,MANAGEMENT_OFFICER' %}
+          <a href="{% url 'lost_found:index' %}" class="service-dock-item">
+            <i class="bi bi-search-heart-fill" style="color:#0284c7;"></i>
             <span>Lost &amp; Found</span>
           </a>
           {% endif %}
-          {% if user.role in 'STUDENT,UTILITY_STAFF,IT_STAFF,MANAGEMENT_OFFICER,SYSTEM_ADMIN' %}
-          <a href="{% url 'facilities:index' %}" class="portal-tile tile-purple">
-            <i class="bi bi-tools"></i>
+          {% if user.role in 'STUDENT,IT_STAFF,MANAGEMENT_OFFICER,SYSTEM_ADMIN' %}
+          <a href="{% url 'facilities:index' %}" class="service-dock-item">
+            <i class="bi bi-tools" style="color:#7c3aed;"></i>
             <span>Facilities</span>
           </a>
           {% endif %}
-          {% if user.role in 'STUDENT,LIBRARY_STAFF,LIBRARY_SUPERVISOR,MANAGEMENT_OFFICER,IT_STAFF,SYSTEM_ADMIN' %}
-          <a href="{% url 'forecasting:index' %}" class="portal-tile tile-teal">
-            <i class="bi bi-graph-up-arrow"></i>
-            <span>ML Forecast</span>
+          {% if user.role in 'STUDENT,LIBRARY_STAFF,LIBRARY_SUPERVISOR,IT_STAFF,SYSTEM_ADMIN' %}
+          <a href="{% url 'forecasting:index' %}" class="service-dock-item">
+            <i class="bi bi-activity" style="color:#0d9488;"></i>
+            <span>Crowd Pulse</span>
           </a>
           {% endif %}
           {% if user.role in 'LIBRARY_SUPERVISOR,SYSTEM_ADMIN' %}
-          <a href="{% url 'accounts:policy_config' %}" class="portal-tile tile-amber">
-            <i class="bi bi-sliders2-vertical"></i>
+          <a href="{% url 'accounts:policy_config' %}" class="service-dock-item">
+            <i class="bi bi-sliders2-vertical" style="color:#d97706;"></i>
             <span>Policies</span>
           </a>
           {% endif %}
-          {% if user.role in 'IT_STAFF,SYSTEM_ADMIN' %}
-          <a href="{% url 'accounts:ops_health' %}" class="portal-tile tile-red">
-            <i class="bi bi-heart-pulse-fill"></i>
-            <span>IT Health</span>
-          </a>
-          {% endif %}
           {% if user.role == 'SYSTEM_ADMIN' %}
-          <a href="{% url 'accounts:admin_users' %}" class="portal-tile tile-dark">
-            <i class="bi bi-shield-lock-fill"></i>
-            <span>Admin &amp; Audit</span>
+          <a href="{% url 'accounts:ops_health' %}" class="service-dock-item">
+            <i class="bi bi-heart-pulse-fill" style="color:#e11d48;"></i>
+            <span>IT Health</span>
           </a>
           {% endif %}
         </div>
@@ -406,7 +504,7 @@
   <div class="col-md-6">
     <div class="card border-0 shadow-sm h-100">
       <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 fw-bold">
-        <span><i class="bi bi-graph-up-arrow me-1" style="color:var(--ch-primary);"></i>ML Demand Forecast</span>
+        <span><i class="bi bi-activity me-1" style="color:#0d9488;"></i>Crowd Pulse</span>
         <div class="d-flex align-items-center gap-2">
           {% if ml_zone_options %}
           <select id="mlDashZoneSelect" class="form-select form-select-sm" style="width:auto;font-size:0.78rem;">
@@ -415,7 +513,7 @@
             {% endfor %}
           </select>
           {% endif %}
-          <a href="{% url 'forecasting:index' %}" class="btn btn-sm btn-indigo py-0">Full Forecast</a>
+          <a href="{% url 'forecasting:index' %}" class="btn btn-sm btn-indigo py-0">Open Pulse</a>
         </div>
       </div>
       <div class="card-body d-flex flex-column justify-content-between gap-2">

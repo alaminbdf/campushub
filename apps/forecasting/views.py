@@ -82,6 +82,47 @@ def index_view(request: HttpRequest) -> HttpResponse:
             key=lambda r: (r["crowd_pct"], r["pred"].target_date, r["pred"].slot_order),
         )[:3]
 
+    # Build Crowd Pulse (A + F): Smart AI Feed + Zone x Session Heatmap Matrix
+    heatmap_date = None
+    heatmap_slots = []
+    heatmap_matrix = []
+    best_quiet_slot = None
+    peak_rush_slot = None
+    if rows:
+        sorted_crowd = sorted(rows, key=lambda r: r["crowd_pct"])
+        best_quiet_slot = sorted_crowd[0]
+        peak_rush_slot = sorted_crowd[-1]
+
+        # Pick active date for the heatmap matrix (selected date filter or first date in rows)
+        heatmap_date = rows[0]["pred"].target_date
+        day_rows = [r for r in rows if r["pred"].target_date == heatmap_date]
+
+        slot_map = {}
+        zone_map = {}
+        for r in day_rows:
+            so = r["pred"].slot_order
+            slot_map[so] = r["pred"].slot_label
+            zname = r["pred"].zone.name
+            pct = r["crowd_pct"]
+            level = "busy" if pct >= 75 else ("moderate" if pct >= 55 else "quiet")
+            level_label = "Busy" if level == "busy" else ("Moderate" if level == "moderate" else "Quiet")
+            zone_map.setdefault(zname, {})[so] = {
+                "pct": pct,
+                "level": level,
+                "level_label": level_label,
+                "live_available": r["live_available"],
+                "capacity": r["pred"].configured_capacity,
+                "date_str": r["pred"].target_date.strftime("%Y-%m-%d"),
+            }
+        heatmap_slots = [{"order": k, "label": slot_map[k]} for k in sorted(slot_map.keys())]
+        for zname, cells_by_slot in zone_map.items():
+            heatmap_matrix.append(
+                {
+                    "zone_name": zname,
+                    "cells": [cells_by_slot.get(s["order"]) for s in heatmap_slots],
+                }
+            )
+
     can_trigger = request.user.role in {
         OperationalRole.LIBRARY_SUPERVISOR,
         OperationalRole.MANAGEMENT_OFFICER,
@@ -96,6 +137,11 @@ def index_view(request: HttpRequest) -> HttpResponse:
         "date_filter": date_filter,
         "rows": rows,
         "recommended_slots": recommended_slots,
+        "heatmap_date": heatmap_date,
+        "heatmap_slots": heatmap_slots,
+        "heatmap_matrix": heatmap_matrix,
+        "best_quiet_slot": best_quiet_slot,
+        "peak_rush_slot": peak_rush_slot,
         "can_trigger": can_trigger,
         "chart_labels_json": json.dumps(labels),
         "chart_predicted_json": json.dumps(predicted_vals),

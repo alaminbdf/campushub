@@ -26,7 +26,7 @@
 <div class="card border-0 shadow-sm mb-4">
   <div class="card-body py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
     <div class="small">
-      <strong><i class="bi bi-hourglass-split text-danger me-1"></i>No-Show Policy Sweep (FR-LIB-17..18 / LIB-11):</strong>
+      <strong><i class="bi bi-hourglass-split text-danger me-1"></i>No-Show Policy Sweep:</strong>
       <span class="text-muted">Check-in grace: {{ policy.checkin_grace_minutes }} min · Allocations with active Hold Exception are protected.</span>
     </div>
     <div class="d-flex flex-wrap gap-2">
@@ -49,7 +49,7 @@
 <!-- Daily Roster & Check-In / Hold Controls (FR-LIB-19, LIB-11 Alt 1.b) -->
 <div class="card border-0 shadow-sm mb-4">
   <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
-    <span class="fw-bold"><i class="bi bi-people-fill me-1 text-primary"></i>Daily Schedule &amp; Attendee Roster (FR-LIB-19)</span>
+    <span class="fw-bold"><i class="bi bi-people-fill me-1 text-primary"></i>Daily Schedule &amp; Attendee Roster</span>
     <form method="get" class="d-flex gap-2 align-items-center">
       <input type="hidden" name="date" value="{{ selected_date|date:'Y-m-d' }}">
       <select name="zone_id" class="form-select form-select-sm" style="width:170px;">
@@ -76,7 +76,7 @@
             <th>Seat &amp; Zone</th>
             <th>Attendee</th>
             <th>Status</th>
-            <th>Hold Exception (LIB-11)</th>
+            <th>Hold Exception</th>
             <th class="pe-3">Desk Actions</th>
           </tr>
         </thead>
@@ -136,10 +136,10 @@
 </div>
 
 <div class="row g-4">
-  <!-- Temporary Seat Closure & Reopen (FR-LIB-20, LIB-08) -->
+  <!-- Temporary Seat Closure & Reopen -->
   <div class="col-lg-6">
     <div class="card border-0 shadow-sm h-100">
-      <div class="card-header bg-white fw-bold"><i class="bi bi-slash-circle-fill me-1 text-danger"></i>Temporary Seat Closure &amp; Reopen (LIB-08)</div>
+      <div class="card-header bg-white fw-bold"><i class="bi bi-slash-circle-fill me-1 text-danger"></i>Temporary Seat Closure &amp; Reopen</div>
       <div class="card-body">
         <form method="post" action="{% url 'library:close_seat' %}" class="row g-2 mb-3">
           {% csrf_token %}
@@ -232,11 +232,11 @@
   </div>
 
   {% if user.role == 'LIBRARY_SUPERVISOR' %}
-  <!-- Library Supervisor Audited Override (FR-LIB-21 / BR-LIB-12) -->
+  <!-- Library Supervisor Audited Override -->
   <div class="col-12">
     <div class="card border-0 shadow-sm border-start border-4 border-primary">
       <div class="card-header bg-white d-flex justify-content-between align-items-center">
-        <span class="fw-bold"><i class="bi bi-shield-exclamation me-1 text-primary"></i>Supervisor Audited Override Reservation (FR-LIB-21 / BR-LIB-12)</span>
+        <span class="fw-bold"><i class="bi bi-shield-exclamation me-1 text-primary"></i>Supervisor Audited Override Reservation</span>
         <span class="badge badge-role">Supervisor Exclusive · Logged to AuditEvent</span>
       </div>
       <div class="card-body">
