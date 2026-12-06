@@ -77,9 +77,14 @@ def login_view(request: HttpRequest) -> HttpResponse:
     if request.user.is_authenticated:
         return redirect("dashboards:home")
 
+    login_portal = (request.POST.get("login_portal") or request.GET.get("portal") or "student").strip().lower()
+    if login_portal not in {"student", "employee"}:
+        login_portal = "student"
+
     if request.method == "POST":
         identifier = request.POST.get("username", "").strip()
         password = request.POST.get("password", "")
+        submitted_portal = (request.POST.get("login_portal") or "").strip().lower()
 
         matched_user = User.objects.filter(
             Q(institutional_id__iexact=identifier) | Q(username__iexact=identifier)
@@ -88,6 +93,15 @@ def login_view(request: HttpRequest) -> HttpResponse:
 
         user = authenticate(request, username=login_username, password=password)
         if user is not None and user.is_active:
+            if (submitted_portal == "student" and user.role != OperationalRole.STUDENT) or (
+                submitted_portal == "employee" and user.role == OperationalRole.STUDENT
+            ):
+                messages.error(
+                    request,
+                    "Invalid credentials or portal mismatch. Please check your selected login tab and try again.",
+                )
+                return render(request, "accounts/login.html", {"login_portal": login_portal})
+
             login(request, user)
             log_audit(
                 actor=user,
@@ -99,7 +113,7 @@ def login_view(request: HttpRequest) -> HttpResponse:
             return redirect("dashboards:home")
         messages.error(request, "Invalid credentials or account not yet verified.")
 
-    return render(request, "accounts/login.html")
+    return render(request, "accounts/login.html", {"login_portal": login_portal})
 
 
 def register_view(request: HttpRequest) -> HttpResponse:

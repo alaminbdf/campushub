@@ -690,16 +690,17 @@
 
         <div class="sidebar-user-card">
           <div class="d-flex align-items-center gap-2">
-            <div class="user-avatar">{{ user.institutional_id|first|upper }}</div>
+            {% with display_name=user.get_full_name|default:user.first_name|default:user.username %}
+            <div class="user-avatar">{{ display_name|first|upper }}</div>
             <div class="min-w-0">
-              <div class="small fw-bold text-truncate">{{ user.institutional_id }}</div>
-              <span class="role-glass-pill">{{ user.get_role_display }}</span>
+              <div class="small fw-bold text-truncate">{{ display_name }}</div>
             </div>
+            {% endwith %}
           </div>
           <form method="post" action="{% url 'accounts:logout' %}">
             {% csrf_token %}
             <button type="submit" class="btn btn-glass-signout">
-              <i class="bi bi-box-arrow-right me-1"></i>Sign Out
+              <i class="bi bi-box-arrow-right me-1"></i>Log Out
             </button>
           </form>
         </div>

@@ -33,17 +33,17 @@ from apps.lost_found.models import (
 
 
 DEMO_USERS = [
-    ("student1", "STU-2026-001", "Alamin (Student)", OperationalRole.STUDENT),
-    ("student2", "STU-2026-002", "Nadia (Student)", OperationalRole.STUDENT),
-    ("student3", "STU-2026-003", "Rafiq (Student)", OperationalRole.STUDENT),
-    ("libstaff", "LIB-STAFF-01", "Karim (Library Staff)", OperationalRole.LIBRARY_STAFF),
-    ("libsuper", "LIB-SUP-01", "Farhana (Library Supervisor)", OperationalRole.LIBRARY_SUPERVISOR),
-    ("lfreviewer", "LF-REV-01", "Tarek (L&F Reviewer)", OperationalRole.LF_REVIEWER),
-    ("security", "SEC-OFF-01", "Major Hasan (Security Officer)", OperationalRole.SECURITY_OFFICER),
-    ("itstaff", "IT-STAFF-01", "Sajib (IT Staff)", OperationalRole.IT_STAFF),
-    ("utility", "UT-STAFF-01", "Mizan (Utility Staff)", OperationalRole.UTILITY_STAFF),
-    ("manager", "MGT-OFF-01", "Dr. Rahman (Management Officer)", OperationalRole.MANAGEMENT_OFFICER),
-    ("sysadmin", "ADM-SYS-01", "System Administrator", OperationalRole.SYSTEM_ADMIN),
+    ("student1", "STU-2026-001", "Alamin", OperationalRole.STUDENT),
+    ("student2", "STU-2026-002", "Nadia", OperationalRole.STUDENT),
+    ("student3", "STU-2026-003", "Rafiq", OperationalRole.STUDENT),
+    ("libstaff", "LIB-STAFF-01", "Karim", OperationalRole.LIBRARY_STAFF),
+    ("libsuper", "LIB-SUP-01", "Farhana", OperationalRole.LIBRARY_SUPERVISOR),
+    ("lfreviewer", "LF-REV-01", "Tarek", OperationalRole.LF_REVIEWER),
+    ("security", "SEC-OFF-01", "Major Hasan", OperationalRole.SECURITY_OFFICER),
+    ("itstaff", "IT-STAFF-01", "Sajib", OperationalRole.IT_STAFF),
+    ("utility", "UT-STAFF-01", "Mizan", OperationalRole.UTILITY_STAFF),
+    ("manager", "MGT-OFF-01", "Dr. Rahman", OperationalRole.MANAGEMENT_OFFICER),
+    ("sysadmin", "ADM-SYS-01", "Admin", OperationalRole.SYSTEM_ADMIN),
 ]
 
 SESSIONS_TEMPLATE = [
@@ -75,9 +75,16 @@ class Command(BaseCommand):
             if created:
                 user.set_password("CampusHub@2026")
                 user.save()
-            elif not user.email_verified:
-                user.email_verified = True
-                user.save(update_fields=["email_verified"])
+            else:
+                updates = []
+                if not user.email_verified:
+                    user.email_verified = True
+                    updates.append("email_verified")
+                if user.first_name != full_name:
+                    user.first_name = full_name
+                    updates.append("first_name")
+                if updates:
+                    user.save(update_fields=updates)
             users[username] = user
 
         BookingPolicy.get_active()
