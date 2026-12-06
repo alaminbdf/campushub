@@ -276,6 +276,34 @@ class LibrarySRSTestSuite(TestCase):
             4,
         )
 
+        # Exceeding 3 invitees (5 total attendees/seats) MUST be rejected
+        stu_d = User.objects.create_user(
+            username="stu_d", institutional_id="104-11-104", email="stud@diu.edu.bd",
+            password="Password#2026", role=OperationalRole.STUDENT, email_verified=True,
+        )
+        stu_e = User.objects.create_user(
+            username="stu_e", institutional_id="105-11-105", email="stue@diu.edu.bd",
+            password="Password#2026", role=OperationalRole.STUDENT, email_verified=True,
+        )
+        seat4 = LibrarySeat.objects.create(zone=self.zone, seat_code="Q-104")
+        seat5 = LibrarySeat.objects.create(zone=self.zone, seat_code="Q-105")
+        next_day = self.op_date + timedelta(days=1)
+        nd_s1 = LibrarySession.objects.create(
+            session_date=next_day, slot_order=1, label="Slot 1", start_time=time(9, 0), end_time=time(11, 0)
+        )
+        with self.assertRaises(ValidationError):
+            create_reservation(
+                creator=self.stu_a,
+                operational_date=next_day,
+                items=[
+                    AllocationRequestItem(self.stu_a.id, self.seat1.id, nd_s1.id),
+                    AllocationRequestItem(self.stu_b.id, self.seat2.id, nd_s1.id),
+                    AllocationRequestItem(self.stu_c.id, self.seat3.id, nd_s1.id),
+                    AllocationRequestItem(stu_d.id, seat4.id, nd_s1.id),
+                    AllocationRequestItem(stu_e.id, seat5.id, nd_s1.id),
+                ],
+            )
+
     def test_tc_lib_008_last_seat_contention_and_idempotency_guard(self):
         res_first = create_reservation(
             creator=self.stu_a,
@@ -447,3 +475,56 @@ class LibrarySRSTestSuite(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, "Quiet Zone")
         self.assertContains(resp, "Active Booking Rules")
+
+    def test_strict_two_sessions_per_day_cap_and_library_subpages(self):
+        # Even if allow_multiple_bookings_per_day is enabled, a student still cannot exceed 2 sessions/day
+        # across individual + group bookings combined
+        self.policy.allow_multiple_bookings_per_day = True
+        self.policy.max_consecutive_sessions = 4
+        self.policy.save()
+
+        # Stu A books 1 individual session (s1)
+        create_reservation(
+            creator=self.stu_a,
+            operational_date=self.op_date,
+            items=[AllocationRequestItem(self.stu_a.id, self.seat1.id, self.s1.id)],
+        )
+
+        # Stu B tries to invite Stu A to 2 more sessions (s2 + s3 -> total 3 sessions/day) -> REJECTED
+        with self.assertRaises(ValidationError):
+            create_reservation(
+                creator=self.stu_b,
+                operational_date=self.op_date,
+                items=[
+                    AllocationRequestItem(self.stu_b.id, self.seat2.id, self.s2.id),
+                    AllocationRequestItem(self.stu_a.id, self.seat3.id, self.s2.id),
+                    AllocationRequestItem(self.stu_a.id, self.seat3.id, self.s3.id),
+                ],
+            )
+
+        # Stu C tries to book 3 sessions in a single group invite -> REJECTED
+        with self.assertRaises(ValidationError):
+            create_reservation(
+                creator=self.stu_c,
+                operational_date=self.op_date,
+                items=[
+                    AllocationRequestItem(self.stu_c.id, self.seat2.id, self.s1.id),
+                    AllocationRequestItem(self.stu_c.id, self.seat2.id, self.s2.id),
+                    AllocationRequestItem(self.stu_c.id, self.seat2.id, self.s3.id),
+                    AllocationRequestItem(self.stu_b.id, self.seat3.id, self.s1.id),
+                ],
+            )
+
+        # Dedicated sub-pages RBAC & 200 OK checks
+        self.client.force_login(self.stu_a)
+        self.assertEqual(self.client.get(reverse("library:my_bookings")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("library:operations")).status_code, 403)
+
+        self.client.force_login(self.staff)
+        self.assertEqual(self.client.get(reverse("library:operations")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("library:my_bookings")).status_code, 403)
+
+        self.client.force_login(self.supervisor)
+        ops_sup = self.client.get(reverse("library:operations"))
+        self.assertEqual(ops_sup.status_code, 200)
+        self.assertContains(ops_sup, "Supervisor Audited Override Reservation")

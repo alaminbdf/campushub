@@ -364,12 +364,15 @@ class AdminGovernanceAndSecurityTests(TestCase):
             reverse("accounts:policy_config"),
             reverse("accounts:ops_health"),
             reverse("accounts:ops_backup_export"),
-            reverse("forecasting:index"),
             reverse("dashboards:export_csv", args=["audit-logs"]),
         ]
         for url in protected_get_urls:
             resp = self.client.get(url)
             self.assertEqual(resp.status_code, 403, f"Expected 403 for student on {url}")
+
+        # Student can view ML forecast (200) for study planning, but CANNOT trigger retraining (403)
+        self.assertEqual(self.client.get(reverse("forecasting:index")).status_code, 200)
+        self.assertEqual(self.client.post(reverse("forecasting:generate")).status_code, 403)
 
     def test_admin_account_provisioning_and_last_admin_lockout_guard(self):
         self.client.force_login(self.sysadmin)

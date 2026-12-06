@@ -13,7 +13,6 @@ from django.views.decorators.http import require_POST
 
 from apps.accounts.models import OperationalRole, User
 from apps.accounts.permissions import role_required
-from apps.forecasting.models import ForecastRun
 from apps.library.models import (
     AttendeeSessionAllocation,
     BookingPolicy,
@@ -141,7 +140,7 @@ def index_view(request: HttpRequest) -> HttpResponse:
                 "code": seat.seat_code,
                 "id": seat.id,
                 "title": f"Seat {seat.seat_code}",
-                "sub": f"({seat.zone.name} · Floor {seat.zone.floor_no})",
+                "sub": seat.zone.name,
                 "zone": _zone_slug(seat.zone.name),
                 "zoneName": seat.zone.name,
                 "hasPower": seat.has_power_outlet,
@@ -163,98 +162,37 @@ def index_view(request: HttpRequest) -> HttpResponse:
         for s in sessions
     ]
 
-    # Strictly separated Expected Demand Badges from ML Forecast (BR-ML-01 / H2)
-    latest_forecast = ForecastRun.objects.first()
-    expected_demand_badges = []
-    if latest_forecast:
-        preds = latest_forecast.predictions.select_related("zone").filter(target_date=selected_date)
-        for p in preds:
-            ratio = (
-                round((p.predicted_demand / p.configured_capacity) * 100)
-                if p.configured_capacity
-                else 0
-            )
-            crowd_level = "High" if ratio >= 75 else ("Moderate" if ratio >= 45 else "Low")
-            expected_demand_badges.append(
-                {
-                    "zone_name": p.zone.name,
-                    "slot_label": p.slot_label,
-                    "predicted": p.predicted_demand,
-                    "capacity": p.configured_capacity,
-                    "ratio": ratio,
-                    "crowd_level": crowd_level,
-                }
-            )
-
     user = request.user
-    filter_zone_id = request.GET.get("zone_id", "").strip()
-    filter_session_id = request.GET.get("session_id", "").strip()
+    pending_invites_count = (
+        Reservation.objects.filter(
+            status=Reservation.Status.PENDING_CONSENT,
+            allocations__attendee=user,
+            allocations__consent_status=AttendeeSessionAllocation.ConsentStatus.PENDING,
+        )
+        .distinct()
+        .count()
+        if user.role == OperationalRole.STUDENT
+        else 0
+    )
 
-    if user.role == OperationalRole.STUDENT:
-        my_allocations = (
-            AttendeeSessionAllocation.objects.select_related(
-                "reservation", "seat", "seat__zone", "session", "attendee"
-            )
-            .filter(Q(attendee=user) | Q(reservation__creator=user))
-            .order_by("-created_at")[:30]
-        )
-        my_reservations = (
-            Reservation.objects.select_related("creator")
-            .prefetch_related("allocations__seat__zone", "allocations__session", "allocations__attendee")
-            .filter(Q(creator=user) | Q(allocations__attendee=user))
-            .distinct()
-            .order_by("-created_at")[:15]
-        )
-        pending_invites = (
-            Reservation.objects.select_related("creator")
-            .filter(
-                status=Reservation.Status.PENDING_CONSENT,
-                allocations__attendee=user,
-                allocations__consent_status=AttendeeSessionAllocation.ConsentStatus.PENDING,
-            )
-            .distinct()
-            .prefetch_related("allocations__seat", "allocations__session", "allocations__attendee")
-        )
-        duty_allocations = []
-        active_seat_closures = []
-        all_students = []
-    else:
-        my_allocations = []
-        my_reservations = []
-        pending_invites = []
-        duty_qs = (
-            AttendeeSessionAllocation.objects.select_related(
-                "reservation", "seat", "seat__zone", "session", "attendee"
-            )
-            .filter(session__session_date=selected_date)
-            .order_by("session__slot_order", "seat__seat_code")
-        )
-        if filter_zone_id.isdigit():
-            duty_qs = duty_qs.filter(seat__zone_id=int(filter_zone_id))
-        if filter_session_id.isdigit():
-            duty_qs = duty_qs.filter(session_id=int(filter_session_id))
-        duty_allocations = list(duty_qs)
-        active_seat_closures = list(
-            SeatClosure.objects.select_related("seat__zone", "session", "closed_by").filter(
-                session__session_date=selected_date
-            )
-        )
-        all_students = list(
-            User.objects.filter(role=OperationalRole.STUDENT, is_active=True).order_by(
-                "institutional_id"
-            )
-        )
-
-    other_students = User.objects.filter(
-        role=OperationalRole.STUDENT, is_active=True
-    ).exclude(id=user.id).order_by("institutional_id")
+    other_students = (
+        User.objects.filter(role=OperationalRole.STUDENT, is_active=True)
+        .exclude(id=user.id)
+        .order_by("institutional_id")
+    )
 
     all_dates = sorted(
-        set(LibrarySession.objects.values_list("session_date", flat=True)) | {selected_date}
+        set(
+            LibrarySession.objects.filter(session_date__gte=today).values_list(
+                "session_date", flat=True
+            )
+        )
+        | {selected_date}
     )
 
     context = {
         "selected_date": selected_date,
+        "today_date": today,
         "available_dates": all_dates,
         "sessions": sessions,
         "seats": seats,
@@ -264,20 +202,133 @@ def index_view(request: HttpRequest) -> HttpResponse:
         "availability_rows": availability_rows,
         "seat_payload": seat_payload,
         "timeline_sessions": timeline_sessions,
-        "expected_demand_badges": expected_demand_badges,
-        "latest_forecast": latest_forecast,
-        "my_allocations": my_allocations,
-        "my_reservations": my_reservations,
-        "pending_invites": pending_invites,
-        "duty_allocations": duty_allocations,
-        "active_seat_closures": active_seat_closures,
-        "filter_zone_id": filter_zone_id,
-        "filter_session_id": filter_session_id,
+        "pending_invites_count": pending_invites_count,
         "other_students": other_students,
-        "all_students": all_students,
         "idempotency_token": str(uuid.uuid4()),
     }
     return render(request, "library/index.html", context)
+
+
+@role_required(OperationalRole.STUDENT)
+def my_bookings_view(request: HttpRequest) -> HttpResponse:
+    """Dedicated Student sub-page for Group Invitations, Reservations (Modify/Cancel), and Self Check-In."""
+    expire_stale_group_invites()
+    user = request.user
+    today = timezone.localdate()
+    policy = BookingPolicy.get_active()
+    seats = list(
+        LibrarySeat.objects.select_related("zone")
+        .filter(is_active=True)
+        .order_by("zone__name", "seat_code")
+    )
+
+    pending_invites = list(
+        Reservation.objects.select_related("creator")
+        .filter(
+            status=Reservation.Status.PENDING_CONSENT,
+            allocations__attendee=user,
+            allocations__consent_status=AttendeeSessionAllocation.ConsentStatus.PENDING,
+        )
+        .distinct()
+        .prefetch_related("allocations__seat", "allocations__session", "allocations__attendee")
+    )
+
+    my_reservations = list(
+        Reservation.objects.select_related("creator")
+        .prefetch_related("allocations__seat__zone", "allocations__session", "allocations__attendee")
+        .filter(Q(creator=user) | Q(allocations__attendee=user))
+        .distinct()
+        .order_by("-created_at")[:20]
+    )
+
+    res_dates = {r.operational_date for r in my_reservations}
+    sessions_map: dict[date, list[LibrarySession]] = {}
+    for sess in LibrarySession.objects.filter(session_date__in=res_dates).order_by("slot_order"):
+        sessions_map.setdefault(sess.session_date, []).append(sess)
+    for r in my_reservations:
+        r.date_sessions = sessions_map.get(r.operational_date, [])
+
+    my_allocations = list(
+        AttendeeSessionAllocation.objects.select_related(
+            "reservation", "seat", "seat__zone", "session", "attendee"
+        )
+        .filter(Q(attendee=user) | Q(reservation__creator=user))
+        .order_by("-session__session_date", "session__slot_order")[:35]
+    )
+
+    context = {
+        "today_date": today,
+        "policy": policy,
+        "seats": seats,
+        "pending_invites": pending_invites,
+        "my_reservations": my_reservations,
+        "my_allocations": my_allocations,
+    }
+    return render(request, "library/my_bookings.html", context)
+
+
+@role_required(OperationalRole.LIBRARY_STAFF, OperationalRole.LIBRARY_SUPERVISOR)
+def operations_view(request: HttpRequest) -> HttpResponse:
+    """Dedicated Staff & Supervisor Operations Console sub-page."""
+    expire_stale_group_invites()
+    today = timezone.localdate()
+    date_str = request.GET.get("date")
+    try:
+        selected_date = date.fromisoformat(date_str) if date_str else today
+    except ValueError:
+        selected_date = today
+
+    sessions = list(
+        LibrarySession.objects.filter(session_date=selected_date).order_by("slot_order")
+    )
+    seats = list(
+        LibrarySeat.objects.select_related("zone")
+        .filter(is_active=True)
+        .order_by("zone__name", "seat_code")
+    )
+    zones = list(LibraryZone.objects.all().order_by("floor_no", "name"))
+    policy = BookingPolicy.get_active()
+
+    filter_zone_id = request.GET.get("zone_id", "").strip()
+    filter_session_id = request.GET.get("session_id", "").strip()
+
+    duty_qs = (
+        AttendeeSessionAllocation.objects.select_related(
+            "reservation", "seat", "seat__zone", "session", "attendee"
+        )
+        .filter(session__session_date=selected_date)
+        .order_by("session__slot_order", "seat__seat_code")
+    )
+    if filter_zone_id.isdigit():
+        duty_qs = duty_qs.filter(seat__zone_id=int(filter_zone_id))
+    if filter_session_id.isdigit():
+        duty_qs = duty_qs.filter(session_id=int(filter_session_id))
+
+    active_seat_closures = list(
+        SeatClosure.objects.select_related("seat__zone", "session", "closed_by").filter(
+            session__session_date=selected_date
+        )
+    )
+    all_students = list(
+        User.objects.filter(role=OperationalRole.STUDENT, is_active=True).order_by(
+            "institutional_id"
+        )
+    )
+
+    context = {
+        "selected_date": selected_date,
+        "today_date": today,
+        "sessions": sessions,
+        "seats": seats,
+        "zones": zones,
+        "policy": policy,
+        "duty_allocations": list(duty_qs),
+        "active_seat_closures": active_seat_closures,
+        "filter_zone_id": filter_zone_id,
+        "filter_session_id": filter_session_id,
+        "all_students": all_students,
+    }
+    return render(request, "library/operations.html", context)
 
 
 @require_POST
@@ -338,6 +389,12 @@ def book_group_view(request: HttpRequest) -> HttpResponse:
     seen_invitees: set[uuid.UUID] = {request.user.id}
 
     if row_indices:
+        if len(row_indices) > 3:
+            messages.error(
+                request,
+                "You can invite at most 3 students (maximum 4 seats total including yourself).",
+            )
+            return redirect(f"/library/?date={op_date.isoformat()}")
         for idx in row_indices:
             inst_id = request.POST.get(f"invitee_inst_id_{idx}", "").strip()
             seat_raw = request.POST.get(f"invitee_seat_id_{idx}", "").strip()
@@ -419,7 +476,7 @@ def respond_invite_view(request: HttpRequest, reservation_id: uuid.UUID) -> Http
         )
     except (ValidationError, PermissionDenied) as exc:
         messages.error(request, "; ".join(exc.messages) if hasattr(exc, "messages") else str(exc))
-    return redirect("library:index")
+    return redirect("library:my_bookings")
 
 
 @require_POST
@@ -476,7 +533,9 @@ def modify_reservation_view(request: HttpRequest, reservation_id: uuid.UUID) -> 
         )
     except (ValidationError, PermissionDenied) as exc:
         messages.error(request, "; ".join(exc.messages) if hasattr(exc, "messages") else str(exc))
-    return redirect(f"/library/?date={reservation.operational_date.isoformat()}")
+    if request.user.role == OperationalRole.STUDENT:
+        return redirect("library:my_bookings")
+    return redirect(f"/library/operations/?date={reservation.operational_date.isoformat()}")
 
 
 @require_POST
@@ -492,10 +551,12 @@ def cancel_reservation_view(request: HttpRequest, reservation_id: uuid.UUID) -> 
             reason=reason,
         )
         messages.success(request, "Reservation cancelled and history recorded.")
-        return redirect(f"/library/?date={res.operational_date.isoformat()}")
+        if request.user.role == OperationalRole.STUDENT:
+            return redirect("library:my_bookings")
+        return redirect(f"/library/operations/?date={res.operational_date.isoformat()}")
     except (ValidationError, PermissionDenied) as exc:
         messages.error(request, str(exc))
-    return redirect("library:index")
+    return redirect("library:my_bookings" if request.user.role == OperationalRole.STUDENT else "library:operations")
 
 
 @require_POST
@@ -506,10 +567,12 @@ def checkin_view(request: HttpRequest, allocation_id: uuid.UUID) -> HttpResponse
     try:
         alloc = check_in_allocation(actor=request.user, allocation_id=allocation_id)
         messages.success(request, f"Check-in recorded for Seat {alloc.seat.seat_code}.")
-        return redirect(f"/library/?date={alloc.session.session_date.isoformat()}")
+        if request.user.role == OperationalRole.STUDENT:
+            return redirect("library:my_bookings")
+        return redirect(f"/library/operations/?date={alloc.session.session_date.isoformat()}")
     except (ValidationError, PermissionDenied) as exc:
         messages.error(request, "; ".join(exc.messages) if hasattr(exc, "messages") else str(exc))
-    return redirect("library:index")
+    return redirect("library:my_bookings" if request.user.role == OperationalRole.STUDENT else "library:operations")
 
 
 @require_POST
@@ -520,7 +583,7 @@ def identify_noshows_view(request: HttpRequest) -> HttpResponse:
         request,
         f"Stage 1 complete: {count} overdue unchecked allocation(s) flagged as NO_SHOW.",
     )
-    return redirect("library:index")
+    return redirect("library:operations")
 
 
 @require_POST
@@ -531,7 +594,7 @@ def release_noshows_view(request: HttpRequest) -> HttpResponse:
         request,
         f"No-show sweep complete: {count} expired allocation(s) recorded and released.",
     )
-    return redirect("library:index")
+    return redirect("library:operations")
 
 
 @require_POST
@@ -545,10 +608,10 @@ def toggle_hold_exception_view(request: HttpRequest, allocation_id: uuid.UUID) -
         )
         state_txt = "placed" if alloc.hold_exception else "cleared"
         messages.success(request, f"No-show hold exception {state_txt} for {alloc.seat.seat_code}.")
-        return redirect(f"/library/?date={alloc.session.session_date.isoformat()}")
+        return redirect(f"/library/operations/?date={alloc.session.session_date.isoformat()}")
     except (ValidationError, PermissionDenied) as exc:
         messages.error(request, "; ".join(exc.messages) if hasattr(exc, "messages") else str(exc))
-    return redirect("library:index")
+    return redirect("library:operations")
 
 
 @require_POST
@@ -569,7 +632,7 @@ def close_seat_view(request: HttpRequest) -> HttpResponse:
         messages.warning(request, f"Seat {seat.seat_code} closed for {session.label}.")
     except (ValidationError, PermissionDenied) as exc:
         messages.error(request, "; ".join(exc.messages) if hasattr(exc, "messages") else str(exc))
-    return redirect(f"/library/?date={session.session_date.isoformat()}")
+    return redirect(f"/library/operations/?date={session.session_date.isoformat()}")
 
 
 @require_POST
@@ -578,10 +641,10 @@ def reopen_seat_view(request: HttpRequest, closure_id: int) -> HttpResponse:
     try:
         seat_code, op_date = reopen_seat_closure(actor=request.user, closure_id=closure_id)
         messages.success(request, f"Seat {seat_code} reopened.")
-        return redirect(f"/library/?date={op_date.isoformat()}")
+        return redirect(f"/library/operations/?date={op_date.isoformat()}")
     except (ValidationError, PermissionDenied) as exc:
         messages.error(request, str(exc))
-    return redirect("library:index")
+    return redirect("library:operations")
 
 
 @require_POST
@@ -605,7 +668,7 @@ def toggle_zone_closure_view(request: HttpRequest) -> HttpResponse:
         )
     except (ValidationError, PermissionDenied) as exc:
         messages.error(request, "; ".join(exc.messages) if hasattr(exc, "messages") else str(exc))
-    return redirect("library:index")
+    return redirect("library:operations")
 
 
 @require_POST
@@ -640,4 +703,4 @@ def supervisor_override_view(request: HttpRequest) -> HttpResponse:
         )
     except (ValidationError, PermissionDenied) as exc:
         messages.error(request, "; ".join(exc.messages) if hasattr(exc, "messages") else str(exc))
-    return redirect(f"/library/?date={op_date.isoformat()}")
+    return redirect(f"/library/operations/?date={op_date.isoformat()}")

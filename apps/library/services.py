@@ -27,6 +27,11 @@ class AllocationRequestItem:
     session_id: int
 
 
+MAX_GROUP_INVITEES = 3
+MAX_GROUP_ATTENDEES = 4  # 1 host + up to 3 invitees
+MAX_SESSIONS_PER_STUDENT_PER_DAY = 2  # Strict cap across both Individual and Group bookings
+
+
 def _combine_local(session_date: date, session_time) -> datetime:
     naive = datetime.combine(session_date, session_time)
     if timezone.is_naive(naive):
@@ -117,10 +122,33 @@ def _validate_attendee_limits(
     if len(req_slots) != len(requested_sessions):
         raise ValidationError(f"Duplicate session requested for {attendee.institutional_id}.")
 
-    if len(req_slots) > policy.max_consecutive_sessions:
+    effective_max_sessions = min(
+        policy.max_consecutive_sessions, MAX_SESSIONS_PER_STUDENT_PER_DAY
+    )
+    if len(req_slots) > effective_max_sessions:
         raise ValidationError(
-            f"{attendee.institutional_id} exceeds the maximum of "
-            f"{policy.max_consecutive_sessions} consecutive sessions."
+            f"{attendee.institutional_id} cannot book more than {effective_max_sessions} "
+            f"sessions in a day (applies to both individual and group bookings)."
+        )
+
+    # Enforce cumulative daily 2-session cap across all active/held/used allocations on this date
+    cumulative_day_qs = AttendeeSessionAllocation.objects.filter(
+        attendee=attendee,
+        session__session_date=operational_date,
+        status__in=[
+            AttendeeSessionAllocation.AllocationStatus.PENDING,
+            AttendeeSessionAllocation.AllocationStatus.CONFIRMED,
+            AttendeeSessionAllocation.AllocationStatus.CHECKED_IN,
+            AttendeeSessionAllocation.AllocationStatus.NO_SHOW,
+            AttendeeSessionAllocation.AllocationStatus.RELEASED,
+        ],
+    )
+    if exclude_reservation_id:
+        cumulative_day_qs = cumulative_day_qs.exclude(reservation_id=exclude_reservation_id)
+    if cumulative_day_qs.count() + len(req_slots) > MAX_SESSIONS_PER_STUDENT_PER_DAY:
+        raise ValidationError(
+            f"{attendee.institutional_id} cannot exceed {MAX_SESSIONS_PER_STUDENT_PER_DAY} total sessions "
+            f"on {operational_date} across individual and group bookings."
         )
 
     for prev_slot, next_slot in zip(req_slots, req_slots[1:]):
@@ -165,6 +193,12 @@ def create_reservation(
     attendee_ids = sorted({i.attendee_id for i in items})
     session_ids = sorted({i.session_id for i in items})
     seat_ids = sorted({i.seat_id for i in items})
+    invitee_ids = {uid for uid in attendee_ids if uid != creator.id}
+    if len(invitee_ids) > MAX_GROUP_INVITEES or len(attendee_ids) > MAX_GROUP_ATTENDEES or len(seat_ids) > MAX_GROUP_ATTENDEES:
+        raise ValidationError(
+            f"Group bookings allow at most {MAX_GROUP_INVITEES} invitees "
+            f"({MAX_GROUP_ATTENDEES} total seats including the host)."
+        )
     is_group = len(attendee_ids) > 1 or any(uid != creator.id for uid in attendee_ids)
 
     try:
@@ -536,6 +570,16 @@ def modify_reservation(
             attendee_ids = sorted({i.attendee_id for i in items})
             session_ids = sorted({i.session_id for i in items})
             seat_ids = sorted({i.seat_id for i in items})
+            mod_invitee_ids = {uid for uid in attendee_ids if uid != reservation.creator_id}
+            if (
+                len(mod_invitee_ids) > MAX_GROUP_INVITEES
+                or len(attendee_ids) > MAX_GROUP_ATTENDEES
+                or len(seat_ids) > MAX_GROUP_ATTENDEES
+            ):
+                raise ValidationError(
+                    f"Group bookings allow at most {MAX_GROUP_INVITEES} invitees "
+                    f"({MAX_GROUP_ATTENDEES} total seats including the host)."
+                )
 
             locked_users = {
                 u.id: u

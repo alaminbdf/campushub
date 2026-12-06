@@ -47,19 +47,33 @@ class ForecastingSRSTestSuite(TestCase):
             email_verified=True,
         )
 
-    def test_tc_ml_003_graceful_empty_state_and_student_403_boundary(self):
+    def test_tc_ml_003_graceful_empty_state_and_role_boundaries(self):
         self.assertEqual(ForecastRun.objects.count(), 0)
 
-        # Authorized staff sees clean empty state when no forecast exists yet
+        # Authorized staff & students see clean empty state when no forecast exists yet
         self.client.force_login(self.supervisor)
         empty_resp = self.client.get(reverse("forecasting:index"))
         self.assertEqual(empty_resp.status_code, 200)
         self.assertContains(empty_resp, "No forecast exists yet")
 
-        # Student denied raw /forecasting/ operational page (LIB-09)
+        # Student can view /forecasting/ (200) for study planning (LIB-10), but cannot trigger retraining (403)
         self.client.force_login(self.student)
         stu_resp = self.client.get(reverse("forecasting:index"))
-        self.assertEqual(stu_resp.status_code, 403)
+        self.assertEqual(stu_resp.status_code, 200)
+        self.assertNotContains(stu_resp, "Retrain &amp; Refresh Forecast")
+        self.assertEqual(self.client.post(reverse("forecasting:generate")).status_code, 403)
+
+        # Unrelated role (LF_REVIEWER) is denied /forecasting/ (403)
+        lf_rev = User.objects.create_user(
+            username="fc_lf",
+            institutional_id="LF-REV-88",
+            email="fclf@diu.edu.bd",
+            password="Password#2026",
+            role=OperationalRole.LF_REVIEWER,
+            email_verified=True,
+        )
+        self.client.force_login(lf_rev)
+        self.assertEqual(self.client.get(reverse("forecasting:index")).status_code, 403)
 
     def test_tc_ml_001_and_002_hybrid_anonymized_pipeline_metrics_and_zero_leakage(self):
         today = timezone.localdate()
@@ -129,15 +143,10 @@ class ForecastingSRSTestSuite(TestCase):
         self.assertContains(fc_resp, run.model_version)
         self.assertContains(fc_resp, "ESTIMATE ONLY")
 
-        # Student sees separated ML Estimate badge on /library/
-        LibrarySession.objects.create(
-            session_date=today,
-            slot_order=1,
-            label="Slot 1 (09:00-11:00)",
-            start_time=time(9, 0),
-            end_time=time(11, 0),
-        )
+        # Student also accesses independent /forecasting/ page with study-slot planner & caveat
         self.client.force_login(self.student)
-        lib_resp = self.client.get(reverse("library:index"), {"date": today.isoformat()})
-        self.assertEqual(lib_resp.status_code, 200)
-        self.assertContains(lib_resp, "ML ESTIMATE")
+        stu_fc_resp = self.client.get(reverse("forecasting:index"))
+        self.assertEqual(stu_fc_resp.status_code, 200)
+        self.assertContains(stu_fc_resp, "ESTIMATE ONLY")
+        self.assertContains(stu_fc_resp, "Best Quiet Window")
+        self.assertContains(stu_fc_resp, "Crowd Heatmap")

@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% block title %}My Bookings, Invites & Check-In{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+  <div class="d-flex align-items-center gap-3">
+    <span class="avatar-circle" style="width:44px;height:44px;background:linear-gradient(135deg,#059669,#0d9488);">
+      <i class="bi bi-calendar2-check-fill fs-5"></i>
+    </span>
+    <div>
+      <h4 class="mb-0 fw-bold">My Bookings &amp; Invites</h4>
+    </div>
+  </div>
+  <a href="{% url 'library:index' %}" class="btn btn-sm btn-indigo rounded-pill px-3">
+    <i class="bi bi-box-fill me-1"></i>Back to 3D Seat Studio
+  </a>
+</div>
+
+<!-- Compact Active Booking Rules Summary -->
+<div class="alert alert-light border small d-flex flex-wrap align-items-center justify-content-between gap-2 py-2 mb-3">
+  <div>
+    <strong class="text-primary"><i class="bi bi-shield-check me-1"></i>Active Booking Rules:</strong>
+    <span class="ms-1"><strong>Max 2 sessions/day</strong> per student (Individual + Group combined)</span> ·
+    <span>Max <strong>3 invitees</strong> (4 seats/group)</span> ·
+    <span>Check-in grace: <strong>{{ policy.checkin_grace_minutes }} min</strong></span> ·
+    <span>Invite expiry: <strong>{{ policy.invite_expiry_minutes }} min</strong></span> ·
+    <span>Max cancel/rebook: <strong>{{ policy.max_daily_cancellations }}/day</strong></span>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Pending Group Invitations -->
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white d-flex align-items-center justify-content-between">
+        <span class="fw-bold"><i class="bi bi-envelope-paper-heart-fill me-1 text-warning"></i>Pending Group Invitations</span>
+        <span class="badge bg-{% if pending_invites %}warning text-dark{% else %}secondary{% endif %} rounded-pill">{{ pending_invites|length }}</span>
+      </div>
+      <div class="card-body">
+        {% for inv in pending_invites %}
+        <div class="border rounded-3 p-3 mb-2 small bg-warning-subtle">
+          <div class="d-flex justify-content-between align-items-start mb-1">
+            <strong>Invited by {{ inv.creator.institutional_id }}</strong>
+            <span class="badge bg-dark rounded-pill">{{ inv.operational_date }}</span>
+          </div>
+          {% if inv.invite_expires_at %}
+          <div class="text-danger fw-semibold mb-1">
+            <i class="bi bi-alarm me-1"></i>Consent Deadline: {{ inv.invite_expires_at|date:"Y-m-d H:i" }}
+          </div>
+          {% endif %}
+          <ul class="mb-2 ps-3">
+            {% for al in inv.allocations.all %}
+            <li>{{ al.attendee.institutional_id }} → <strong>{{ al.seat.seat_code }}</strong> ({{ al.session.label }}) [{{ al.get_consent_status_display }}]</li>
+            {% endfor %}
+          </ul>
+          <form method="post" action="{% url 'library:respond_invite' inv.id %}" class="d-flex gap-2">
+            {% csrf_token %}
+            <button name="decision" value="accept" class="btn btn-sm btn-success flex-grow-1"><i class="bi bi-check-lg me-1"></i>Accept Slot</button>
+            <button name="decision" value="decline" class="btn btn-sm btn-outline-danger flex-grow-1"><i class="bi bi-x-lg me-1"></i>Decline</button>
+          </form>
+        </div>
+        {% empty %}
+        <div class="text-muted small py-4 text-center">No pending group invitations awaiting your consent.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- My Reservations — Modify & Cancel -->
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white fw-bold">
+        <i class="bi bi-calendar2-check-fill me-1 text-primary"></i>My Reservations — Modify &amp; Cancel
+      </div>
+      <div class="card-body">
+        {% for res in my_reservations %}
+        <div class="border rounded-3 p-3 mb-2 small">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+            <div>
+              <span class="badge bg-secondary rounded-pill">{{ res.get_booking_type_display }}</span>
+              <strong class="ms-1">Date: {{ res.operational_date }}</strong>
+              <span class="text-muted">(Creator: {{ res.creator.institutional_id }})</span>
+            </div>
+            <span class="badge bg-{% if res.status == 'CONFIRMED' %}success{% elif res.status == 'PENDING_CONSENT' %}warning text-dark{% else %}secondary{% endif %} rounded-pill">
+              {{ res.get_status_display }}
+            </span>
+          </div>
+          <div class="text-muted mb-2">
+            {% for al in res.allocations.all %}
+            <span class="me-2"><i class="bi bi-geo-fill text-primary"></i> {{ al.attendee.institutional_id }}: <strong>{{ al.seat.seat_code }}</strong> · {{ al.session.label }} ({{ al.get_status_display }})</span>
+            {% endfor %}
+          </div>
+
+          {% if res.creator_id == user.id and res.status in 'PENDING_CONSENT,CONFIRMED' %}
+          <div class="d-flex flex-wrap gap-2 align-items-center">
+            <form method="post" action="{% url 'library:cancel' res.id %}" class="d-flex gap-1">
+              {% csrf_token %}
+              <input name="reason" class="form-control form-control-sm" placeholder="Cancel reason" style="width:165px;" required>
+              <button class="btn btn-sm btn-outline-danger">Cancel</button>
+            </form>
+            {% if res.date_sessions %}
+            <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#modRes_{{ res.id }}">
+              <i class="bi bi-pencil-square me-1"></i>Modify Seat/Sessions
+            </button>
+            {% endif %}
+          </div>
+          {% if res.date_sessions %}
+          <div class="collapse mt-2" id="modRes_{{ res.id }}">
+            <form method="post" action="{% url 'library:modify' res.id %}" class="p-2 rounded bg-light border">
+              {% csrf_token %}
+              <div class="row g-2 align-items-end">
+                <div class="col-md-5">
+                  <label class="form-label small fw-semibold mb-1">New Seat (Creator)</label>
+                  <select name="seat_id" class="form-select form-select-sm">
+                    {% for st in seats %}
+                    <option value="{{ st.id }}">{{ st.seat_code }} ({{ st.zone.name }})</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="col-md-5">
+                  <label class="form-label small fw-semibold mb-1">Sessions (Max 2/day)</label>
+                  <div class="d-flex flex-wrap gap-2">
+                    {% for sess in res.date_sessions %}
+                    <div class="form-check m-0">
+                      <input class="form-check-input" type="checkbox" name="session_ids" value="{{ sess.id }}" id="mod_{{ res.id }}_{{ sess.id }}">
+                      <label class="form-check-label" for="mod_{{ res.id }}_{{ sess.id }}">S{{ sess.slot_order }}</label>
+                    </div>
+                    {% endfor %}
+                  </div>
+                </div>
+                <div class="col-md-2">
+                  <button class="btn btn-sm btn-primary w-100">Save</button>
+                </div>
+              </div>
+              {% if res.booking_type == 'GROUP' %}
+              <div class="text-warning-emphasis mt-1" style="font-size:0.72rem;">
+                Note (LIB-05 Alt 1.c): Modifying a group booking requests renewed consent from invitees.
+              </div>
+              {% endif %}
+            </form>
+          </div>
+          {% endif %}
+          {% endif %}
+        </div>
+        {% empty %}
+        <div class="text-muted small py-4 text-center">You have no reservations yet. Open the <a href="{% url 'library:index' %}">3D Seat Studio</a> to book.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- My Session Allocations & Self Check-In -->
+  <div class="col-12">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-bold">
+        <i class="bi bi-qr-code-scan me-1 text-success"></i>My Session Allocations &amp; Self Check-In
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-sm small align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-3">Date</th>
+                <th>Session</th>
+                <th>Seat &amp; Zone</th>
+                <th>Attendee</th>
+                <th>Consent</th>
+                <th>Allocation Status</th>
+                <th class="pe-3">Check-In</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for al in my_allocations %}
+              <tr>
+                <td class="ps-3">{{ al.session.session_date }}</td>
+                <td>{{ al.session.label }}</td>
+                <td><strong>{{ al.seat.seat_code }}</strong> ({{ al.seat.zone.name }})</td>
+                <td>{{ al.attendee.institutional_id }}</td>
+                <td><span class="badge bg-light text-dark border rounded-pill">{{ al.get_consent_status_display }}</span></td>
+                <td>
+                  <span class="badge bg-{% if al.status == 'CHECKED_IN' %}success{% elif al.status == 'CONFIRMED' %}primary{% elif al.status == 'PENDING' %}warning text-dark{% else %}secondary{% endif %} rounded-pill">
+                    {{ al.get_status_display }}
+                  </span>
+                </td>
+                <td class="pe-3">
+                  {% if al.attendee_id == user.id and al.status == 'CONFIRMED' %}
+                  <form method="post" action="{% url 'library:checkin' al.id %}">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-success py-0"><i class="bi bi-check2-circle me-1"></i>Self Check-In</button>
+                  </form>
+                  {% elif al.checked_in_at %}
+                  <span class="text-success"><i class="bi bi-check-all"></i> {{ al.checked_in_at|date:"H:i" }}</span>
+                  {% else %}—{% endif %}
+                </td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="7" class="ps-3 text-muted py-3">No seat allocations recorded yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

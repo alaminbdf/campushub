@@ -206,7 +206,44 @@
     .subtitle {
       font-size: 0.85rem;
       color: var(--text-muted);
-      margin-bottom: 22px;
+      margin-bottom: 16px;
+    }
+
+    .login-role-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 13px;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      margin-bottom: 18px;
+    }
+
+    .login-tab-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .login-tab-btn:hover {
+      color: #ffffff;
+    }
+
+    .login-tab-btn.active {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.9), rgba(14, 165, 233, 0.9));
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.28);
     }
 
     /* Alert messages */
@@ -382,7 +419,19 @@
         </div>
 
         <h2>Welcome Back</h2>
-        <p class="subtitle">Sign in with your Student ID (e.g., 123-12-134) or campus username to access your workspace.</p>
+        <p class="subtitle" id="loginSubtitle">Sign in with your Student ID to access your campus workspace.</p>
+
+        <!-- 2-Part Role Switcher: Student vs. Employee / Staff -->
+        <div class="login-role-tabs" role="tablist" aria-label="Select login portal">
+          <button type="button" class="login-tab-btn active" id="tabStudent" onclick="setLoginPortal('student')">
+            <i class="bi bi-mortarboard-fill"></i>
+            <span>Student</span>
+          </button>
+          <button type="button" class="login-tab-btn" id="tabEmployee" onclick="setLoginPortal('employee')">
+            <i class="bi bi-briefcase-fill"></i>
+            <span>Employee</span>
+          </button>
+        </div>
 
         {% if messages %}
           {% for message in messages %}
@@ -395,10 +444,11 @@
 
         <form method="post" autocomplete="off">
           {% csrf_token %}
+          <input type="hidden" name="login_portal" id="loginPortalInput" value="{{ login_portal|default:'student' }}">
           <div class="field-group">
-            <label class="field-label" for="username">Student ID / Campus Username</label>
+            <label class="field-label" for="username" id="usernameLabel">Student ID / Username</label>
             <div class="input-wrap">
-              <i class="bi bi-person-badge input-icon"></i>
+              <i class="bi bi-person-badge input-icon" id="usernameIcon"></i>
               <input
                 id="username"
                 name="username"
@@ -433,27 +483,74 @@
           </div>
 
           <button type="submit" class="btn-submit">
-            <span>Sign In to Workspace</span>
+            <span id="submitBtnText">Sign In as Student</span>
             <i class="bi bi-arrow-right-short" style="font-size: 1.25rem;"></i>
           </button>
         </form>
 
-        <div style="text-align:center; margin-top:16px; font-size:0.85rem; color:#cbd5e1;">
+        <div id="studentRegisterRow" style="text-align:center; margin-top:16px; font-size:0.85rem; color:#cbd5e1;">
           New student?
           <a href="{% url 'accounts:register' %}" style="color:#38bdf8; font-weight:600; text-decoration:none;">
             Create your account
           </a>
         </div>
-
-        <div class="security-note">
-          <span class="pulse-dot"></span>
-          <span>Server-side 9-role RBAC & immutable audit logging active</span>
+        <div id="employeeNoteRow" style="display:none; text-align:center; margin-top:16px; font-size:0.8rem; color:#94a3b8;">
+          <i class="bi bi-info-circle me-1"></i>Employee accounts are provisioned by System Admin.
         </div>
       </section>
     </div>
   </main>
 
   <script>
+    function dismissLoginAlerts() {
+      document.querySelectorAll(".alert-glass").forEach(el => {
+        el.style.transition = "opacity 0.25s ease, transform 0.25s ease";
+        el.style.opacity = "0";
+        el.style.transform = "translateY(-4px)";
+        setTimeout(() => el.remove(), 260);
+      });
+    }
+
+    function setLoginPortal(mode, keepAlert = false) {
+      if (!keepAlert) dismissLoginAlerts();
+      const isEmp = mode === "employee";
+      const portalInput = document.getElementById("loginPortalInput");
+      if (portalInput) portalInput.value = isEmp ? "employee" : "student";
+      document.getElementById("tabStudent").classList.toggle("active", !isEmp);
+      document.getElementById("tabEmployee").classList.toggle("active", isEmp);
+      document.getElementById("loginSubtitle").textContent = isEmp
+        ? "Sign in with your Employee ID or staff username to access your operational console."
+        : "Sign in with your Student ID to access your campus workspace.";
+      document.getElementById("usernameLabel").textContent = isEmp
+        ? "Employee ID / Staff Username"
+        : "Student ID / Username";
+      document.getElementById("username").placeholder = isEmp
+        ? "e.g., LIB-STAFF-01 or libstaff"
+        : "e.g., 123-12-134 or student1";
+      document.getElementById("usernameIcon").className = isEmp
+        ? "bi bi-briefcase input-icon"
+        : "bi bi-person-badge input-icon";
+      document.getElementById("submitBtnText").textContent = isEmp
+        ? "Sign In as Employee"
+        : "Sign In as Student";
+      document.getElementById("studentRegisterRow").style.display = isEmp ? "none" : "block";
+      document.getElementById("employeeNoteRow").style.display = isEmp ? "block" : "none";
+      document.getElementById("username").focus();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const initialPortal = "{{ login_portal|default:'student' }}";
+      if (initialPortal === "employee") {
+        setLoginPortal("employee", true);
+      }
+      // Auto-dismiss alerts after 4.5s or as soon as user starts typing again
+      if (document.querySelector(".alert-glass")) {
+        setTimeout(dismissLoginAlerts, 4500);
+        document.getElementById("username").addEventListener("input", dismissLoginAlerts, { once: true });
+        document.getElementById("password").addEventListener("input", dismissLoginAlerts, { once: true });
+      }
+    });
+
     const toggleBtn = document.getElementById("togglePass");
     const passInput = document.getElementById("password");
     toggleBtn.addEventListener("click", () => {
