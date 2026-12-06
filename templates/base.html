@@ -236,23 +236,84 @@
     }
 
     .nav-icon-badge {
-      width: 24px;
-      height: 24px;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.05rem;
+      font-size: 1rem;
       flex-shrink: 0;
       color: #e2e8f0;
-      background: transparent !important;
-      border: none !important;
-      box-shadow: none !important;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      transition: all 0.2s ease;
     }
 
     .glass-nav-link:hover .nav-icon-badge,
     .glass-nav-link.active .nav-icon-badge {
       color: #ffffff;
     }
+
+    /* Distinct Per-Module Glass Colors */
+    .mod-dashboard { background: rgba(99, 102, 241, 0.16); border: 1px solid rgba(129, 140, 248, 0.30); }
+    .mod-dashboard .nav-icon-badge { color: #c7d2fe; background: rgba(99, 102, 241, 0.35); border-color: rgba(129, 140, 248, 0.50); }
+    .mod-dashboard:hover { background: rgba(99, 102, 241, 0.28); border-color: rgba(165, 180, 252, 0.55); }
+    .mod-dashboard.active {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.65), rgba(124, 58, 237, 0.48));
+      border-color: rgba(165, 180, 252, 0.80);
+      box-shadow: 0 8px 22px rgba(79, 70, 229, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.3);
+    }
+    .mod-dashboard.active .nav-icon-badge { background: #6366f1; border-color: transparent; }
+
+    .mod-library { background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.30); }
+    .mod-library .nav-icon-badge { color: #a7f3d0; background: rgba(16, 185, 129, 0.35); border-color: rgba(52, 211, 153, 0.50); }
+    .mod-library:hover { background: rgba(16, 185, 129, 0.28); border-color: rgba(110, 231, 183, 0.55); }
+    .mod-library.active {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.62), rgba(13, 148, 136, 0.46));
+      border-color: rgba(110, 231, 183, 0.80);
+      box-shadow: 0 8px 22px rgba(5, 150, 105, 0.40), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+    }
+    .mod-library.active .nav-icon-badge { background: #10b981; border-color: transparent; }
+
+    .mod-lostfound { background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(251, 191, 36, 0.30); }
+    .mod-lostfound .nav-icon-badge { color: #fde68a; background: rgba(245, 158, 11, 0.35); border-color: rgba(251, 191, 36, 0.50); }
+    .mod-lostfound:hover { background: rgba(245, 158, 11, 0.28); border-color: rgba(252, 211, 77, 0.55); }
+    .mod-lostfound.active {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.62), rgba(234, 88, 12, 0.46));
+      border-color: rgba(252, 211, 77, 0.80);
+      box-shadow: 0 8px 22px rgba(217, 119, 6, 0.40), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+    }
+    .mod-lostfound.active .nav-icon-badge { background: #f59e0b; border-color: transparent; }
+
+    .mod-facilities { background: rgba(244, 63, 94, 0.16); border: 1px solid rgba(251, 113, 133, 0.30); }
+    .mod-facilities .nav-icon-badge { color: #fecdd3; background: rgba(244, 63, 94, 0.35); border-color: rgba(251, 113, 133, 0.50); }
+    .mod-facilities:hover { background: rgba(244, 63, 94, 0.28); border-color: rgba(253, 164, 175, 0.55); }
+    .mod-facilities.active {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.62), rgba(219, 39, 119, 0.46));
+      border-color: rgba(253, 164, 175, 0.80);
+      box-shadow: 0 8px 22px rgba(225, 29, 72, 0.40), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+    }
+    .mod-facilities.active .nav-icon-badge { background: #f43f5e; border-color: transparent; }
+
+    .mod-forecast { background: rgba(14, 165, 233, 0.16); border: 1px solid rgba(56, 189, 248, 0.30); }
+    .mod-forecast .nav-icon-badge { color: #bae6fd; background: rgba(14, 165, 233, 0.35); border-color: rgba(56, 189, 248, 0.50); }
+    .mod-forecast:hover { background: rgba(14, 165, 233, 0.28); border-color: rgba(125, 211, 252, 0.55); }
+    .mod-forecast.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.65), rgba(6, 182, 212, 0.48));
+      border-color: rgba(125, 211, 252, 0.80);
+      box-shadow: 0 8px 22px rgba(2, 132, 199, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+    }
+    .mod-forecast.active .nav-icon-badge { background: #0ea5e9; border-color: transparent; }
+
+    .mod-admin { background: rgba(168, 85, 247, 0.16); border: 1px solid rgba(192, 132, 252, 0.30); }
+    .mod-admin .nav-icon-badge { color: #e9d5ff; background: rgba(168, 85, 247, 0.35); border-color: rgba(192, 132, 252, 0.50); }
+    .mod-admin:hover { background: rgba(168, 85, 247, 0.28); border-color: rgba(216, 180, 254, 0.55); }
+    .mod-admin.active {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.65), rgba(124, 58, 237, 0.48));
+      border-color: rgba(216, 180, 254, 0.80);
+      box-shadow: 0 8px 22px rgba(124, 58, 237, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+    }
+    .mod-admin.active .nav-icon-badge { background: #a855f7; border-color: transparent; }
 
     /* DIU-Style Expandable Sidebar Submenu */
     .glass-nav-toggle {
