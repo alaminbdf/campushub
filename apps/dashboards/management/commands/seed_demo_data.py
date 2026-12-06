@@ -24,6 +24,7 @@ from apps.library.models import (
     Reservation,
     SeatClosure,
 )
+from apps.library.seat_catalog import sync_3d_library_seats
 from apps.lost_found.models import (
     LostFoundReport,
     LostFoundTransition,
@@ -90,55 +91,8 @@ class Command(BaseCommand):
         BookingPolicy.get_active()
         SystemPolicy.get_active()
 
-        # Rename legacy zones in-place so existing seat FKs stay intact, all on Floor 1
-        zone_renames = [
-            ("Quiet Study Zone", "Silent Study"),
-            ("Group Study Zone", "General Section"),
-            ("Digital Media & Research Zone", "Newspaper & Periodicals"),
-        ]
-        for old_name, new_name in zone_renames:
-            old_z = LibraryZone.objects.filter(name=old_name).first()
-            if old_z and not LibraryZone.objects.filter(name=new_name).exists():
-                old_z.name = new_name
-                old_z.floor_no = 1
-                old_z.save(update_fields=["name", "floor_no"])
-
-        quiet_zone, _ = LibraryZone.objects.get_or_create(
-            name="Silent Study", defaults={"floor_no": 1}
-        )
-        collab_zone, _ = LibraryZone.objects.get_or_create(
-            name="General Section", defaults={"floor_no": 1}
-        )
-        media_zone, _ = LibraryZone.objects.get_or_create(
-            name="Newspaper & Periodicals", defaults={"floor_no": 1}
-        )
-        bd_zone, _ = LibraryZone.objects.get_or_create(
-            name="Bangladesh Corner", defaults={"floor_no": 1}
-        )
-        LibraryZone.objects.filter(
-            id__in=[quiet_zone.id, collab_zone.id, media_zone.id, bd_zone.id]
-        ).update(floor_no=1)
-
-        for idx in range(1, 7):
-            LibrarySeat.objects.get_or_create(
-                seat_code=f"Q-20{idx}",
-                defaults={"zone": quiet_zone, "has_power_outlet": idx % 2 == 1},
-            )
-        for idx in range(1, 7):
-            LibrarySeat.objects.get_or_create(
-                seat_code=f"G-30{idx}",
-                defaults={"zone": collab_zone, "has_power_outlet": True},
-            )
-        for idx in range(1, 5):
-            LibrarySeat.objects.get_or_create(
-                seat_code=f"M-10{idx}",
-                defaults={"zone": media_zone, "has_power_outlet": True},
-            )
-        for idx in range(1, 5):
-            LibrarySeat.objects.get_or_create(
-                seat_code=f"B-10{idx}",
-                defaults={"zone": bd_zone, "has_power_outlet": True},
-            )
+        # Sync exact 3D library floorplan zones (7 zones) & 318 reservable seats
+        sync_3d_library_seats()
 
         today = timezone.localdate()
         # Seed 3 past days (for hybrid ML blending) + today + next 3 days
@@ -151,14 +105,14 @@ class Command(BaseCommand):
                     defaults={"label": label, "start_time": start_t, "end_time": end_t},
                 )
 
-        # Seed sample historical & active library reservations idempotently
+        # Seed sample historical & active library reservations idempotently on 3D seats
         if not Reservation.objects.filter(idempotency_key="seed-hist-res-1").exists():
             past_date = today - timedelta(days=1)
             past_sess = LibrarySession.objects.filter(
                 session_date=past_date, slot_order=2
             ).first()
-            q201 = LibrarySeat.objects.get(seat_code="Q-201")
-            if past_sess:
+            carrel_seat = LibrarySeat.objects.filter(seat_code="C1-N01").first()
+            if past_sess and carrel_seat:
                 hist_res = Reservation.objects.create(
                     creator=users["student1"],
                     operational_date=past_date,
@@ -169,9 +123,64 @@ class Command(BaseCommand):
                 AttendeeSessionAllocation.objects.create(
                     reservation=hist_res,
                     attendee=users["student1"],
-                    seat=q201,
+                    seat=carrel_seat,
                     session=past_sess,
                     status=AttendeeSessionAllocation.AllocationStatus.CHECKED_IN,
+                )
+
+        # Sample today's live 3D seat states: Your Allocation (student1), Allocated (student2), Waiting (group pending)
+        today_slot1 = LibrarySession.objects.filter(session_date=today, slot_order=1).first()
+        today_slot2 = LibrarySession.objects.filter(session_date=today, slot_order=2).first()
+        if today_slot1 and not Reservation.objects.filter(idempotency_key="seed-today-demo-3d").exists():
+            s_own = LibrarySeat.objects.filter(seat_code="C1-N03").first()
+            s_occ1 = LibrarySeat.objects.filter(seat_code="H-N05").first()
+            s_occ2 = LibrarySeat.objects.filter(seat_code="A-N04").first()
+            if s_own:
+                r_own = Reservation.objects.create(
+                    creator=users["student1"],
+                    operational_date=today,
+                    booking_type=Reservation.BookingType.INDIVIDUAL,
+                    status=Reservation.Status.CONFIRMED,
+                    idempotency_key="seed-today-demo-3d",
+                )
+                AttendeeSessionAllocation.objects.create(
+                    reservation=r_own,
+                    attendee=users["student1"],
+                    seat=s_own,
+                    session=today_slot1,
+                    status=AttendeeSessionAllocation.AllocationStatus.CONFIRMED,
+                )
+            if s_occ1:
+                r_occ = Reservation.objects.create(
+                    creator=users["student2"],
+                    operational_date=today,
+                    booking_type=Reservation.BookingType.INDIVIDUAL,
+                    status=Reservation.Status.CONFIRMED,
+                    idempotency_key="seed-today-demo-occ1",
+                )
+                AttendeeSessionAllocation.objects.create(
+                    reservation=r_occ,
+                    attendee=users["student2"],
+                    seat=s_occ1,
+                    session=today_slot1,
+                    status=AttendeeSessionAllocation.AllocationStatus.CONFIRMED,
+                )
+            if s_occ2 and today_slot2:
+                r_wait = Reservation.objects.create(
+                    creator=users["student3"],
+                    operational_date=today,
+                    booking_type=Reservation.BookingType.GROUP,
+                    status=Reservation.Status.PENDING_CONSENT,
+                    idempotency_key="seed-today-demo-wait1",
+                    invite_expires_at=timezone.now() + timedelta(hours=3),
+                )
+                AttendeeSessionAllocation.objects.create(
+                    reservation=r_wait,
+                    attendee=users["student3"],
+                    seat=s_occ2,
+                    session=today_slot2,
+                    consent_status=AttendeeSessionAllocation.ConsentStatus.NOT_REQUIRED,
+                    status=AttendeeSessionAllocation.AllocationStatus.PENDING,
                 )
 
         # Multi-student pending group invite on tomorrow (STU-2026-001 invites STU-2026-002 & STU-2026-003)
@@ -180,10 +189,10 @@ class Command(BaseCommand):
             tom_slot2 = LibrarySession.objects.filter(
                 session_date=tomorrow, slot_order=2
             ).first()
-            g301 = LibrarySeat.objects.get(seat_code="G-301")
-            g302 = LibrarySeat.objects.get(seat_code="G-302")
-            g303 = LibrarySeat.objects.get(seat_code="G-303")
-            if tom_slot2:
+            g301 = LibrarySeat.objects.filter(seat_code="A-N01").first()
+            g302 = LibrarySeat.objects.filter(seat_code="A-N02").first()
+            g303 = LibrarySeat.objects.filter(seat_code="A-N03").first()
+            if tom_slot2 and g301 and g302 and g303:
                 grp_res = Reservation.objects.create(
                     creator=users["student1"],
                     operational_date=tomorrow,
@@ -215,10 +224,10 @@ class Command(BaseCommand):
 
         # Sample temporary seat closure today
         today_slot4 = LibrarySession.objects.filter(session_date=today, slot_order=4).first()
-        q206 = LibrarySeat.objects.filter(seat_code="Q-206").first()
-        if today_slot4 and q206:
+        closed_seat = LibrarySeat.objects.filter(seat_code="P1-N").first()
+        if today_slot4 and closed_seat:
             SeatClosure.objects.get_or_create(
-                seat=q206,
+                seat=closed_seat,
                 session=today_slot4,
                 defaults={
                     "reason": "Scheduled power-socket inspection",

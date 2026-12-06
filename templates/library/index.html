@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Library Booking Engine{% endblock %}
 
@@ -311,17 +312,185 @@
 
   .iso-viewport {
     position: relative;
-    background: radial-gradient(circle at 50% 45%, #ffffff 0%, #e9eff6 100%);
-    border: 1px solid #dbe4ee;
+    background: radial-gradient(circle at 50% 40%, #f8fbff 0%, #e4ecf6 100%);
+    border: 1px solid #d5e0ec;
     border-radius: 22px;
-    padding: 36px 10px 8px;
-    min-height: 540px;
+    padding: 0;
+    min-height: 460px;
+    height: 100%;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    box-shadow: inset 0 2px 12px rgba(255, 255, 255, 0.95), 0 16px 36px rgba(15, 23, 42, 0.06);
+    box-shadow: inset 0 2px 12px rgba(255, 255, 255, 0.85), 0 16px 36px rgba(15, 23, 42, 0.06);
     overflow: hidden;
   }
+
+  .three-canvas-host {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    flex: 1;
+    cursor: grab;
+    overflow: hidden;
+  }
+
+  .three-canvas-host:active {
+    cursor: grabbing;
+  }
+
+  .three-canvas-host.seat-hover {
+    cursor: pointer;
+  }
+
+  .three-canvas-host canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    outline: none;
+  }
+
+  .loader-3d-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: rgba(241, 245, 249, 0.86);
+    backdrop-filter: blur(8px);
+    z-index: 12;
+    transition: opacity 0.28s ease, visibility 0.28s ease;
+  }
+
+  .loader-3d-overlay.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .zone-labels-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 4;
+  }
+
+  .zone-tag-3d {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    background: rgba(15, 23, 42, 0.78);
+    color: #f8fafc;
+    font-size: 0.67rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    white-space: nowrap;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.2);
+  }
+
+  .zone-tag-3d.accent-blue { background: rgba(29, 78, 216, 0.86); }
+  .zone-tag-3d.accent-orange { background: rgba(194, 65, 12, 0.86); }
+  .zone-tag-3d.accent-green { background: rgba(4, 120, 87, 0.86); }
+
+  .legend-3d-bar {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    pointer-events: none;
+    z-index: 6;
+  }
+
+  .legend-3d-pills {
+    pointer-events: auto;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.90);
+    backdrop-filter: blur(10px);
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    padding: 5px 13px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #334155;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .toolbar-chip-btn {
+    height: 26px;
+    padding: 0 9px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: #334155;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.14s ease, color 0.14s ease;
+    white-space: nowrap;
+  }
+
+  .toolbar-chip-btn:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+
+  .toolbar-chip-btn.active {
+    background: #0f172a;
+    color: #ffffff;
+  }
+
+  .toolbar-divider {
+    width: 1px;
+    height: 16px;
+    background: #cbd5e1;
+    margin: 0 2px;
+  }
+
+  .selected-seat-pill-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1px solid #dbe4ee;
+    margin-bottom: 8px;
+    font-size: 0.76rem;
+  }
+
+  .seat-status-chip {
+    font-size: 0.66rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .seat-status-chip.available { background: #dcfce7; color: #166534; }
+  .seat-status-chip.occupied  { background: #fee2e2; color: #991b1b; }
+  .seat-status-chip.reserved  { background: #fef3c7; color: #92400e; }
+  .seat-status-chip.yours     { background: #dbeafe; color: #1e40af; }
 
   .iso-stage-toolbar {
     position: absolute;
@@ -683,6 +852,17 @@
 </style>
 {% endblock %}
 
+{% block extra_head %}
+<script type="importmap">
+{
+  "imports": {
+    "three": "{% static 'library/vendor/three/three.module.js' %}",
+    "three/addons/": "{% static 'library/vendor/three/' %}"
+  }
+}
+</script>
+{% endblock %}
+
 {% block topbar_center %}
 <div class="topbar-studio-title">
   <i class="bi bi-building text-emerald-400" style="color:#34d399;"></i>
@@ -699,11 +879,15 @@
   </button>
   <button type="button" class="topbar-status-btn status-filter-btn" data-status="occupied" onclick="filterByStatus('occupied', this)">
     <span class="dot-ind" style="background:#ef4444;"></span>
-    <span id="occCount">0</span> Booked/Closed
+    <span id="occCount">0</span> Allocated
   </button>
   <button type="button" class="topbar-status-btn status-filter-btn" data-status="reserved" onclick="filterByStatus('reserved', this)">
     <span class="dot-ind" style="background:#f59e0b;"></span>
-    <span id="resCount">0</span> Held
+    <span id="resCount">0</span> Waiting
+  </button>
+  <button type="button" class="topbar-status-btn status-filter-btn" data-status="yours" onclick="filterByStatus('yours', this)">
+    <span class="dot-ind" style="background:#2563eb;"></span>
+    <span id="yoursCount">0</span> Yours
   </button>
 </div>
 
@@ -772,6 +956,15 @@
           <option value="{{ seat.seat_code }}" data-zone="{{ seat.zone.name|slugify }}">{{ seat.seat_code }} — {{ seat.zone.name }}</option>
           {% endfor %}
         </select>
+      </div>
+
+      <!-- Compact Live Selected Seat Indicator -->
+      <div class="selected-seat-pill-card" id="selectedSeatCard">
+        <div class="min-w-0">
+          <div class="fw-bold text-truncate" id="selectedSeatTitle">No seat selected</div>
+          <div class="text-muted text-truncate" style="font-size:0.7rem;" id="selectedSeatMeta">Click any seat in 3D or choose above</div>
+        </div>
+        <span class="seat-status-chip available d-none" id="selectedSeatBadge">AVAILABLE</span>
       </div>
 
       {% if user.role == 'STUDENT' %}
@@ -881,7 +1074,7 @@
       {% endif %}
     </aside>
 
-    <!-- Main Right Panel: Procedural Isometric 3D Allocation Window -->
+    <!-- Main Right Panel: Interactive Three.js 3D Library Hall (.glb) -->
     <section class="iso-viewport" id="isoViewport">
       <div class="iso-stage-toolbar">
         <span class="stage-badge">
@@ -891,72 +1084,50 @@
           <i class="bi bi-clock text-primary me-1"></i><span id="topTimeLabel">All Sessions</span>
         </span>
 
-        <div class="zoom-controls-group" role="group" aria-label="3D Floorplan Zoom Controls">
-          <button type="button" class="zoom-btn" onclick="adjustZoom(-0.15)" title="Zoom Out" aria-label="Zoom Out">
+        <div class="zoom-controls-group" role="group" aria-label="3D Library Camera Controls">
+          <button type="button" class="toolbar-chip-btn active" id="btnViewIso" onclick="setCameraPreset('iso')" title="3D Cutaway View">
+            <i class="bi bi-box"></i><span>3D</span>
+          </button>
+          <button type="button" class="toolbar-chip-btn" id="btnViewTop" onclick="setCameraPreset('top')" title="Top-Down Floorplan View">
+            <i class="bi bi-grid"></i><span>Top</span>
+          </button>
+          <button type="button" class="toolbar-chip-btn active" id="btnToggleLabels" onclick="toggleZoneLabels()" title="Toggle Table & Zone Labels">
+            <i class="bi bi-tags"></i><span>Labels</span>
+          </button>
+          <span class="toolbar-divider"></span>
+          <button type="button" class="zoom-btn" onclick="adjustZoom(-0.2)" title="Zoom Out" aria-label="Zoom Out">
             <i class="bi bi-dash-lg"></i>
           </button>
-          <span class="zoom-level-label" id="zoomPercentLabel">100%</span>
-          <button type="button" class="zoom-btn" onclick="adjustZoom(0.15)" title="Zoom In" aria-label="Zoom In">
+          <button type="button" class="zoom-btn" onclick="adjustZoom(0.2)" title="Zoom In" aria-label="Zoom In">
             <i class="bi bi-plus-lg"></i>
           </button>
-          <button type="button" class="zoom-btn" onclick="resetZoom()" title="Reset Zoom" aria-label="Reset Zoom">
+          <button type="button" class="zoom-btn" onclick="resetZoom()" title="Reset Camera" aria-label="Reset Camera">
             <i class="bi bi-arrow-counterclockwise"></i>
           </button>
         </div>
       </div>
 
       <div class="iso-tooltip" id="isoTooltip"></div>
+      <div class="zone-labels-layer" id="zoneLabelsLayer"></div>
 
-      <div class="iso-zoom-canvas">
-        <svg id="iso3dSvg" viewBox="180 0 680 398" preserveAspectRatio="xMidYMid meet" class="iso-3d-svg" role="img" aria-label="3D Isometric Library Floorplan">
-          <defs>
-            <filter id="archShadow" x="-12%" y="-12%" width="128%" height="132%">
-              <feDropShadow dx="0" dy="22" stdDeviation="18" flood-color="#0f172a" flood-opacity="0.16"/>
-            </filter>
-            <filter id="contactShadow" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="2.5"/>
-            </filter>
-            <filter id="glowGreen" x="-70%" y="-70%" width="240%" height="240%">
-              <feGaussianBlur stdDeviation="4" result="blur"/>
-              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-            </filter>
-            <filter id="glowBlue" x="-80%" y="-80%" width="260%" height="260%">
-              <feGaussianBlur stdDeviation="6" result="blur"/>
-              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-            </filter>
-            <linearGradient id="wallLeftLight" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#ffffff"/>
-              <stop offset="100%" stop-color="#dce4ee"/>
-            </linearGradient>
-            <linearGradient id="wallRightShade" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#e2e8f0"/>
-              <stop offset="100%" stop-color="#b8c4d4"/>
-            </linearGradient>
-            <linearGradient id="oakTop" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#f5cfa0"/>
-              <stop offset="100%" stop-color="#d89b56"/>
-            </linearGradient>
-            <linearGradient id="oakSide" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#b87a3d"/>
-              <stop offset="100%" stop-color="#8c5826"/>
-            </linearGradient>
-            <linearGradient id="glassPane" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.42"/>
-              <stop offset="50%" stop-color="#ffffff" stop-opacity="0.28"/>
-              <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0.35"/>
-            </linearGradient>
-          </defs>
+      <div class="loader-3d-overlay" id="loader3dOverlay">
+        <div class="spinner-border text-success" role="status" style="width:2rem;height:2rem;"></div>
+        <div class="small fw-bold text-slate-700" id="loader3dText">Loading 3D University Library (318 seats)...</div>
+      </div>
 
-          <g id="archSceneRoot" filter="url(#archShadow)">
-            <g id="layerBaseAndWalls"></g>
-            <g id="layerZones"></g>
-            <g id="layerFurniture"></g>
-            <g id="layerPartitions"></g>
-            <g id="layerSeats"></g>
-            <g id="layerLabels"></g>
-            <g id="layerCallout"></g>
-          </g>
-        </svg>
+      <div id="threeCanvasHost" class="three-canvas-host" role="img" aria-label="Interactive 3D University Library Seat Map"></div>
+
+      <div class="legend-3d-bar">
+        <div class="legend-3d-pills">
+          <span class="legend-item"><span class="dot-ind" style="background:#10b981;"></span>Available</span>
+          <span class="legend-item"><span class="dot-ind" style="background:#ef4444;"></span>Allocated</span>
+          <span class="legend-item"><span class="dot-ind" style="background:#f59e0b;"></span>Waiting</span>
+          <span class="legend-item"><span class="dot-ind" style="background:#2563eb;"></span>Your Seat</span>
+          <span class="legend-item"><span class="dot-ind" style="background:#06b6d4;"></span>Selected</span>
+        </div>
+        <span class="stage-badge d-none d-xl-inline-block">
+          <i class="bi bi-mouse me-1 text-primary"></i>Drag: Orbit · Scroll: Zoom · Right-Drag: Pan · Click Seat
+        </span>
       </div>
     </section>
   </div>
@@ -1058,241 +1229,21 @@
 {% block extra_js %}
 {{ seat_payload|json_script:"library-seat-data" }}
 <script>
-  const ISO_ORIGIN_X = 470;
-  const ISO_ORIGIN_Y = 44;
-  const COS30 = 0.8660254;
-  const SIN30 = 0.5;
-
-  function iso(x, y, z = 0) {
-    return {
-      x: +(ISO_ORIGIN_X + (x - y) * COS30).toFixed(2),
-      y: +(ISO_ORIGIN_Y + (x + y) * SIN30 - z).toFixed(2)
-    };
-  }
-
-  function pts(coords3D) {
-    return coords3D.map(([x, y, z = 0]) => {
-      const p = iso(x, y, z);
-      return `${p.x},${p.y}`;
-    }).join(" ");
-  }
-
-  function svgEl(tag, attrs = {}) {
-    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
-    for (const [k, v] of Object.entries(attrs)) {
-      el.setAttribute(k, v);
-    }
-    return el;
-  }
-
-  function drawPrism(parent, x, y, w, d, z0, h, colors, shadow = false) {
-    if (shadow) {
-      parent.appendChild(svgEl("polygon", {
-        points: pts([[x + 3, y + 3, 0.2], [x + w + 5, y + 3, 0.2], [x + w + 5, y + d + 5, 0.2], [x + 3, y + d + 5, 0.2]]),
-        fill: "rgba(15, 23, 42, 0.14)",
-        filter: "url(#contactShadow)"
-      }));
-    }
-    parent.appendChild(svgEl("polygon", {
-      points: pts([[x, y + d, z0], [x + w, y + d, z0], [x + w, y + d, z0 + h], [x, y + d, z0 + h]]),
-      fill: colors.left,
-      stroke: colors.stroke || "none",
-      "stroke-width": colors.strokeWidth || 0.6
-    }));
-    parent.appendChild(svgEl("polygon", {
-      points: pts([[x + w, y, z0], [x + w, y + d, z0], [x + w, y + d, z0 + h], [x + w, y, z0 + h]]),
-      fill: colors.right,
-      stroke: colors.stroke || "none",
-      "stroke-width": colors.strokeWidth || 0.6
-    }));
-    parent.appendChild(svgEl("polygon", {
-      points: pts([[x, y, z0 + h], [x + w, y, z0 + h], [x + w, y + d, z0 + h], [x, y + d, z0 + h]]),
-      fill: colors.top,
-      stroke: colors.stroke || "none",
-      "stroke-width": colors.strokeWidth || 0.6
-    }));
-  }
-
-  function drawChair(parent, cx, cy, facing = "y+") {
-    const s = 11;
-    drawPrism(parent, cx - s / 2, cy - s / 2, s, s, 4, 3, {
-      top: "#475569", left: "#334155", right: "#1e293b", stroke: "#0f172a", strokeWidth: 0.4
-    }, true);
-    if (facing === "y+") {
-      drawPrism(parent, cx - s / 2, cy - s / 2, s, 2.5, 7, 9, { top: "#64748b", left: "#334155", right: "#1e293b" });
-    } else if (facing === "y-") {
-      drawPrism(parent, cx - s / 2, cy + s / 2 - 2.5, s, 2.5, 7, 9, { top: "#64748b", left: "#334155", right: "#1e293b" });
-    } else if (facing === "x+") {
-      drawPrism(parent, cx - s / 2, cy - s / 2, 2.5, s, 7, 9, { top: "#64748b", left: "#334155", right: "#1e293b" });
-    } else {
-      drawPrism(parent, cx + s / 2 - 2.5, cy - s / 2, 2.5, s, 7, 9, { top: "#64748b", left: "#334155", right: "#1e293b" });
-    }
-  }
-
-  function drawStudyTable(parent, x, y, w, d, opts = {}) {
-    const legC = { top: "#334155", left: "#1e293b", right: "#0f172a" };
-    drawPrism(parent, x + 2, y + 2, 2.5, 2.5, 0, 12, legC);
-    drawPrism(parent, x + w - 4.5, y + 2, 2.5, 2.5, 0, 12, legC);
-    drawPrism(parent, x + 2, y + d - 4.5, 2.5, 2.5, 0, 12, legC);
-    drawPrism(parent, x + w - 4.5, y + d - 4.5, 2.5, 2.5, 0, 12, legC);
-    drawPrism(parent, x, y, w, d, 12, 3.2, {
-      top: "url(#oakTop)", left: "url(#oakSide)", right: "#9c622b", stroke: "#8c5826", strokeWidth: 0.6
-    }, true);
-    if (opts.monitors) {
-      opts.monitors.forEach(([mx, my]) => {
-        drawPrism(parent, x + mx, y + my, 3, 12, 15.2, 8, {
-          top: "#334155", left: "#0f172a", right: "#38bdf8", stroke: "#0284c7", strokeWidth: 0.5
-        });
-      });
-    }
-    if (opts.chairsTop) opts.chairsTop.forEach(cx => drawChair(parent, x + cx, y - 8, "y+"));
-    if (opts.chairsBottom) opts.chairsBottom.forEach(cx => drawChair(parent, x + cx, y + d + 8, "y-"));
-  }
-
-  function drawBookshelf(parent, x, y, alongX = true) {
-    const w = alongX ? 46 : 12;
-    const d = alongX ? 12 : 46;
-    drawPrism(parent, x, y, w, d, 0, 34, {
-      top: "#d99b52", left: "#b87a3d", right: "#8c5826", stroke: "#78350f", strokeWidth: 0.7
-    }, true);
-    const bookColors = ["#3b82f6", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6"];
-    [8, 17, 26].forEach((tierZ, idx) => {
-      if (alongX) {
-        parent.appendChild(svgEl("polygon", {
-          points: pts([[x + 3, y + d + 0.2, tierZ], [x + w - 3, y + d + 0.2, tierZ], [x + w - 3, y + d + 0.2, tierZ + 5.5], [x + 3, y + d + 0.2, tierZ + 5.5]]),
-          fill: bookColors[idx % bookColors.length], opacity: "0.85"
-        }));
-      } else {
-        parent.appendChild(svgEl("polygon", {
-          points: pts([[x + w + 0.2, y + 3, tierZ], [x + w + 0.2, y + d - 3, tierZ], [x + w + 0.2, y + d - 3, tierZ + 5.5], [x + w + 0.2, y + 3, tierZ + 5.5]]),
-          fill: bookColors[(idx + 1) % bookColors.length], opacity: "0.85"
-        }));
-      }
-    });
-  }
-
-  function buildArchitecture() {
-    const baseLayer = document.getElementById("layerBaseAndWalls");
-    const zoneLayer = document.getElementById("layerZones");
-    const furnLayer = document.getElementById("layerFurniture");
-    const partLayer = document.getElementById("layerPartitions");
-    const labelLayer = document.getElementById("layerLabels");
-
-    const footprint = [
-      [0, 0], [420, 0], [420, 250], [310, 250], [310, 340], [175, 340], [175, 305], [0, 305]
-    ];
-
-    for (let i = 0; i < footprint.length; i++) {
-      const [x1, y1] = footprint[i];
-      const [x2, y2] = footprint[(i + 1) % footprint.length];
-      if (y1 >= 250 || x1 >= 310 || (x1 === 0 && y1 === 305)) {
-        const isRightFacing = (x1 === x2);
-        baseLayer.appendChild(svgEl("polygon", {
-          points: pts([[x1, y1, 0], [x2, y2, 0], [x2, y2, -16], [x1, y1, -16]]),
-          fill: isRightFacing ? "#94a3b8" : "#cbd5e1", stroke: "#94a3b8", "stroke-width": "0.6"
-        }));
-      }
-    }
-
-    baseLayer.appendChild(svgEl("polygon", {
-      points: pts(footprint.map(([x, y]) => [x, y, 0])),
-      fill: "#f1f5f9", stroke: "#94a3b8", "stroke-width": "1.2"
-    }));
-
-    for (let gx = 35; gx < 420; gx += 35) {
-      const maxY = gx > 310 ? 250 : 305;
-      baseLayer.appendChild(svgEl("polyline", { points: pts([[gx, 0, 0.1], [gx, maxY, 0.1]]), stroke: "#e2e8f0", "stroke-width": "0.7" }));
-    }
-    for (let gy = 35; gy < 305; gy += 35) {
-      const maxX = gy > 250 ? 310 : 420;
-      baseLayer.appendChild(svgEl("polyline", { points: pts([[0, gy, 0.1], [maxX, gy, 0.1]]), stroke: "#e2e8f0", "stroke-width": "0.7" }));
-    }
-
-    baseLayer.appendChild(svgEl("polygon", { points: pts([[0, 0, 0], [420, 0, 0], [420, 0, 56], [0, 0, 56]]), fill: "url(#wallLeftLight)", stroke: "#cbd5e1", "stroke-width": "1" }));
-    baseLayer.appendChild(svgEl("polygon", { points: pts([[0, 0, 0], [0, 305, 0], [0, 305, 56], [0, 0, 56]]), fill: "url(#wallRightShade)", stroke: "#cbd5e1", "stroke-width": "1" }));
-    drawPrism(baseLayer, -5, -5, 425, 5, 0, 56, { top: "#f8fafc", left: "#e2e8f0", right: "#cbd5e1" });
-    drawPrism(baseLayer, -5, 0, 5, 305, 0, 56, { top: "#f8fafc", left: "#cbd5e1", right: "#94a3b8" });
-
-    [32, 115, 210, 295].forEach(wx => {
-      baseLayer.appendChild(svgEl("polygon", { points: pts([[wx, 0.3, 14], [wx + 62, 0.3, 14], [wx + 62, 0.3, 46], [wx, 0.3, 46]]), fill: "#bae6fd", "fill-opacity": "0.65", stroke: "#64748b", "stroke-width": "1.6" }));
-      baseLayer.appendChild(svgEl("polyline", { points: pts([[wx + 31, 0.4, 14], [wx + 31, 0.4, 46]]), stroke: "#64748b", "stroke-width": "1.4" }));
-    });
-
-    const zones = [
-      { pts: [[4, 4, 0.3], [148, 4, 0.3], [148, 175, 0.3], [4, 175, 0.3]], fill: "#bbf7d0", stroke: "#4ade80" },
-      { pts: [[4, 178, 0.3], [148, 178, 0.3], [148, 302, 0.3], [4, 302, 0.3]], fill: "#fef08a", stroke: "#facc15" },
-      { pts: [[152, 205, 0.3], [306, 205, 0.3], [306, 336, 0.3], [178, 336, 0.3], [178, 302, 0.3], [152, 302, 0.3]], fill: "#e9d5ff", stroke: "#c084fc" },
-      { pts: [[152, 4, 0.3], [322, 4, 0.3], [322, 202, 0.3], [152, 202, 0.3]], fill: "#f8fafc", stroke: "#cbd5e1" },
-      { pts: [[325, 4, 0.3], [416, 4, 0.3], [416, 88, 0.3], [325, 88, 0.3]], fill: "#fed7aa", stroke: "#fb923c" },
-      { pts: [[325, 92, 0.3], [416, 92, 0.3], [416, 246, 0.3], [325, 246, 0.3]], fill: "#bae6fd", stroke: "#38bdf8" }
-    ];
-    zones.forEach(z => zoneLayer.appendChild(svgEl("polygon", { points: pts(z.pts), fill: z.fill, "fill-opacity": "0.78", stroke: z.stroke, "stroke-width": "1" })));
-
-    drawStudyTable(furnLayer, 24, 32, 44, 24, { chairsTop: [12, 32], chairsBottom: [12, 32], monitors: [[10, 6], [28, 6]] });
-    drawStudyTable(furnLayer, 86, 32, 44, 24, { chairsTop: [12, 32], chairsBottom: [12, 32], monitors: [[10, 6], [28, 6]] });
-    drawStudyTable(furnLayer, 24, 108, 44, 24, { chairsTop: [12, 32], chairsBottom: [12, 32], monitors: [[10, 6]] });
-    drawStudyTable(furnLayer, 86, 108, 44, 24, { chairsTop: [12, 32], chairsBottom: [12, 32], monitors: [[28, 6]] });
-
-    const cCenter = iso(76, 240, 12);
-    furnLayer.appendChild(svgEl("ellipse", { cx: cCenter.x, cy: cCenter.y + 12, rx: 24, ry: 13, fill: "rgba(15,23,42,0.16)", filter: "url(#contactShadow)" }));
-    furnLayer.appendChild(svgEl("ellipse", { cx: cCenter.x, cy: cCenter.y + 3, rx: 22, ry: 12, fill: "#9c622b" }));
-    furnLayer.appendChild(svgEl("ellipse", { cx: cCenter.x, cy: cCenter.y, rx: 22, ry: 12, fill: "url(#oakTop)", stroke: "#8c5826", "stroke-width": "0.8" }));
-    drawChair(furnLayer, 50, 240, "x+");
-    drawChair(furnLayer, 102, 240, "x-");
-    drawChair(furnLayer, 76, 214, "y+");
-    drawChair(furnLayer, 76, 266, "y-");
-
-    drawStudyTable(furnLayer, 174, 34, 125, 24, { chairsTop: [18, 48, 78, 108], chairsBottom: [18, 48, 78, 108] });
-    drawStudyTable(furnLayer, 174, 96, 125, 24, { chairsTop: [18, 48, 78, 108], chairsBottom: [18, 48, 78, 108] });
-    drawStudyTable(furnLayer, 174, 158, 125, 24, { chairsTop: [18, 48, 78, 108], chairsBottom: [18, 48, 78, 108] });
-
-    drawStudyTable(furnLayer, 342, 34, 56, 24, { chairsTop: [16, 40], chairsBottom: [16, 40] });
-    drawStudyTable(furnLayer, 342, 118, 56, 22, { chairsTop: [16, 40], chairsBottom: [16, 40] });
-    drawStudyTable(furnLayer, 342, 184, 56, 22, { chairsTop: [16, 40], chairsBottom: [16, 40] });
-
-    drawPrism(furnLayer, 185, 232, 46, 16, 0, 18, { top: "#ffffff", left: "#cbd5e1", right: "#94a3b8", stroke: "#64748b", strokeWidth: 0.7 }, true);
-    drawChair(furnLayer, 208, 256, "y-");
-    drawBookshelf(furnLayer, 248, 225, false);
-    drawBookshelf(furnLayer, 276, 225, false);
-
-    [
-      [[150, 8, 0], [150, 175, 0], [150, 175, 28], [150, 8, 28]],
-      [[323, 92, 0], [323, 245, 0], [323, 245, 28], [323, 92, 28]],
-      [[325, 162, 0], [415, 162, 0], [415, 162, 26], [325, 162, 26]]
-    ].forEach(gw => partLayer.appendChild(svgEl("polygon", { points: pts(gw), fill: "url(#glassPane)", stroke: "#38bdf8", "stroke-width": "0.9" })));
-
-    [
-      { x: 232, y: 318, text: "SERVICE DESK", bg: "#f3e8ff", fg: "#6b21a8", border: "#c084fc" },
-      { x: 372, y: 235, text: "GROUP PODS", bg: "#e0f2fe", fg: "#075985", border: "#38bdf8" }
-    ].forEach(b => {
-      const p = iso(b.x, b.y, 4);
-      const w = b.text.length * 6.4 + 18;
-      const g = svgEl("g", { transform: `translate(${p.x - w / 2}, ${p.y - 10})` });
-      g.appendChild(svgEl("rect", { width: w, height: 20, rx: 10, fill: b.bg, stroke: b.border, "stroke-width": "1", filter: "url(#archShadow)" }));
-      const t = svgEl("text", { x: w / 2, y: 13.5, "text-anchor": "middle", "font-size": "9", "font-weight": "700", "letter-spacing": "0.03em", fill: b.fg });
-      t.textContent = b.text;
-      g.appendChild(t);
-      labelLayer.appendChild(g);
-    });
-  }
-
-  const SEATS_3D = JSON.parse(document.getElementById("library-seat-data").textContent);
+  const SEATS_3D = JSON.parse(document.getElementById("library-seat-data").textContent || "[]");
+  const LIBRARY_GLB_URL = "{% static 'library/models/university_library_exact.glb' %}?v=2";
 
   let currentZone = "all";
   let currentStatusFilter = "all";
   let currentTimelineSessionId = "all";
-  let currentSelectedCode = SEATS_3D[0]?.code || "";
-  let currentZoom = 1.0;
+  let currentSelectedCode = "";
   let nextInviteeIdx = 1;
+  let viewer3D = null;
 
-  const MIN_ZOOM = 0.85;
-  const MAX_ZOOM = 1.60;
-
-  const BEACON_PALETTE = {
-    available: { top: "#6ee7b7", body: "#10b981", ring: "#6ee7b7", filter: "url(#glowGreen)" },
-    occupied:  { top: "#cbd5e1", body: "#64748b", ring: "#cbd5e1", filter: "" },
-    reserved:  { top: "#fde68a", body: "#f59e0b", ring: "#fcd34d", filter: "" },
-    selected:  { top: "#93c5fd", body: "#2563eb", ring: "#60a5fa", filter: "url(#glowBlue)" }
+  const STATUS_TEXT_MAP = {
+    available: "Available",
+    occupied: "Allocated",
+    reserved: "Waiting",
+    yours: "Your Seat"
   };
 
   function getSeatDisplayStatus(seat) {
@@ -1304,6 +1255,7 @@
       .map(el => el.value);
     if (selectedIds.length > 0 && seat.sessionStates) {
       const states = selectedIds.map(sid => seat.sessionStates[sid] || "occupied");
+      if (states.includes("yours")) return "yours";
       if (states.includes("occupied")) return "occupied";
       if (states.includes("reserved")) return "reserved";
       return "available";
@@ -1311,21 +1263,84 @@
     return seat.status;
   }
 
-  function applyZoom() {
-    const svg = document.getElementById("iso3dSvg");
-    const label = document.getElementById("zoomPercentLabel");
-    if (svg) svg.style.transform = `scale(${currentZoom.toFixed(2)})`;
-    if (label) label.textContent = `${Math.round(currentZoom * 100)}%`;
+  function renderSeatsAndCallout() {
+    let avail = 0, occ = 0, res = 0, yours = 0;
+    SEATS_3D.forEach(s => {
+      const st = getSeatDisplayStatus(s);
+      if (st === "available") avail++;
+      else if (st === "occupied") occ++;
+      else if (st === "reserved") res++;
+      else if (st === "yours") yours++;
+    });
+
+    const elAvail = document.getElementById("availCount");
+    const elOcc = document.getElementById("occCount");
+    const elRes = document.getElementById("resCount");
+    const elYours = document.getElementById("yoursCount");
+    const randBtn = document.getElementById("randomSeatBtn");
+    if (elAvail) elAvail.textContent = avail;
+    if (elOcc) elOcc.textContent = occ;
+    if (elRes) elRes.textContent = res;
+    if (elYours) elYours.textContent = yours;
+    if (randBtn) randBtn.disabled = avail === 0;
+
+    updateInspectorPanel();
+    if (viewer3D) viewer3D.refreshVisuals();
   }
 
-  function adjustZoom(delta) {
-    currentZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, +(currentZoom + delta).toFixed(2)));
-    applyZoom();
+  function updateInspectorPanel() {
+    const seat = SEATS_3D.find(s => s.code === currentSelectedCode) || null;
+    const seatDropdown = document.getElementById("seatDropdown");
+    const indivSeatInput = document.getElementById("inputSeatId");
+    const grpSeatInput = document.getElementById("groupCreatorSeatId");
+    const btn = document.getElementById("confirmPassBtn");
+    const titleEl = document.getElementById("selectedSeatTitle");
+    const metaEl = document.getElementById("selectedSeatMeta");
+    const badgeEl = document.getElementById("selectedSeatBadge");
+
+    if (!seat) {
+      if (seatDropdown) seatDropdown.value = "";
+      if (indivSeatInput) indivSeatInput.value = "";
+      if (grpSeatInput) grpSeatInput.value = "";
+      if (titleEl) titleEl.textContent = "No seat selected";
+      if (metaEl) metaEl.textContent = "Click any seat in 3D or choose above";
+      if (badgeEl) badgeEl.classList.add("d-none");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Select a Seat";
+      }
+      return;
+    }
+
+    const dispStatus = getSeatDisplayStatus(seat);
+    if (seatDropdown) seatDropdown.value = seat.code;
+    if (indivSeatInput) indivSeatInput.value = seat.id;
+    if (grpSeatInput) grpSeatInput.value = seat.id;
+
+    if (titleEl) titleEl.textContent = `${seat.code} · ${seat.zoneName}`;
+    if (metaEl) metaEl.textContent = seat.hasPower ? "Power outlet available" : "Standard reading seat";
+    if (badgeEl) {
+      badgeEl.className = `seat-status-chip ${dispStatus}`;
+      badgeEl.textContent = STATUS_TEXT_MAP[dispStatus] || dispStatus;
+    }
+
+    if (btn) {
+      btn.disabled = dispStatus !== "available";
+      btn.textContent = dispStatus === "available"
+        ? `Confirm ${seat.code}`
+        : `Seat ${seat.code} (${(STATUS_TEXT_MAP[dispStatus] || dispStatus).toUpperCase()})`;
+    }
   }
 
-  function resetZoom() {
-    currentZoom = 1.0;
-    applyZoom();
+  function chooseSeat(code, focusIn3D = false) {
+    currentSelectedCode = code;
+    renderSeatsAndCallout();
+    if (focusIn3D && viewer3D) viewer3D.focusSeat(code);
+  }
+
+  function clearSeatSelection() {
+    currentSelectedCode = "";
+    renderSeatsAndCallout();
   }
 
   function getAvailablePool() {
@@ -1340,159 +1355,7 @@
     if (pool.length === 0) return;
     const candidates = pool.length > 1 ? pool.filter(s => s.code !== currentSelectedCode) : pool;
     const chosen = candidates[Math.floor(Math.random() * candidates.length)];
-    chooseSeat(chosen.code);
-  }
-
-  function renderSeatsAndCallout() {
-    const seatsLayer = document.getElementById("layerSeats");
-    if (!seatsLayer) return;
-    seatsLayer.innerHTML = "";
-
-    let avail = 0, occ = 0, res = 0;
-    SEATS_3D.forEach(s => {
-      const st = getSeatDisplayStatus(s);
-      if (st === "available") avail++;
-      else if (st === "occupied") occ++;
-      else if (st === "reserved") res++;
-    });
-    document.getElementById("availCount").textContent = avail;
-    document.getElementById("occCount").textContent = occ;
-    document.getElementById("resCount").textContent = res;
-    document.getElementById("randomSeatBtn").disabled = avail === 0;
-
-    const sortedSeats = [...SEATS_3D].sort((a, b) => (a.x + a.y) - (b.x + b.y));
-
-    sortedSeats.forEach(seat => {
-      const baseState = getSeatDisplayStatus(seat);
-      const isSelected = seat.code === currentSelectedCode;
-      const effectiveState = isSelected ? "selected" : baseState;
-      const zoneMatch = currentZone === "all" || seat.zone === currentZone;
-      const statusMatch = currentStatusFilter === "all" || effectiveState === currentStatusFilter;
-      const dimmed = !(zoneMatch && statusMatch);
-
-      const style = BEACON_PALETTE[effectiveState] || BEACON_PALETTE.available;
-      const p = iso(seat.x, seat.y, 12);
-
-      const g = svgEl("g", {
-        class: `seat-beacon ${dimmed ? "dimmed" : ""}`,
-        transform: `translate(${p.x}, ${p.y})`
-      });
-
-      g.addEventListener("click", (e) => {
-        e.stopPropagation();
-        chooseSeat(seat.code, e);
-      });
-      g.addEventListener("mouseenter", (e) => showTooltip(e, seat, baseState));
-      g.addEventListener("mousemove", (e) => moveTooltip(e));
-      g.addEventListener("mouseleave", () => {
-        if (!pinnedTooltipSeat) hideTooltip();
-      });
-
-      const halo = svgEl("ellipse", {
-        cx: 0, cy: 0, rx: isSelected ? 11 : 8, ry: isSelected ? 6.5 : 4.6,
-        fill: style.ring, opacity: "0.7"
-      });
-      if (effectiveState === "available" || isSelected) {
-        halo.setAttribute("class", "beacon-ring-anim");
-      }
-
-      const h = isSelected ? 15 : 10;
-      const body = svgEl("rect", { x: -5, y: -h, width: 10, height: h, rx: 2, fill: style.body });
-      if (style.filter) body.setAttribute("filter", style.filter);
-
-      const cap = svgEl("ellipse", {
-        class: "beacon-cap", cx: 0, cy: -h, rx: 5, ry: 2.9,
-        fill: style.top, stroke: "#ffffff", "stroke-width": isSelected ? "1.1" : "0.6"
-      });
-
-      g.appendChild(halo);
-      g.appendChild(body);
-      g.appendChild(cap);
-      seatsLayer.appendChild(g);
-    });
-
-    updateFloatingCalloutAndInspector();
-  }
-
-  let pinnedTooltipSeat = null;
-
-  function updateFloatingCalloutAndInspector() {
-    const calloutLayer = document.getElementById("layerCallout");
-    if (calloutLayer) calloutLayer.innerHTML = "";
-
-    const seat = SEATS_3D.find(s => s.code === currentSelectedCode) || null;
-    const seatDropdown = document.getElementById("seatDropdown");
-    const indivSeatInput = document.getElementById("inputSeatId");
-    const grpSeatInput = document.getElementById("groupCreatorSeatId");
-    const btn = document.getElementById("confirmPassBtn");
-
-    if (!seat) {
-      if (seatDropdown) seatDropdown.value = "";
-      if (indivSeatInput) indivSeatInput.value = "";
-      if (grpSeatInput) grpSeatInput.value = "";
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = "Select a Seat";
-      }
-      return;
-    }
-
-    const dispStatus = getSeatDisplayStatus(seat);
-    if (seatDropdown) seatDropdown.value = seat.code;
-    if (indivSeatInput) indivSeatInput.value = seat.id;
-    if (grpSeatInput) grpSeatInput.value = seat.id;
-
-    if (btn) {
-      btn.disabled = dispStatus !== "available";
-      btn.textContent = dispStatus === "available"
-        ? `Confirm ${seat.code}`
-        : `Seat ${seat.code} (${dispStatus.toUpperCase()})`;
-    }
-  }
-
-  function showTooltip(e, seat, dispStatus) {
-    const tip = document.getElementById("isoTooltip");
-    if (!tip) return;
-    tip.textContent = `${seat.title} · ${seat.zoneName} · ${dispStatus.toUpperCase()}`;
-    tip.classList.add("visible");
-    if (e) moveTooltip(e);
-  }
-
-  function moveTooltip(e) {
-    const viewport = document.getElementById("isoViewport").getBoundingClientRect();
-    const tip = document.getElementById("isoTooltip");
-    if (!tip || !e) return;
-    tip.style.left = `${e.clientX - viewport.left}px`;
-    tip.style.top = `${e.clientY - viewport.top}px`;
-  }
-
-  function hideTooltip() {
-    const tip = document.getElementById("isoTooltip");
-    if (tip) tip.classList.remove("visible");
-  }
-
-  function chooseSeat(code, evt) {
-    currentSelectedCode = code;
-    pinnedTooltipSeat = SEATS_3D.find(s => s.code === code) || null;
-    renderSeatsAndCallout();
-    if (pinnedTooltipSeat) {
-      const dispStatus = getSeatDisplayStatus(pinnedTooltipSeat);
-      showTooltip(evt, pinnedTooltipSeat, dispStatus);
-      if (!evt) {
-        const tip = document.getElementById("isoTooltip");
-        if (tip) {
-          tip.style.left = "50%";
-          tip.style.top = "56px";
-        }
-      }
-    }
-  }
-
-  function clearSeatSelection() {
-    currentSelectedCode = "";
-    pinnedTooltipSeat = null;
-    hideTooltip();
-    renderSeatsAndCallout();
+    chooseSeat(chosen.code, true);
   }
 
   function onZoneDropdownChange(zoneSlug) {
@@ -1506,6 +1369,7 @@
       });
     }
     renderSeatsAndCallout();
+    if (viewer3D) viewer3D.focusZone(currentZone);
   }
 
   function onSeatDropdownChange(seatCode) {
@@ -1513,7 +1377,7 @@
       clearSeatSelection();
       return;
     }
-    chooseSeat(seatCode);
+    chooseSeat(seatCode, true);
   }
 
   function onSessionDropdownChange() {
@@ -1561,7 +1425,15 @@
     renderSeatsAndCallout();
   }
 
-  const MAX_INVITEES = 3; // 1 Host + up to 3 Invitees = Max 4 Seats
+  // Camera & 3D toolbar hooks
+  function setCameraPreset(mode) { if (viewer3D) viewer3D.setPreset(mode); }
+  function toggleCeiling() { if (viewer3D) viewer3D.toggleCeiling(); }
+  function toggleZoneLabels() { if (viewer3D) viewer3D.toggleLabels(); }
+  function adjustZoom(delta) { if (viewer3D) viewer3D.zoom(delta); }
+  function resetZoom() { if (viewer3D) viewer3D.setPreset("iso"); }
+
+  // Multi-invitee group booking rows
+  const MAX_INVITEES = 3;
 
   function syncInviteeControls() {
     const container = document.getElementById("inviteeRowsContainer");
@@ -1579,9 +1451,7 @@
       }
     });
 
-    if (badge) {
-      badge.textContent = `${count} / ${MAX_INVITEES} · ${count + 1}/4 Seats`;
-    }
+    if (badge) badge.textContent = `${count} / ${MAX_INVITEES} · ${count + 1}/4 Seats`;
     if (addBtn && addTxt) {
       const remaining = MAX_INVITEES - count;
       addBtn.disabled = remaining <= 0;
@@ -1616,19 +1486,29 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    buildArchitecture();
     renderSeatsAndCallout();
-    applyZoom();
     syncInviteeControls();
-
-    const vp = document.getElementById("isoViewport");
-    if (vp) {
-      vp.addEventListener("click", (e) => {
-        if (!e.target.closest(".seat-beacon") && !e.target.closest(".iso-stage-toolbar")) {
-          clearSeatSelection();
-        }
-      });
-    }
   });
+</script>
+<script type="module">
+  import { initLibrary3DViewer } from "{% static 'library/js/library_3d_viewer.js' %}";
+
+  try {
+    viewer3D = initLibrary3DViewer({
+      modelUrl: LIBRARY_GLB_URL,
+      getSeats: () => SEATS_3D,
+      getSeatStatus: (seat) => getSeatDisplayStatus(seat),
+      getFilterState: () => ({
+        zone: currentZone,
+        statusFilter: currentStatusFilter,
+        selectedCode: currentSelectedCode
+      }),
+      onSelectSeat: (code) => chooseSeat(code, false)
+    });
+  } catch (err) {
+    console.error("3D Viewer initialization failed:", err);
+    const txt = document.getElementById("loader3dText");
+    if (txt) txt.textContent = "3D init error: " + (err?.message || err);
+  }
 </script>
 {% endblock %}

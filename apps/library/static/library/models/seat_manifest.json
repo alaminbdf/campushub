@@ -1,0 +1,4150 @@
+{
+  "modelFile": "university_library_exact.glb",
+  "hallDimensionsMeters": {
+    "widthX": 36.6,
+    "heightY": 3.4,
+    "depthZ": 20.6
+  },
+  "totalReservableSeats": 318,
+  "breakdown": {
+    "studyCarrels": 48,
+    "tableSeats_A_to_L": 258,
+    "pillarMagazineDesks": 12
+  },
+  "seats": [
+    {
+      "seatId": "Seat_Carrel_S1_N01",
+      "zone": "Carrel_Section_1",
+      "seatType": "study_carrel",
+      "side": "N",
+      "index": 1,
+      "position": [
+        -15.67,
+        0.0,
+        6.73
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_Carrel_S1_S01",
+      "zone": "Carrel_Section_1",
+      "seatType": "study_carrel",
+      "side": "S",
+      "index": 1,
+      "position": [
+        -15.67,
+        0.0,
+        8.37
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_Carrel_S1_N02",
+      "zone": "Carrel_Section_1",
+      "seatType": "study_carrel",
+      "side": "N",
+      "index": 2,
+      "position": [
+        -14.81,
+        0.0,
+        6.73
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_Carrel_S1_S02",
+      "zone": "Carrel_Section_1",
+      "seatType": "study_carrel",
+      "side": "S",
+      "index": 2,
+      "position": [
+        -14.81,
+        0.0,
+        8.37
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_Carrel_S1_N03",
+      "zone": "Carrel_Section_1",
+      "seatType": "study_carrel",
+      "side": "N",
+      "index": 3,
+      "position": [
+        -13.95,
+        0.0,
+        6.73
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_Carrel_S1_S03",
+      "zone": "Carrel_Section_1",
+      "seatType": "study_carrel",
+      "side": "S",
+      "index": 3,
+      "position": [
+        -13.95,
+        0.0,
+        8.37
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_Carrel_S1_N04",
+      "zone": "Carrel_Section_1",
+      "seatType": "study_carrel",
+      "side": "N",
+      "index": 4,
+      "position": [
+        -13.09,
+        0.0,
+        6.73
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_Carrel_S1_S04",
+      "zone": "Carrel_Section_1",
+      "seatType": "study_carrel",
+      "side": "S",
+      "index": 4,
+      "position": [
+        -13.09,
+        0.0,
+        8.37
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_Carrel_S1_N05",
+      "zone": "Carrel_Section_1",
+      "seatType": "study_carrel",
+      "side": "N",
+      "index": 5,
+      "position": [
+        -12.23,
+        0.0,
+        6.73
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_Carrel_S1_S05",
+      "zone": "Carrel_Section_1",
+      "seatType": "study_carrel",
+      "side": "S",
+      "index": 5,
+      "position": [
+        -12.23,
+        0.0,
+        8.37
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_Carrel_S1_N06",
+      "zone": "Carrel_Section_1",
+      "seatType": "study_carrel",
+      "side": "N",
+      "index": 6,
+      "position": [
+        -11.37,
+        0.0,
+        6.73
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_Carrel_S1_S06",
+      "zone": "Carrel_Section_1",
+      "seatType": "study_carrel",
+      "side": "S",
+      "index": 6,
+      "position": [
+        -11.37,
+        0.0,
+        8.37
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_Carrel_S1_N07",
+      "zone": "Carrel_Section_1",
+      "seatType": "study_carrel",
+      "side": "N",
+      "index": 7,
+      "position": [
+        -10.51,
+        0.0,
+        6.73
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_Carrel_S1_S07",
+      "zone": "Carrel_Section_1",
+      "seatType": "study_carrel",
+      "side": "S",
+      "index": 7,
+      "position": [
+        -10.51,
+        0.0,
+        8.37
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_Carrel_S1_N08",
+      "zone": "Carrel_Section_1",
+      "seatType": "study_carrel",
+      "side": "N",
+      "index": 8,
+      "position": [
+        -9.65,
+        0.0,
+        6.73
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_Carrel_S1_S08",
+      "zone": "Carrel_Section_1",
+      "seatType": "study_carrel",
+      "side": "S",
+      "index": 8,
+      "position": [
+        -9.65,
+        0.0,
+        8.37
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_Carrel_S2_N01",
+      "zone": "Carrel_Section_2",
+      "seatType": "study_carrel",
+      "side": "N",
+      "index": 1,
+      "position": [
+        -8.17,
+        0.0,
+        6.73
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_Carrel_S2_S01",
+      "zone": "Carrel_Section_2",
+      "seatType": "study_carrel",
+      "side": "S",
+      "index": 1,
+      "position": [
+        -8.17,
+        0.0,
+        8.37
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_Carrel_S2_N02",
+      "zone": "Carrel_Section_2",
+      "seatType": "study_carrel",
+      "side": "N",
+      "index": 2,
+      "position": [
+        -7.31,
+        0.0,
+        6.73
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_Carrel_S2_S02",
+      "zone": "Carrel_Section_2",
+      "seatType": "study_carrel",
+      "side": "S",
+      "index": 2,
+      "position": [
+        -7.31,
+        0.0,
+        8.37
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_Carrel_S2_N03",
+      "zone": "Carrel_Section_2",
+      "seatType": "study_carrel",
+      "side": "N",
+      "index": 3,
+      "position": [
+        -6.45,
+        0.0,
+        6.73
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_Carrel_S2_S03",
+      "zone": "Carrel_Section_2",
+      "seatType": "study_carrel",
+      "side": "S",
+      "index": 3,
+      "position": [
+        -6.45,
+        0.0,
+        8.37
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_Carrel_S2_N04",
+      "zone": "Carrel_Section_2",
+      "seatType": "study_carrel",
+      "side": "N",
+      "index": 4,
+      "position": [
+        -5.59,
+        0.0,
+        6.73
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_Carrel_S2_S04",
+      "zone": "Carrel_Section_2",
+      "seatType": "study_carrel",
+      "side": "S",
+      "index": 4,
+      "position": [
+        -5.59,
+        0.0,
+        8.37
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_Carrel_S2_N05",
+      "zone": "Carrel_Section_2",
+      "seatType": "study_carrel",
+      "side": "N",
+      "index": 5,
+      "position": [
+        -4.73,
+        0.0,
+        6.73
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_Carrel_S2_S05",
+      "zone": "Carrel_Section_2",
+      "seatType": "study_carrel",
+      "side": "S",
+      "index": 5,
+      "position": [
+        -4.73,
+        0.0,
+        8.37
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_Carrel_S2_N06",
+      "zone": "Carrel_Section_2",
+      "seatType": "study_carrel",
+      "side": "N",
+      "index": 6,
+      "position": [
+        -3.87,
+        0.0,
+        6.73
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_Carrel_S2_S06",
+      "zone": "Carrel_Section_2",
+      "seatType": "study_carrel",
+      "side": "S",
+      "index": 6,
+      "position": [
+        -3.87,
+        0.0,
+        8.37
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_Carrel_S2_N07",
+      "zone": "Carrel_Section_2",
+      "seatType": "study_carrel",
+      "side": "N",
+      "index": 7,
+      "position": [
+        -3.01,
+        0.0,
+        6.73
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_Carrel_S2_S07",
+      "zone": "Carrel_Section_2",
+      "seatType": "study_carrel",
+      "side": "S",
+      "index": 7,
+      "position": [
+        -3.01,
+        0.0,
+        8.37
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_Carrel_S2_N08",
+      "zone": "Carrel_Section_2",
+      "seatType": "study_carrel",
+      "side": "N",
+      "index": 8,
+      "position": [
+        -2.15,
+        0.0,
+        6.73
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_Carrel_S2_S08",
+      "zone": "Carrel_Section_2",
+      "seatType": "study_carrel",
+      "side": "S",
+      "index": 8,
+      "position": [
+        -2.15,
+        0.0,
+        8.37
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_Carrel_S3_N01",
+      "zone": "Carrel_Section_3",
+      "seatType": "study_carrel",
+      "side": "N",
+      "index": 1,
+      "position": [
+        -0.67,
+        0.0,
+        6.73
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_Carrel_S3_S01",
+      "zone": "Carrel_Section_3",
+      "seatType": "study_carrel",
+      "side": "S",
+      "index": 1,
+      "position": [
+        -0.67,
+        0.0,
+        8.37
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_Carrel_S3_N02",
+      "zone": "Carrel_Section_3",
+      "seatType": "study_carrel",
+      "side": "N",
+      "index": 2,
+      "position": [
+        0.19,
+        0.0,
+        6.73
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_Carrel_S3_S02",
+      "zone": "Carrel_Section_3",
+      "seatType": "study_carrel",
+      "side": "S",
+      "index": 2,
+      "position": [
+        0.19,
+        0.0,
+        8.37
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_Carrel_S3_N03",
+      "zone": "Carrel_Section_3",
+      "seatType": "study_carrel",
+      "side": "N",
+      "index": 3,
+      "position": [
+        1.05,
+        0.0,
+        6.73
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_Carrel_S3_S03",
+      "zone": "Carrel_Section_3",
+      "seatType": "study_carrel",
+      "side": "S",
+      "index": 3,
+      "position": [
+        1.05,
+        0.0,
+        8.37
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_Carrel_S3_N04",
+      "zone": "Carrel_Section_3",
+      "seatType": "study_carrel",
+      "side": "N",
+      "index": 4,
+      "position": [
+        1.91,
+        0.0,
+        6.73
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_Carrel_S3_S04",
+      "zone": "Carrel_Section_3",
+      "seatType": "study_carrel",
+      "side": "S",
+      "index": 4,
+      "position": [
+        1.91,
+        0.0,
+        8.37
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_Carrel_S3_N05",
+      "zone": "Carrel_Section_3",
+      "seatType": "study_carrel",
+      "side": "N",
+      "index": 5,
+      "position": [
+        2.77,
+        0.0,
+        6.73
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_Carrel_S3_S05",
+      "zone": "Carrel_Section_3",
+      "seatType": "study_carrel",
+      "side": "S",
+      "index": 5,
+      "position": [
+        2.77,
+        0.0,
+        8.37
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_Carrel_S3_N06",
+      "zone": "Carrel_Section_3",
+      "seatType": "study_carrel",
+      "side": "N",
+      "index": 6,
+      "position": [
+        3.63,
+        0.0,
+        6.73
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_Carrel_S3_S06",
+      "zone": "Carrel_Section_3",
+      "seatType": "study_carrel",
+      "side": "S",
+      "index": 6,
+      "position": [
+        3.63,
+        0.0,
+        8.37
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_Carrel_S3_N07",
+      "zone": "Carrel_Section_3",
+      "seatType": "study_carrel",
+      "side": "N",
+      "index": 7,
+      "position": [
+        4.49,
+        0.0,
+        6.73
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_Carrel_S3_S07",
+      "zone": "Carrel_Section_3",
+      "seatType": "study_carrel",
+      "side": "S",
+      "index": 7,
+      "position": [
+        4.49,
+        0.0,
+        8.37
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_Carrel_S3_N08",
+      "zone": "Carrel_Section_3",
+      "seatType": "study_carrel",
+      "side": "N",
+      "index": 8,
+      "position": [
+        5.35,
+        0.0,
+        6.73
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_Carrel_S3_S08",
+      "zone": "Carrel_Section_3",
+      "seatType": "study_carrel",
+      "side": "S",
+      "index": 8,
+      "position": [
+        5.35,
+        0.0,
+        8.37
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_A_N01",
+      "zone": "Table_A",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 1,
+      "position": [
+        -15.59,
+        0.0,
+        2.53
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_A_S01",
+      "zone": "Table_A",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 1,
+      "position": [
+        -15.59,
+        0.0,
+        3.97
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_A_N02",
+      "zone": "Table_A",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 2,
+      "position": [
+        -14.97,
+        0.0,
+        2.53
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_A_S02",
+      "zone": "Table_A",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 2,
+      "position": [
+        -14.97,
+        0.0,
+        3.97
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_A_N03",
+      "zone": "Table_A",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 3,
+      "position": [
+        -14.35,
+        0.0,
+        2.53
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_A_S03",
+      "zone": "Table_A",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 3,
+      "position": [
+        -14.35,
+        0.0,
+        3.97
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_A_N04",
+      "zone": "Table_A",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 4,
+      "position": [
+        -13.73,
+        0.0,
+        2.53
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_A_S04",
+      "zone": "Table_A",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 4,
+      "position": [
+        -13.73,
+        0.0,
+        3.97
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_A_N05",
+      "zone": "Table_A",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 5,
+      "position": [
+        -13.11,
+        0.0,
+        2.53
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_A_S05",
+      "zone": "Table_A",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 5,
+      "position": [
+        -13.11,
+        0.0,
+        3.97
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_A_N06",
+      "zone": "Table_A",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 6,
+      "position": [
+        -12.49,
+        0.0,
+        2.53
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_A_S06",
+      "zone": "Table_A",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 6,
+      "position": [
+        -12.49,
+        0.0,
+        3.97
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_A_N07",
+      "zone": "Table_A",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 7,
+      "position": [
+        -11.87,
+        0.0,
+        2.53
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_A_S07",
+      "zone": "Table_A",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 7,
+      "position": [
+        -11.87,
+        0.0,
+        3.97
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_A_N08",
+      "zone": "Table_A",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 8,
+      "position": [
+        -11.25,
+        0.0,
+        2.53
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_A_S08",
+      "zone": "Table_A",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 8,
+      "position": [
+        -11.25,
+        0.0,
+        3.97
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_A_N09",
+      "zone": "Table_A",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 9,
+      "position": [
+        -10.63,
+        0.0,
+        2.53
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_A_S09",
+      "zone": "Table_A",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 9,
+      "position": [
+        -10.63,
+        0.0,
+        3.97
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_B_N01",
+      "zone": "Table_B",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 1,
+      "position": [
+        -9.29,
+        0.0,
+        2.53
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_B_S01",
+      "zone": "Table_B",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 1,
+      "position": [
+        -9.29,
+        0.0,
+        3.97
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_B_N02",
+      "zone": "Table_B",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 2,
+      "position": [
+        -8.67,
+        0.0,
+        2.53
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_B_S02",
+      "zone": "Table_B",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 2,
+      "position": [
+        -8.67,
+        0.0,
+        3.97
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_B_N03",
+      "zone": "Table_B",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 3,
+      "position": [
+        -8.05,
+        0.0,
+        2.53
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_B_S03",
+      "zone": "Table_B",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 3,
+      "position": [
+        -8.05,
+        0.0,
+        3.97
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_B_N04",
+      "zone": "Table_B",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 4,
+      "position": [
+        -7.43,
+        0.0,
+        2.53
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_B_S04",
+      "zone": "Table_B",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 4,
+      "position": [
+        -7.43,
+        0.0,
+        3.97
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_B_N05",
+      "zone": "Table_B",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 5,
+      "position": [
+        -6.81,
+        0.0,
+        2.53
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_B_S05",
+      "zone": "Table_B",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 5,
+      "position": [
+        -6.81,
+        0.0,
+        3.97
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_B_N06",
+      "zone": "Table_B",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 6,
+      "position": [
+        -6.19,
+        0.0,
+        2.53
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_B_S06",
+      "zone": "Table_B",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 6,
+      "position": [
+        -6.19,
+        0.0,
+        3.97
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_B_N07",
+      "zone": "Table_B",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 7,
+      "position": [
+        -5.57,
+        0.0,
+        2.53
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_B_S07",
+      "zone": "Table_B",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 7,
+      "position": [
+        -5.57,
+        0.0,
+        3.97
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_B_N08",
+      "zone": "Table_B",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 8,
+      "position": [
+        -4.95,
+        0.0,
+        2.53
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_B_S08",
+      "zone": "Table_B",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 8,
+      "position": [
+        -4.95,
+        0.0,
+        3.97
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_B_N09",
+      "zone": "Table_B",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 9,
+      "position": [
+        -4.33,
+        0.0,
+        2.53
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_B_S09",
+      "zone": "Table_B",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 9,
+      "position": [
+        -4.33,
+        0.0,
+        3.97
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_C_N01",
+      "zone": "Table_C",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 1,
+      "position": [
+        -2.99,
+        0.0,
+        2.53
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_C_S01",
+      "zone": "Table_C",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 1,
+      "position": [
+        -2.99,
+        0.0,
+        3.97
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_C_N02",
+      "zone": "Table_C",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 2,
+      "position": [
+        -2.37,
+        0.0,
+        2.53
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_C_S02",
+      "zone": "Table_C",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 2,
+      "position": [
+        -2.37,
+        0.0,
+        3.97
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_C_N03",
+      "zone": "Table_C",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 3,
+      "position": [
+        -1.75,
+        0.0,
+        2.53
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_C_S03",
+      "zone": "Table_C",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 3,
+      "position": [
+        -1.75,
+        0.0,
+        3.97
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_C_N04",
+      "zone": "Table_C",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 4,
+      "position": [
+        -1.13,
+        0.0,
+        2.53
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_C_S04",
+      "zone": "Table_C",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 4,
+      "position": [
+        -1.13,
+        0.0,
+        3.97
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_C_N05",
+      "zone": "Table_C",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 5,
+      "position": [
+        -0.51,
+        0.0,
+        2.53
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_C_S05",
+      "zone": "Table_C",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 5,
+      "position": [
+        -0.51,
+        0.0,
+        3.97
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_C_N06",
+      "zone": "Table_C",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 6,
+      "position": [
+        0.11,
+        0.0,
+        2.53
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_C_S06",
+      "zone": "Table_C",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 6,
+      "position": [
+        0.11,
+        0.0,
+        3.97
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_C_N07",
+      "zone": "Table_C",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 7,
+      "position": [
+        0.73,
+        0.0,
+        2.53
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_C_S07",
+      "zone": "Table_C",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 7,
+      "position": [
+        0.73,
+        0.0,
+        3.97
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_C_N08",
+      "zone": "Table_C",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 8,
+      "position": [
+        1.35,
+        0.0,
+        2.53
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_C_S08",
+      "zone": "Table_C",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 8,
+      "position": [
+        1.35,
+        0.0,
+        3.97
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_C_N09",
+      "zone": "Table_C",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 9,
+      "position": [
+        1.97,
+        0.0,
+        2.53
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_C_S09",
+      "zone": "Table_C",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 9,
+      "position": [
+        1.97,
+        0.0,
+        3.97
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_D_N01",
+      "zone": "Table_D",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 1,
+      "position": [
+        3.31,
+        0.0,
+        2.53
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_D_S01",
+      "zone": "Table_D",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 1,
+      "position": [
+        3.31,
+        0.0,
+        3.97
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_D_N02",
+      "zone": "Table_D",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 2,
+      "position": [
+        3.93,
+        0.0,
+        2.53
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_D_S02",
+      "zone": "Table_D",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 2,
+      "position": [
+        3.93,
+        0.0,
+        3.97
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_D_N03",
+      "zone": "Table_D",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 3,
+      "position": [
+        4.55,
+        0.0,
+        2.53
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_D_S03",
+      "zone": "Table_D",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 3,
+      "position": [
+        4.55,
+        0.0,
+        3.97
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_D_N04",
+      "zone": "Table_D",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 4,
+      "position": [
+        5.17,
+        0.0,
+        2.53
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_D_S04",
+      "zone": "Table_D",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 4,
+      "position": [
+        5.17,
+        0.0,
+        3.97
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_D_N05",
+      "zone": "Table_D",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 5,
+      "position": [
+        5.79,
+        0.0,
+        2.53
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_D_S05",
+      "zone": "Table_D",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 5,
+      "position": [
+        5.79,
+        0.0,
+        3.97
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_D_N06",
+      "zone": "Table_D",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 6,
+      "position": [
+        6.41,
+        0.0,
+        2.53
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_D_S06",
+      "zone": "Table_D",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 6,
+      "position": [
+        6.41,
+        0.0,
+        3.97
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_E_N01",
+      "zone": "Table_E",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 1,
+      "position": [
+        -15.39,
+        0.0,
+        -1.32
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_E_S01",
+      "zone": "Table_E",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 1,
+      "position": [
+        -15.39,
+        0.0,
+        0.12
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_E_N02",
+      "zone": "Table_E",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 2,
+      "position": [
+        -14.77,
+        0.0,
+        -1.32
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_E_S02",
+      "zone": "Table_E",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 2,
+      "position": [
+        -14.77,
+        0.0,
+        0.12
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_E_N03",
+      "zone": "Table_E",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 3,
+      "position": [
+        -14.15,
+        0.0,
+        -1.32
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_E_S03",
+      "zone": "Table_E",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 3,
+      "position": [
+        -14.15,
+        0.0,
+        0.12
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_F_N01",
+      "zone": "Table_F",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 1,
+      "position": [
+        -7.34,
+        0.0,
+        -1.32
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_F_S01",
+      "zone": "Table_F",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 1,
+      "position": [
+        -7.34,
+        0.0,
+        0.12
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_F_N02",
+      "zone": "Table_F",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 2,
+      "position": [
+        -6.72,
+        0.0,
+        -1.32
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_F_S02",
+      "zone": "Table_F",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 2,
+      "position": [
+        -6.72,
+        0.0,
+        0.12
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_F_N03",
+      "zone": "Table_F",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 3,
+      "position": [
+        -6.1,
+        0.0,
+        -1.32
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_F_S03",
+      "zone": "Table_F",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 3,
+      "position": [
+        -6.1,
+        0.0,
+        0.12
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_F_N04",
+      "zone": "Table_F",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 4,
+      "position": [
+        -5.48,
+        0.0,
+        -1.32
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_F_S04",
+      "zone": "Table_F",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 4,
+      "position": [
+        -5.48,
+        0.0,
+        0.12
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_F_N05",
+      "zone": "Table_F",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 5,
+      "position": [
+        -4.86,
+        0.0,
+        -1.32
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_F_S05",
+      "zone": "Table_F",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 5,
+      "position": [
+        -4.86,
+        0.0,
+        0.12
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_F_N06",
+      "zone": "Table_F",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 6,
+      "position": [
+        -4.24,
+        0.0,
+        -1.32
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_F_S06",
+      "zone": "Table_F",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 6,
+      "position": [
+        -4.24,
+        0.0,
+        0.12
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_G_N01",
+      "zone": "Table_G",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 1,
+      "position": [
+        2.16,
+        0.0,
+        -1.32
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_G_S01",
+      "zone": "Table_G",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 1,
+      "position": [
+        2.16,
+        0.0,
+        0.12
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_G_N02",
+      "zone": "Table_G",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 2,
+      "position": [
+        2.78,
+        0.0,
+        -1.32
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_G_S02",
+      "zone": "Table_G",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 2,
+      "position": [
+        2.78,
+        0.0,
+        0.12
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_G_N03",
+      "zone": "Table_G",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 3,
+      "position": [
+        3.4,
+        0.0,
+        -1.32
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_G_S03",
+      "zone": "Table_G",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 3,
+      "position": [
+        3.4,
+        0.0,
+        0.12
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_G_N04",
+      "zone": "Table_G",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 4,
+      "position": [
+        4.02,
+        0.0,
+        -1.32
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_G_S04",
+      "zone": "Table_G",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 4,
+      "position": [
+        4.02,
+        0.0,
+        0.12
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_G_N05",
+      "zone": "Table_G",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 5,
+      "position": [
+        4.64,
+        0.0,
+        -1.32
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_G_S05",
+      "zone": "Table_G",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 5,
+      "position": [
+        4.64,
+        0.0,
+        0.12
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_G_N06",
+      "zone": "Table_G",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 6,
+      "position": [
+        5.26,
+        0.0,
+        -1.32
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_G_S06",
+      "zone": "Table_G",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 6,
+      "position": [
+        5.26,
+        0.0,
+        0.12
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_H_N01",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 1,
+      "position": [
+        -12.59,
+        0.0,
+        -4.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_H_S01",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 1,
+      "position": [
+        -12.59,
+        0.0,
+        -3.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_H_N02",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 2,
+      "position": [
+        -11.97,
+        0.0,
+        -4.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_H_S02",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 2,
+      "position": [
+        -11.97,
+        0.0,
+        -3.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_H_N03",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 3,
+      "position": [
+        -11.35,
+        0.0,
+        -4.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_H_S03",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 3,
+      "position": [
+        -11.35,
+        0.0,
+        -3.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_H_N04",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 4,
+      "position": [
+        -10.73,
+        0.0,
+        -4.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_H_S04",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 4,
+      "position": [
+        -10.73,
+        0.0,
+        -3.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_H_N05",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 5,
+      "position": [
+        -10.11,
+        0.0,
+        -4.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_H_S05",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 5,
+      "position": [
+        -10.11,
+        0.0,
+        -3.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_H_N06",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 6,
+      "position": [
+        -9.49,
+        0.0,
+        -4.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_H_S06",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 6,
+      "position": [
+        -9.49,
+        0.0,
+        -3.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_H_N07",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 7,
+      "position": [
+        -8.87,
+        0.0,
+        -4.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_H_S07",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 7,
+      "position": [
+        -8.87,
+        0.0,
+        -3.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_H_N08",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 8,
+      "position": [
+        -8.25,
+        0.0,
+        -4.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_H_S08",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 8,
+      "position": [
+        -8.25,
+        0.0,
+        -3.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_H_N09",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 9,
+      "position": [
+        -7.63,
+        0.0,
+        -4.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_H_S09",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 9,
+      "position": [
+        -7.63,
+        0.0,
+        -3.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_H_N10",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 10,
+      "position": [
+        -7.01,
+        0.0,
+        -4.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_H_S10",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 10,
+      "position": [
+        -7.01,
+        0.0,
+        -3.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_H_N11",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 11,
+      "position": [
+        -6.39,
+        0.0,
+        -4.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_H_S11",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 11,
+      "position": [
+        -6.39,
+        0.0,
+        -3.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_H_N12",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 12,
+      "position": [
+        -5.77,
+        0.0,
+        -4.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_H_S12",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 12,
+      "position": [
+        -5.77,
+        0.0,
+        -3.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_H_N13",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 13,
+      "position": [
+        -5.15,
+        0.0,
+        -4.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_H_S13",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 13,
+      "position": [
+        -5.15,
+        0.0,
+        -3.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_H_N14",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 14,
+      "position": [
+        -4.53,
+        0.0,
+        -4.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_H_S14",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 14,
+      "position": [
+        -4.53,
+        0.0,
+        -3.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_H_N15",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 15,
+      "position": [
+        -3.91,
+        0.0,
+        -4.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_H_S15",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 15,
+      "position": [
+        -3.91,
+        0.0,
+        -3.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_H_N16",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 16,
+      "position": [
+        -3.29,
+        0.0,
+        -4.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_H_S16",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 16,
+      "position": [
+        -3.29,
+        0.0,
+        -3.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_H_N17",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 17,
+      "position": [
+        -2.67,
+        0.0,
+        -4.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_H_S17",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 17,
+      "position": [
+        -2.67,
+        0.0,
+        -3.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_H_N18",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 18,
+      "position": [
+        -2.05,
+        0.0,
+        -4.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_H_S18",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 18,
+      "position": [
+        -2.05,
+        0.0,
+        -3.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_H_N19",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 19,
+      "position": [
+        -1.43,
+        0.0,
+        -4.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_H_S19",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 19,
+      "position": [
+        -1.43,
+        0.0,
+        -3.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_H_N20",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 20,
+      "position": [
+        -0.81,
+        0.0,
+        -4.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_H_S20",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 20,
+      "position": [
+        -0.81,
+        0.0,
+        -3.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_H_N21",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 21,
+      "position": [
+        -0.19,
+        0.0,
+        -4.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_H_S21",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 21,
+      "position": [
+        -0.19,
+        0.0,
+        -3.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_H_N22",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 22,
+      "position": [
+        0.43,
+        0.0,
+        -4.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_H_S22",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 22,
+      "position": [
+        0.43,
+        0.0,
+        -3.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_H_N23",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 23,
+      "position": [
+        1.05,
+        0.0,
+        -4.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_H_S23",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 23,
+      "position": [
+        1.05,
+        0.0,
+        -3.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_H_N24",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 24,
+      "position": [
+        1.67,
+        0.0,
+        -4.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_H_S24",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 24,
+      "position": [
+        1.67,
+        0.0,
+        -3.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_H_N25",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 25,
+      "position": [
+        2.29,
+        0.0,
+        -4.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_H_S25",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 25,
+      "position": [
+        2.29,
+        0.0,
+        -3.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_H_N26",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 26,
+      "position": [
+        2.91,
+        0.0,
+        -4.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_H_S26",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 26,
+      "position": [
+        2.91,
+        0.0,
+        -3.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_H_N27",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 27,
+      "position": [
+        3.53,
+        0.0,
+        -4.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_H_S27",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 27,
+      "position": [
+        3.53,
+        0.0,
+        -3.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_H_N28",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 28,
+      "position": [
+        4.15,
+        0.0,
+        -4.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_H_S28",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 28,
+      "position": [
+        4.15,
+        0.0,
+        -3.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_H_N29",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 29,
+      "position": [
+        4.77,
+        0.0,
+        -4.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_H_S29",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 29,
+      "position": [
+        4.77,
+        0.0,
+        -3.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_H_N30",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 30,
+      "position": [
+        5.39,
+        0.0,
+        -4.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_H_S30",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 30,
+      "position": [
+        5.39,
+        0.0,
+        -3.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_H_N31",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 31,
+      "position": [
+        6.01,
+        0.0,
+        -4.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_H_S31",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 31,
+      "position": [
+        6.01,
+        0.0,
+        -3.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_H_N32",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 32,
+      "position": [
+        6.63,
+        0.0,
+        -4.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_H_S32",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 32,
+      "position": [
+        6.63,
+        0.0,
+        -3.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_H_N33",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 33,
+      "position": [
+        7.25,
+        0.0,
+        -4.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_H_S33",
+      "zone": "Table_H",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 33,
+      "position": [
+        7.25,
+        0.0,
+        -3.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_I_N01",
+      "zone": "Table_I",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 1,
+      "position": [
+        -12.39,
+        0.0,
+        -8.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_I_S01",
+      "zone": "Table_I",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 1,
+      "position": [
+        -12.39,
+        0.0,
+        -7.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_I_N02",
+      "zone": "Table_I",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 2,
+      "position": [
+        -11.77,
+        0.0,
+        -8.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_I_S02",
+      "zone": "Table_I",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 2,
+      "position": [
+        -11.77,
+        0.0,
+        -7.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_I_N03",
+      "zone": "Table_I",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 3,
+      "position": [
+        -11.15,
+        0.0,
+        -8.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_I_S03",
+      "zone": "Table_I",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 3,
+      "position": [
+        -11.15,
+        0.0,
+        -7.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_I_N04",
+      "zone": "Table_I",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 4,
+      "position": [
+        -10.53,
+        0.0,
+        -8.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_I_S04",
+      "zone": "Table_I",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 4,
+      "position": [
+        -10.53,
+        0.0,
+        -7.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_I_N05",
+      "zone": "Table_I",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 5,
+      "position": [
+        -9.91,
+        0.0,
+        -8.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_I_S05",
+      "zone": "Table_I",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 5,
+      "position": [
+        -9.91,
+        0.0,
+        -7.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_I_N06",
+      "zone": "Table_I",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 6,
+      "position": [
+        -9.29,
+        0.0,
+        -8.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_I_S06",
+      "zone": "Table_I",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 6,
+      "position": [
+        -9.29,
+        0.0,
+        -7.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_I_N07",
+      "zone": "Table_I",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 7,
+      "position": [
+        -8.67,
+        0.0,
+        -8.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_I_S07",
+      "zone": "Table_I",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 7,
+      "position": [
+        -8.67,
+        0.0,
+        -7.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_I_N08",
+      "zone": "Table_I",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 8,
+      "position": [
+        -8.05,
+        0.0,
+        -8.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_I_S08",
+      "zone": "Table_I",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 8,
+      "position": [
+        -8.05,
+        0.0,
+        -7.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_I_N09",
+      "zone": "Table_I",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 9,
+      "position": [
+        -7.43,
+        0.0,
+        -8.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_I_S09",
+      "zone": "Table_I",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 9,
+      "position": [
+        -7.43,
+        0.0,
+        -7.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_J_N01",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 1,
+      "position": [
+        -5.39,
+        0.0,
+        -8.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_J_S01",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 1,
+      "position": [
+        -5.39,
+        0.0,
+        -7.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_J_N02",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 2,
+      "position": [
+        -4.77,
+        0.0,
+        -8.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_J_S02",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 2,
+      "position": [
+        -4.77,
+        0.0,
+        -7.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_J_N03",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 3,
+      "position": [
+        -4.15,
+        0.0,
+        -8.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_J_S03",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 3,
+      "position": [
+        -4.15,
+        0.0,
+        -7.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_J_N04",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 4,
+      "position": [
+        -3.53,
+        0.0,
+        -8.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_J_S04",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 4,
+      "position": [
+        -3.53,
+        0.0,
+        -7.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_J_N05",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 5,
+      "position": [
+        -2.91,
+        0.0,
+        -8.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_J_S05",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 5,
+      "position": [
+        -2.91,
+        0.0,
+        -7.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_J_N06",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 6,
+      "position": [
+        -2.29,
+        0.0,
+        -8.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_J_S06",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 6,
+      "position": [
+        -2.29,
+        0.0,
+        -7.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_J_N07",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 7,
+      "position": [
+        -1.67,
+        0.0,
+        -8.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_J_S07",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 7,
+      "position": [
+        -1.67,
+        0.0,
+        -7.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_J_N08",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 8,
+      "position": [
+        -1.05,
+        0.0,
+        -8.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_J_S08",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 8,
+      "position": [
+        -1.05,
+        0.0,
+        -7.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_J_N09",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 9,
+      "position": [
+        -0.43,
+        0.0,
+        -8.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_J_S09",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 9,
+      "position": [
+        -0.43,
+        0.0,
+        -7.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_J_N10",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 10,
+      "position": [
+        0.19,
+        0.0,
+        -8.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_J_S10",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 10,
+      "position": [
+        0.19,
+        0.0,
+        -7.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_J_N11",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 11,
+      "position": [
+        0.81,
+        0.0,
+        -8.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_J_S11",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 11,
+      "position": [
+        0.81,
+        0.0,
+        -7.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_J_N12",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 12,
+      "position": [
+        1.43,
+        0.0,
+        -8.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_J_S12",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 12,
+      "position": [
+        1.43,
+        0.0,
+        -7.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_J_N13",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 13,
+      "position": [
+        2.05,
+        0.0,
+        -8.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_J_S13",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 13,
+      "position": [
+        2.05,
+        0.0,
+        -7.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_J_N14",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 14,
+      "position": [
+        2.67,
+        0.0,
+        -8.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_J_S14",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 14,
+      "position": [
+        2.67,
+        0.0,
+        -7.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_J_N15",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 15,
+      "position": [
+        3.29,
+        0.0,
+        -8.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_J_S15",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 15,
+      "position": [
+        3.29,
+        0.0,
+        -7.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_J_N16",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 16,
+      "position": [
+        3.91,
+        0.0,
+        -8.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_J_S16",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 16,
+      "position": [
+        3.91,
+        0.0,
+        -7.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_J_N17",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 17,
+      "position": [
+        4.53,
+        0.0,
+        -8.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_J_S17",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 17,
+      "position": [
+        4.53,
+        0.0,
+        -7.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_J_N18",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 18,
+      "position": [
+        5.15,
+        0.0,
+        -8.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_J_S18",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 18,
+      "position": [
+        5.15,
+        0.0,
+        -7.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_J_N19",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 19,
+      "position": [
+        5.77,
+        0.0,
+        -8.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_J_S19",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 19,
+      "position": [
+        5.77,
+        0.0,
+        -7.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_J_N20",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 20,
+      "position": [
+        6.39,
+        0.0,
+        -8.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_J_S20",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 20,
+      "position": [
+        6.39,
+        0.0,
+        -7.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_J_N21",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "N",
+      "index": 21,
+      "position": [
+        7.01,
+        0.0,
+        -8.77
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_J_S21",
+      "zone": "Table_J",
+      "seatType": "table_chair",
+      "side": "S",
+      "index": 21,
+      "position": [
+        7.01,
+        0.0,
+        -7.33
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_K_W01",
+      "zone": "Table_K",
+      "seatType": "table_chair",
+      "side": "W",
+      "index": 1,
+      "position": [
+        10.08,
+        0.0,
+        -7.99
+      ],
+      "rotationY": 1.5708
+    },
+    {
+      "seatId": "Seat_K_E01",
+      "zone": "Table_K",
+      "seatType": "table_chair",
+      "side": "E",
+      "index": 1,
+      "position": [
+        11.52,
+        0.0,
+        -7.99
+      ],
+      "rotationY": -1.5708
+    },
+    {
+      "seatId": "Seat_K_W02",
+      "zone": "Table_K",
+      "seatType": "table_chair",
+      "side": "W",
+      "index": 2,
+      "position": [
+        10.08,
+        0.0,
+        -7.37
+      ],
+      "rotationY": 1.5708
+    },
+    {
+      "seatId": "Seat_K_E02",
+      "zone": "Table_K",
+      "seatType": "table_chair",
+      "side": "E",
+      "index": 2,
+      "position": [
+        11.52,
+        0.0,
+        -7.37
+      ],
+      "rotationY": -1.5708
+    },
+    {
+      "seatId": "Seat_K_W03",
+      "zone": "Table_K",
+      "seatType": "table_chair",
+      "side": "W",
+      "index": 3,
+      "position": [
+        10.08,
+        0.0,
+        -6.75
+      ],
+      "rotationY": 1.5708
+    },
+    {
+      "seatId": "Seat_K_E03",
+      "zone": "Table_K",
+      "seatType": "table_chair",
+      "side": "E",
+      "index": 3,
+      "position": [
+        11.52,
+        0.0,
+        -6.75
+      ],
+      "rotationY": -1.5708
+    },
+    {
+      "seatId": "Seat_K_W04",
+      "zone": "Table_K",
+      "seatType": "table_chair",
+      "side": "W",
+      "index": 4,
+      "position": [
+        10.08,
+        0.0,
+        -6.13
+      ],
+      "rotationY": 1.5708
+    },
+    {
+      "seatId": "Seat_K_E04",
+      "zone": "Table_K",
+      "seatType": "table_chair",
+      "side": "E",
+      "index": 4,
+      "position": [
+        11.52,
+        0.0,
+        -6.13
+      ],
+      "rotationY": -1.5708
+    },
+    {
+      "seatId": "Seat_K_W05",
+      "zone": "Table_K",
+      "seatType": "table_chair",
+      "side": "W",
+      "index": 5,
+      "position": [
+        10.08,
+        0.0,
+        -5.51
+      ],
+      "rotationY": 1.5708
+    },
+    {
+      "seatId": "Seat_K_E05",
+      "zone": "Table_K",
+      "seatType": "table_chair",
+      "side": "E",
+      "index": 5,
+      "position": [
+        11.52,
+        0.0,
+        -5.51
+      ],
+      "rotationY": -1.5708
+    },
+    {
+      "seatId": "Seat_K_W06",
+      "zone": "Table_K",
+      "seatType": "table_chair",
+      "side": "W",
+      "index": 6,
+      "position": [
+        10.08,
+        0.0,
+        -4.89
+      ],
+      "rotationY": 1.5708
+    },
+    {
+      "seatId": "Seat_K_E06",
+      "zone": "Table_K",
+      "seatType": "table_chair",
+      "side": "E",
+      "index": 6,
+      "position": [
+        11.52,
+        0.0,
+        -4.89
+      ],
+      "rotationY": -1.5708
+    },
+    {
+      "seatId": "Seat_K_W07",
+      "zone": "Table_K",
+      "seatType": "table_chair",
+      "side": "W",
+      "index": 7,
+      "position": [
+        10.08,
+        0.0,
+        -4.27
+      ],
+      "rotationY": 1.5708
+    },
+    {
+      "seatId": "Seat_K_E07",
+      "zone": "Table_K",
+      "seatType": "table_chair",
+      "side": "E",
+      "index": 7,
+      "position": [
+        11.52,
+        0.0,
+        -4.27
+      ],
+      "rotationY": -1.5708
+    },
+    {
+      "seatId": "Seat_K_W08",
+      "zone": "Table_K",
+      "seatType": "table_chair",
+      "side": "W",
+      "index": 8,
+      "position": [
+        10.08,
+        0.0,
+        -3.65
+      ],
+      "rotationY": 1.5708
+    },
+    {
+      "seatId": "Seat_K_E08",
+      "zone": "Table_K",
+      "seatType": "table_chair",
+      "side": "E",
+      "index": 8,
+      "position": [
+        11.52,
+        0.0,
+        -3.65
+      ],
+      "rotationY": -1.5708
+    },
+    {
+      "seatId": "Seat_K_W09",
+      "zone": "Table_K",
+      "seatType": "table_chair",
+      "side": "W",
+      "index": 9,
+      "position": [
+        10.08,
+        0.0,
+        -3.03
+      ],
+      "rotationY": 1.5708
+    },
+    {
+      "seatId": "Seat_K_E09",
+      "zone": "Table_K",
+      "seatType": "table_chair",
+      "side": "E",
+      "index": 9,
+      "position": [
+        11.52,
+        0.0,
+        -3.03
+      ],
+      "rotationY": -1.5708
+    },
+    {
+      "seatId": "Seat_L_W01",
+      "zone": "Table_L",
+      "seatType": "table_chair",
+      "side": "W",
+      "index": 1,
+      "position": [
+        13.08,
+        0.0,
+        -7.99
+      ],
+      "rotationY": 1.5708
+    },
+    {
+      "seatId": "Seat_L_E01",
+      "zone": "Table_L",
+      "seatType": "table_chair",
+      "side": "E",
+      "index": 1,
+      "position": [
+        14.52,
+        0.0,
+        -7.99
+      ],
+      "rotationY": -1.5708
+    },
+    {
+      "seatId": "Seat_L_W02",
+      "zone": "Table_L",
+      "seatType": "table_chair",
+      "side": "W",
+      "index": 2,
+      "position": [
+        13.08,
+        0.0,
+        -7.37
+      ],
+      "rotationY": 1.5708
+    },
+    {
+      "seatId": "Seat_L_E02",
+      "zone": "Table_L",
+      "seatType": "table_chair",
+      "side": "E",
+      "index": 2,
+      "position": [
+        14.52,
+        0.0,
+        -7.37
+      ],
+      "rotationY": -1.5708
+    },
+    {
+      "seatId": "Seat_L_W03",
+      "zone": "Table_L",
+      "seatType": "table_chair",
+      "side": "W",
+      "index": 3,
+      "position": [
+        13.08,
+        0.0,
+        -6.75
+      ],
+      "rotationY": 1.5708
+    },
+    {
+      "seatId": "Seat_L_E03",
+      "zone": "Table_L",
+      "seatType": "table_chair",
+      "side": "E",
+      "index": 3,
+      "position": [
+        14.52,
+        0.0,
+        -6.75
+      ],
+      "rotationY": -1.5708
+    },
+    {
+      "seatId": "Seat_L_W04",
+      "zone": "Table_L",
+      "seatType": "table_chair",
+      "side": "W",
+      "index": 4,
+      "position": [
+        13.08,
+        0.0,
+        -6.13
+      ],
+      "rotationY": 1.5708
+    },
+    {
+      "seatId": "Seat_L_E04",
+      "zone": "Table_L",
+      "seatType": "table_chair",
+      "side": "E",
+      "index": 4,
+      "position": [
+        14.52,
+        0.0,
+        -6.13
+      ],
+      "rotationY": -1.5708
+    },
+    {
+      "seatId": "Seat_L_W05",
+      "zone": "Table_L",
+      "seatType": "table_chair",
+      "side": "W",
+      "index": 5,
+      "position": [
+        13.08,
+        0.0,
+        -5.51
+      ],
+      "rotationY": 1.5708
+    },
+    {
+      "seatId": "Seat_L_E05",
+      "zone": "Table_L",
+      "seatType": "table_chair",
+      "side": "E",
+      "index": 5,
+      "position": [
+        14.52,
+        0.0,
+        -5.51
+      ],
+      "rotationY": -1.5708
+    },
+    {
+      "seatId": "Seat_L_W06",
+      "zone": "Table_L",
+      "seatType": "table_chair",
+      "side": "W",
+      "index": 6,
+      "position": [
+        13.08,
+        0.0,
+        -4.89
+      ],
+      "rotationY": 1.5708
+    },
+    {
+      "seatId": "Seat_L_E06",
+      "zone": "Table_L",
+      "seatType": "table_chair",
+      "side": "E",
+      "index": 6,
+      "position": [
+        14.52,
+        0.0,
+        -4.89
+      ],
+      "rotationY": -1.5708
+    },
+    {
+      "seatId": "Seat_L_W07",
+      "zone": "Table_L",
+      "seatType": "table_chair",
+      "side": "W",
+      "index": 7,
+      "position": [
+        13.08,
+        0.0,
+        -4.27
+      ],
+      "rotationY": 1.5708
+    },
+    {
+      "seatId": "Seat_L_E07",
+      "zone": "Table_L",
+      "seatType": "table_chair",
+      "side": "E",
+      "index": 7,
+      "position": [
+        14.52,
+        0.0,
+        -4.27
+      ],
+      "rotationY": -1.5708
+    },
+    {
+      "seatId": "Seat_L_W08",
+      "zone": "Table_L",
+      "seatType": "table_chair",
+      "side": "W",
+      "index": 8,
+      "position": [
+        13.08,
+        0.0,
+        -3.65
+      ],
+      "rotationY": 1.5708
+    },
+    {
+      "seatId": "Seat_L_E08",
+      "zone": "Table_L",
+      "seatType": "table_chair",
+      "side": "E",
+      "index": 8,
+      "position": [
+        14.52,
+        0.0,
+        -3.65
+      ],
+      "rotationY": -1.5708
+    },
+    {
+      "seatId": "Seat_L_W09",
+      "zone": "Table_L",
+      "seatType": "table_chair",
+      "side": "W",
+      "index": 9,
+      "position": [
+        13.08,
+        0.0,
+        -3.03
+      ],
+      "rotationY": 1.5708
+    },
+    {
+      "seatId": "Seat_L_E09",
+      "zone": "Table_L",
+      "seatType": "table_chair",
+      "side": "E",
+      "index": 9,
+      "position": [
+        14.52,
+        0.0,
+        -3.03
+      ],
+      "rotationY": -1.5708
+    },
+    {
+      "seatId": "Seat_Pillar1_N",
+      "zone": "Pillar_1",
+      "seatType": "pillar_magazine_desk",
+      "side": "N",
+      "index": 1,
+      "position": [
+        -10.55,
+        0.0,
+        -1.79
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_Pillar1_S",
+      "zone": "Pillar_1",
+      "seatType": "pillar_magazine_desk",
+      "side": "S",
+      "index": 2,
+      "position": [
+        -10.55,
+        0.0,
+        0.59
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_Pillar1_E",
+      "zone": "Pillar_1",
+      "seatType": "pillar_magazine_desk",
+      "side": "E",
+      "index": 3,
+      "position": [
+        -9.36,
+        0.0,
+        -0.6
+      ],
+      "rotationY": -1.5708
+    },
+    {
+      "seatId": "Seat_Pillar1_W",
+      "zone": "Pillar_1",
+      "seatType": "pillar_magazine_desk",
+      "side": "W",
+      "index": 4,
+      "position": [
+        -11.74,
+        0.0,
+        -0.6
+      ],
+      "rotationY": 1.5708
+    },
+    {
+      "seatId": "Seat_Pillar2_N",
+      "zone": "Pillar_2",
+      "seatType": "pillar_magazine_desk",
+      "side": "N",
+      "index": 1,
+      "position": [
+        -1.05,
+        0.0,
+        -1.79
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_Pillar2_S",
+      "zone": "Pillar_2",
+      "seatType": "pillar_magazine_desk",
+      "side": "S",
+      "index": 2,
+      "position": [
+        -1.05,
+        0.0,
+        0.59
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_Pillar2_E",
+      "zone": "Pillar_2",
+      "seatType": "pillar_magazine_desk",
+      "side": "E",
+      "index": 3,
+      "position": [
+        0.14,
+        0.0,
+        -0.6
+      ],
+      "rotationY": -1.5708
+    },
+    {
+      "seatId": "Seat_Pillar2_W",
+      "zone": "Pillar_2",
+      "seatType": "pillar_magazine_desk",
+      "side": "W",
+      "index": 4,
+      "position": [
+        -2.24,
+        0.0,
+        -0.6
+      ],
+      "rotationY": 1.5708
+    },
+    {
+      "seatId": "Seat_Pillar3_N",
+      "zone": "Pillar_3",
+      "seatType": "pillar_magazine_desk",
+      "side": "N",
+      "index": 1,
+      "position": [
+        8.45,
+        0.0,
+        -1.79
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "seatId": "Seat_Pillar3_S",
+      "zone": "Pillar_3",
+      "seatType": "pillar_magazine_desk",
+      "side": "S",
+      "index": 2,
+      "position": [
+        8.45,
+        0.0,
+        0.59
+      ],
+      "rotationY": 3.1416
+    },
+    {
+      "seatId": "Seat_Pillar3_E",
+      "zone": "Pillar_3",
+      "seatType": "pillar_magazine_desk",
+      "side": "E",
+      "index": 3,
+      "position": [
+        9.64,
+        0.0,
+        -0.6
+      ],
+      "rotationY": -1.5708
+    },
+    {
+      "seatId": "Seat_Pillar3_W",
+      "zone": "Pillar_3",
+      "seatType": "pillar_magazine_desk",
+      "side": "W",
+      "index": 4,
+      "position": [
+        7.26,
+        0.0,
+        -0.6
+      ],
+      "rotationY": 1.5708
+    }
+  ]
+}

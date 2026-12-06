@@ -22,6 +22,7 @@ from apps.library.models import (
     Reservation,
     SeatClosure,
 )
+from apps.library.seat_catalog import seat_code_metadata_map
 from apps.library.services import (
     AllocationRequestItem,
     cancel_reservation,
@@ -68,8 +69,13 @@ def index_view(request: HttpRequest) -> HttpResponse:
         .filter(is_active=True)
         .order_by("zone__name", "seat_code")
     )
-    zones = list(LibraryZone.objects.all().order_by("floor_no", "name"))
+    zones = list(
+        LibraryZone.objects.filter(seats__is_active=True)
+        .distinct()
+        .order_by("floor_no", "name")
+    )
     policy = BookingPolicy.get_active()
+    meta_map = seat_code_metadata_map()
 
     zone_filters = [
         {
@@ -86,11 +92,11 @@ def index_view(request: HttpRequest) -> HttpResponse:
     holding_allocs = AttendeeSessionAllocation.objects.filter(
         session__session_date=selected_date,
         status__in=AttendeeSessionAllocation.HOLDING_STATUSES,
-    ).values_list("seat_id", "session_id", "status")
+    ).values_list("seat_id", "session_id", "status", "attendee_id")
 
-    pair_status_map: dict[tuple[int, int], str] = {}
-    for st_id, sess_id, alloc_st in holding_allocs:
-        pair_status_map[(st_id, sess_id)] = alloc_st
+    pair_status_map: dict[tuple[int, int], tuple[str, object]] = {}
+    for st_id, sess_id, alloc_st, attendee_id in holding_allocs:
+        pair_status_map[(st_id, sess_id)] = (alloc_st, attendee_id)
 
     closed_pairs = set(
         SeatClosure.objects.filter(session__session_date=selected_date).values_list(
@@ -98,6 +104,7 @@ def index_view(request: HttpRequest) -> HttpResponse:
         )
     )
 
+    current_uid = request.user.id
     availability_rows = []
     seat_payload = []
     for index, seat in enumerate(seats):
@@ -108,8 +115,11 @@ def index_view(request: HttpRequest) -> HttpResponse:
                 state = "CLOSED"
                 js_state = "occupied"
             elif (seat.id, sess.id) in pair_status_map:
-                alloc_st = pair_status_map[(seat.id, sess.id)]
-                if alloc_st == AttendeeSessionAllocation.AllocationStatus.PENDING:
+                alloc_st, attendee_id = pair_status_map[(seat.id, sess.id)]
+                if attendee_id == current_uid:
+                    state = "YOURS"
+                    js_state = "yours"
+                elif alloc_st == AttendeeSessionAllocation.AllocationStatus.PENDING:
                     state = "HELD_PENDING"
                     js_state = "reserved"
                 else:
@@ -123,18 +133,19 @@ def index_view(request: HttpRequest) -> HttpResponse:
 
         availability_rows.append({"seat": seat, "slots": slot_states})
 
-        row = index // 6
-        col = index % 6
         status = "occupied" if seat.zone.is_closed else "available"
         if session_states:
             vals = set(session_states.values())
-            if "available" in vals:
+            if "yours" in vals:
+                status = "yours"
+            elif "available" in vals:
                 status = "available"
             elif "reserved" in vals:
                 status = "reserved"
             else:
                 status = "occupied"
 
+        m_info = meta_map.get(seat.seat_code, {})
         seat_payload.append(
             {
                 "code": seat.seat_code,
@@ -146,8 +157,11 @@ def index_view(request: HttpRequest) -> HttpResponse:
                 "hasPower": seat.has_power_outlet,
                 "status": status,
                 "sessionStates": session_states,
-                "x": 192 + col * 30,
-                "y": 26 + row * 62,
+                "glbNode": m_info.get("glbNode"),
+                "seatType": m_info.get("seatType", "table_chair"),
+                "rawZone": m_info.get("rawZone", ""),
+                "pos3d": m_info.get("position"),
+                "rotY": m_info.get("rotationY", 0.0),
             }
         )
 

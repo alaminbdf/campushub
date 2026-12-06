@@ -98,6 +98,8 @@ USE_TZ = True
 
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+WHITENOISE_USE_FINDERS = DEBUG or not bool(RENDER_EXTERNAL_HOSTNAME)
+WHITENOISE_AUTOREFRESH = DEBUG or not bool(RENDER_EXTERNAL_HOSTNAME)
 STORAGES = {
     "default": {
         "BACKEND": "django.core.files.storage.FileSystemStorage",
