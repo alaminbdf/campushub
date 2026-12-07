@@ -87,11 +87,11 @@
 
   .studio-grid {
     display: grid;
-    grid-template-columns: 296px minmax(0, 1fr);
+    grid-template-columns: 306px minmax(0, 1fr);
     gap: 12px;
     align-items: stretch;
-    height: calc(100vh - 122px);
-    min-height: 460px;
+    height: calc(100vh - 74px);
+    min-height: 480px;
   }
 
   .floating-panel {
@@ -907,12 +907,15 @@
   <button type="button" class="topbar-action-link" data-bs-toggle="modal" data-bs-target="#bookingRulesModal">
     <i class="bi bi-info-circle"></i><span>Rules</span>
   </button>
-  <div class="topbar-date-pill">
+  <div class="topbar-date-pill" style="cursor:pointer;" onclick="const i=this.querySelector('input'); if(i && i.showPicker) i.showPicker();">
     <i class="bi bi-calendar3"></i>
     <input
       type="date"
       name="date"
       value="{{ selected_date|date:'Y-m-d' }}"
+      {% if user.role == 'STUDENT' %}min="{{ today_date|date:'Y-m-d' }}" max="{{ max_booking_date|date:'Y-m-d' }}"{% endif %}
+      style="cursor:pointer;"
+      onclick="if(this.showPicker) this.showPicker();"
       onchange="this.form.submit()"
       aria-label="Booking Date"
     >
@@ -936,11 +939,22 @@
         </button>
       </div>
 
-      <!-- Zone Dropdown -->
+      <!-- Library Section Dropdown (Only Newspaper & Periodicals has an active 3D map) -->
       <div class="mb-2">
-        <label for="zoneDropdown" class="sub-label mt-0 mb-1 d-block">Zone</label>
+        <label for="sectionDropdown" class="sub-label mt-0 mb-1 d-block">Library Section</label>
+        <select id="sectionDropdown" class="form-select form-select-sm">
+          <option value="newspaper-periodicals" selected>Newspaper &amp; Periodicals</option>
+          <option value="silent-study" disabled>Silent Study (Coming Soon)</option>
+          <option value="general-section" disabled>General Section (Coming Soon)</option>
+          <option value="bangladesh-corner" disabled>Bangladesh Corner (Coming Soon)</option>
+        </select>
+      </div>
+
+      <!-- Seating Area Dropdown (Sub-areas under Newspaper & Periodicals) -->
+      <div class="mb-2">
+        <label for="zoneDropdown" class="sub-label mt-1 mb-1 d-block">Seating Area</label>
         <select id="zoneDropdown" class="form-select form-select-sm" onchange="onZoneDropdownChange(this.value)">
-          <option value="all">All Zones</option>
+          <option value="all">All Seating Areas</option>
           {% for zf in zone_filters %}
           <option value="{{ zf.slug }}">{{ zf.name }}{% if zf.is_closed %} (Closed){% endif %}</option>
           {% endfor %}
@@ -965,6 +979,23 @@
           <div class="text-muted text-truncate" style="font-size:0.7rem;" id="selectedSeatMeta">Click any seat in 3D or choose above</div>
         </div>
         <span class="seat-status-chip available d-none" id="selectedSeatBadge">AVAILABLE</span>
+      </div>
+
+      <!-- Session Filter Timeline (Moved to Left Panel right after Seat Selection) -->
+      <div class="mb-2" id="timelineBar">
+        <div class="sub-label mt-1 mb-1">Session View</div>
+        <div class="d-flex flex-column gap-1">
+          <div class="time-tick selected-slot text-start d-flex align-items-center justify-content-between py-1 px-2" data-session-id="all" onclick="pickTimelineSlot(this, 'all', 'All Sessions')">
+            <span class="tick-label">All Sessions</span>
+            <span class="tick-bar m-0" style="width:28px;height:6px;"></span>
+          </div>
+          {% for session in sessions %}
+          <div class="time-tick {% if not session.is_closed %}avail-slot{% endif %} text-start d-flex align-items-center justify-content-between py-1 px-2" data-session-id="{{ session.id }}" onclick="pickTimelineSlot(this, '{{ session.id }}', '{{ session.label|escapejs }}')">
+            <span class="tick-label">{{ session.label }}</span>
+            <span class="tick-bar m-0" style="width:28px;height:6px;"></span>
+          </div>
+          {% endfor %}
+        </div>
       </div>
 
       {% if user.role == 'STUDENT' %}
@@ -1131,20 +1162,6 @@
       </div>
     </section>
   </div>
-
-  <!-- Bottom Dynamic Session Timeline Bar -->
-  <div class="bottom-timeline-bar" id="timelineBar">
-    <div class="time-tick selected-slot" data-session-id="all" onclick="pickTimelineSlot(this, 'all', 'All Day Overview')">
-      <div class="tick-bar"></div>
-      <div class="tick-label">All Sessions</div>
-    </div>
-    {% for session in sessions %}
-    <div class="time-tick {% if not session.is_closed %}avail-slot{% endif %}" data-session-id="{{ session.id }}" onclick="pickTimelineSlot(this, '{{ session.id }}', '{{ session.label|escapejs }}')">
-      <div class="tick-bar"></div>
-      <div class="tick-label">{{ session.label }}</div>
-    </div>
-    {% endfor %}
-  </div>
 </div>
 
 <!-- Compact Active Booking Rules Modal (FR-LIB-02 — keeps 3D Studio zero-scroll) -->
@@ -1265,7 +1282,10 @@
 
   function renderSeatsAndCallout() {
     let avail = 0, occ = 0, res = 0, yours = 0;
-    SEATS_3D.forEach(s => {
+    const scopedSeats = currentZone === "all"
+      ? SEATS_3D
+      : SEATS_3D.filter(s => s.zone === currentZone);
+    scopedSeats.forEach(s => {
       const st = getSeatDisplayStatus(s);
       if (st === "available") avail++;
       else if (st === "occupied") occ++;
@@ -1350,8 +1370,20 @@
     return inZone.length > 0 ? inZone : SEATS_3D.filter(s => getSeatDisplayStatus(s) === "available");
   }
 
+  function isStudyCarrelSeat(seat) {
+    if (!seat) return false;
+    const code = String(seat.code || seat.seat_code || "").toLowerCase();
+    const zname = String(seat.zoneName || seat.zone || seat.sub || "").toLowerCase();
+    return zname.includes("carrel") || zname.includes("kernel") || code.includes("carrel") || code.includes("kernel") || code.startsWith("cr-");
+  }
+
+  function isCarrelOptionText(text) {
+    const t = String(text || "").toLowerCase();
+    return t.includes("carrel") || t.includes("kernel") || t.startsWith("cr-");
+  }
+
   function pickRandomAvailableSeat() {
-    const pool = getAvailablePool();
+    const pool = getAvailablePool().filter(s => !isStudyCarrelSeat(s));
     if (pool.length === 0) return;
     const candidates = pool.length > 1 ? pool.filter(s => s.code !== currentSelectedCode) : pool;
     const chosen = candidates[Math.floor(Math.random() * candidates.length)];
@@ -1391,6 +1423,39 @@
     renderSeatsAndCallout();
   }
 
+  function syncCarrelRestrictionsForMode(isGroup) {
+    // Hide/disable Study Carrel options in Invitee seat dropdowns (always group)
+    document.querySelectorAll('select[name^="invitee_seat_id_"]').forEach(sel => {
+      Array.from(sel.options).forEach(opt => {
+        if (isCarrelOptionText(opt.textContent)) {
+          opt.disabled = true;
+          opt.hidden = true;
+        }
+      });
+      if (sel.selectedOptions[0] && sel.selectedOptions[0].disabled) {
+        const firstValid = Array.from(sel.options).find(o => !o.disabled);
+        if (firstValid) sel.value = firstValid.value;
+      }
+    });
+
+    // In Group mode, also disable Study Carrel options in main Seat dropdown & clear if selected
+    const seatSel = document.getElementById("seatDropdown");
+    if (seatSel) {
+      Array.from(seatSel.options).forEach(opt => {
+        if (!opt.value) return;
+        if (isCarrelOptionText(opt.textContent)) {
+          opt.disabled = isGroup;
+        }
+      });
+    }
+    if (isGroup && currentSelectedCode) {
+      const selSeat = SEATS_3D.find(s => s.code === currentSelectedCode);
+      if (isStudyCarrelSeat(selSeat)) {
+        clearSeatSelection();
+      }
+    }
+  }
+
   function switchMode(mode) {
     const isGroup = mode === "group";
     const indivBtn = document.getElementById("modeIndivBtn");
@@ -1402,6 +1467,7 @@
     groupBtn.classList.toggle("active", isGroup);
     indivForm.classList.toggle("d-none", isGroup);
     groupForm.classList.toggle("d-none", !isGroup);
+    syncCarrelRestrictionsForMode(isGroup);
     renderSeatsAndCallout();
   }
 
@@ -1477,6 +1543,7 @@
     wrapper.innerHTML = html.trim();
     container.appendChild(wrapper.firstElementChild);
     syncInviteeControls();
+    syncCarrelRestrictionsForMode(true);
   }
 
   function removeInviteeRow(btnEl) {
@@ -1488,6 +1555,7 @@
   document.addEventListener("DOMContentLoaded", () => {
     renderSeatsAndCallout();
     syncInviteeControls();
+    syncCarrelRestrictionsForMode(false);
   });
 </script>
 <script type="module">

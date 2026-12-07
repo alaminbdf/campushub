@@ -81,6 +81,19 @@ def expire_stale_group_invites(*, now: datetime | None = None) -> int:
     return expired_count
 
 
+def is_study_carrel_seat(seat: LibrarySeat) -> bool:
+    """Returns True if the seat belongs to Study Carrels (individual quiet study only)."""
+    code = (seat.seat_code or "").lower()
+    zname = (seat.zone.name or "").lower()
+    return (
+        "carrel" in zname
+        or "kernel" in zname
+        or "carrel" in code
+        or "kernel" in code
+        or code.startswith("cr-")
+    )
+
+
 def _validate_attendee_limits(
     *,
     attendee: User,
@@ -184,6 +197,15 @@ def create_reservation(
     current_time = now or timezone.now()
     expire_stale_group_invites(now=current_time)
 
+    # Enforce 1-day advance booking window: students can only book for today or tomorrow
+    if supervisor_override_by is None:
+        today_local = timezone.localtime(current_time).date()
+        max_advance_date = today_local + timedelta(days=1)
+        if operational_date < today_local or operational_date > max_advance_date:
+            raise ValidationError(
+                "Seats can only be booked for today or tomorrow (maximum 1 day in advance)."
+            )
+
     if idempotency_key:
         existing = Reservation.objects.filter(idempotency_key=idempotency_key).first()
         if existing:
@@ -265,6 +287,11 @@ def create_reservation(
 
             seen_pairs: set[tuple[int, int]] = set()
             for item in items:
+                seat_obj = locked_seats[item.seat_id]
+                if is_group and supervisor_override_by is None and is_study_carrel_seat(seat_obj):
+                    raise ValidationError(
+                        f"Seat {seat_obj.seat_code} is a Study Carrel and cannot be booked in a group reservation."
+                    )
                 pair = (item.seat_id, item.session_id)
                 if pair in seen_pairs:
                     raise ValidationError("Cannot assign two attendees to the same seat and session.")
@@ -619,6 +646,11 @@ def modify_reservation(
             by_attendee: dict[UUID, list[LibrarySession]] = {}
             seen_pairs: set[tuple[int, int]] = set()
             for item in items:
+                seat_obj = locked_seats[item.seat_id]
+                if reservation.booking_type == Reservation.BookingType.GROUP and is_study_carrel_seat(seat_obj):
+                    raise ValidationError(
+                        f"Seat {seat_obj.seat_code} is a Study Carrel and cannot be booked in a group reservation."
+                    )
                 pair = (item.seat_id, item.session_id)
                 if pair in seen_pairs:
                     raise ValidationError("Cannot assign two attendees to the same seat and session.")

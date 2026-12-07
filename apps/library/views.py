@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 import re
 import uuid
 from django.contrib import messages
@@ -56,10 +56,16 @@ def index_view(request: HttpRequest) -> HttpResponse:
 
     date_str = request.GET.get("date")
     today = timezone.localdate()
+    max_booking_date = today + timedelta(days=1)
     try:
         selected_date = date.fromisoformat(date_str) if date_str else today
     except ValueError:
         selected_date = today
+    if request.user.role == OperationalRole.STUDENT:
+        if selected_date < today:
+            selected_date = today
+        elif selected_date > max_booking_date:
+            selected_date = max_booking_date
 
     sessions = list(
         LibrarySession.objects.filter(session_date=selected_date).order_by("slot_order")
@@ -207,6 +213,7 @@ def index_view(request: HttpRequest) -> HttpResponse:
     context = {
         "selected_date": selected_date,
         "today_date": today,
+        "max_booking_date": max_booking_date,
         "available_dates": all_dates,
         "sessions": sessions,
         "seats": seats,

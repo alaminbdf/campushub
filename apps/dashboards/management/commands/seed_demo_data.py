@@ -48,10 +48,10 @@ DEMO_USERS = [
 ]
 
 SESSIONS_TEMPLATE = [
-    (1, "Slot 1 (09:00-11:00)", time(9, 0), time(11, 0)),
-    (2, "Slot 2 (11:00-13:00)", time(11, 0), time(13, 0)),
-    (3, "Slot 3 (14:00-16:00)", time(14, 0), time(16, 0)),
-    (4, "Slot 4 (16:00-18:00)", time(16, 0), time(18, 0)),
+    (1, "Slot 1 (08:30 AM - 10:30 AM)", time(8, 30), time(10, 30)),
+    (2, "Slot 2 (10:30 AM - 12:30 PM)", time(10, 30), time(12, 30)),
+    (3, "Slot 3 (12:30 PM - 02:30 PM)", time(12, 30), time(14, 30)),
+    (4, "Slot 4 (02:30 PM - 04:30 PM)", time(14, 30), time(16, 30)),
 ]
 
 

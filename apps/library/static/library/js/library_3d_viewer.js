@@ -53,15 +53,26 @@ const ZONE_ANCHORS = [
   { text: "L (18)", x: 13.8, y: 1.5, z: -5.5, cls: "" },
 ];
 
-// Camera focus centers per zone slug
+// Camera focus centers per Seating Area slug
 const ZONE_CAMERA_FOCUS = {
-  "study-carrels-blue": { pos: [-5.0, 12.5, 16.5], target: [-5.0, 0.4, 7.5] },
-  "south-tables-a-d": { pos: [-4.5, 14.0, 13.5], target: [-4.5, 0.4, 3.2] },
-  "center-tables-e-g": { pos: [-4.5, 14.5, 10.5], target: [-4.5, 0.4, -0.6] },
-  "main-spine-table-h": { pos: [-2.7, 15.0, 7.5], target: [-2.7, 0.4, -4.0] },
-  "north-window-tables-i-j": { pos: [-3.5, 14.5, 3.5], target: [-3.5, 0.4, -8.0] },
-  "east-wing-tables-k-l": { pos: [12.3, 13.5, 6.5], target: [12.3, 0.4, -5.5] },
-  "pillar-magazine-desks": { pos: [-1.0, 16.5, 11.5], target: [-1.0, 0.5, -0.6] },
+  "table-a": { pos: [-13.1, 10.5, 11.5], target: [-13.1, 0.4, 3.25] },
+  "table-b": { pos: [-6.8, 10.5, 11.5], target: [-6.8, 0.4, 3.25] },
+  "table-c": { pos: [-0.5, 10.5, 11.5], target: [-0.5, 0.4, 3.25] },
+  "table-d": { pos: [4.9, 10.5, 11.5], target: [4.9, 0.4, 3.25] },
+  "table-e": { pos: [-14.8, 10.5, 7.5], target: [-14.8, 0.4, -0.6] },
+  "table-f": { pos: [-5.8, 10.5, 7.5], target: [-5.8, 0.4, -0.6] },
+  "table-g": { pos: [3.7, 10.5, 7.5], target: [3.7, 0.4, -0.6] },
+  "table-h": { pos: [-2.7, 14.5, 7.5], target: [-2.7, 0.4, -4.05] },
+  "table-i": { pos: [-9.9, 11.5, 1.5], target: [-9.9, 0.4, -8.05] },
+  "table-j": { pos: [0.8, 13.5, 2.5], target: [0.8, 0.4, -8.05] },
+  "table-k": { pos: [10.8, 11.5, 3.5], target: [10.8, 0.4, -5.5] },
+  "table-l": { pos: [13.8, 11.5, 3.5], target: [13.8, 0.4, -5.5] },
+  "carrel-1": { pos: [-12.7, 10.5, 15.5], target: [-12.7, 0.4, 7.55] },
+  "carrel-2": { pos: [-5.2, 10.5, 15.5], target: [-5.2, 0.4, 7.55] },
+  "carrel-3": { pos: [2.3, 10.5, 15.5], target: [2.3, 0.4, 7.55] },
+  "pillar-1": { pos: [-10.5, 10.5, 7.5], target: [-10.5, 0.5, -0.6] },
+  "pillar-2": { pos: [-1.0, 10.5, 7.5], target: [-1.0, 0.5, -0.6] },
+  "pillar-3": { pos: [8.4, 10.5, 7.5], target: [8.4, 0.5, -0.6] },
 };
 
 const PRESET_ISO = { pos: [0.0, 23.5, 22.5], target: [0.0, 0.2, 0.5] };
