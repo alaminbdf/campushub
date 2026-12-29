@@ -357,11 +357,16 @@ export function initLibrary3DViewer(config) {
   function refreshVisuals() {
     if (!modelReady) return;
     const state = config.getFilterState();
+    const selectedSet = new Set(
+      Array.isArray(state.selectedCodes) && state.selectedCodes.length
+        ? state.selectedCodes
+        : (state.selectedCode ? [state.selectedCode] : [])
+    );
     let selectedEntry = null;
 
     seatRegistry.forEach((entry, code) => {
       const baseStatus = config.getSeatStatus(entry.seat);
-      const isSelected = code === state.selectedCode;
+      const isSelected = selectedSet.has(code);
       const isHovered = code === hoveredCode;
       const effectiveStatus = isSelected ? "selected" : baseStatus;
 

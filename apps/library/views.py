@@ -423,14 +423,14 @@ def book_group_view(request: HttpRequest) -> HttpResponse:
                 int(sid)
                 for sid in request.POST.getlist(f"invitee_session_ids_{idx}")
                 if sid.isdigit()
-            ]
+            ] or list(creator_session_ids)
             invitee = User.objects.filter(
                 institutional_id__iexact=inst_id, role=OperationalRole.STUDENT, is_active=True
             ).first()
             if not invitee or invitee.id in seen_invitees or not seat_raw.isdigit() or not sess_ids:
                 messages.error(
                     request,
-                    "Every invitee row must specify a unique active student, a seat, and at least one session.",
+                    "Every invitee row must specify a unique active student and a seat selected from the 3D map.",
                 )
                 return redirect(f"/library/?date={op_date.isoformat()}")
             seen_invitees.add(invitee.id)

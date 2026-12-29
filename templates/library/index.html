@@ -961,22 +961,11 @@
         </select>
       </div>
 
-      <!-- Seat Dropdown -->
-      <div class="mb-2">
-        <label for="seatDropdown" class="sub-label mt-1 mb-1 d-block">Seat</label>
-        <select id="seatDropdown" class="form-select form-select-sm" onchange="onSeatDropdownChange(this.value)">
-          <option value="">-- Select a seat --</option>
-          {% for seat in seats %}
-          <option value="{{ seat.seat_code }}" data-zone="{{ seat.zone.name|slugify }}">{{ seat.seat_code }} — {{ seat.zone.name }}</option>
-          {% endfor %}
-        </select>
-      </div>
-
-      <!-- Compact Live Selected Seat Indicator -->
-      <div class="selected-seat-pill-card" id="selectedSeatCard">
+      <!-- Compact Live Selected Seat Indicator (Click any seat in 3D to select) -->
+      <div class="selected-seat-pill-card" id="selectedSeatCard" style="cursor:pointer;" onclick="setActiveSeatTarget('host')" title="Click then select your seat in the 3D view">
         <div class="min-w-0">
           <div class="fw-bold text-truncate" id="selectedSeatTitle">No seat selected</div>
-          <div class="text-muted text-truncate" style="font-size:0.7rem;" id="selectedSeatMeta">Click any seat in 3D or choose above</div>
+          <div class="text-muted text-truncate" style="font-size:0.7rem;" id="selectedSeatMeta">Click any seat in the 3D view</div>
         </div>
         <span class="seat-status-chip available d-none" id="selectedSeatBadge">AVAILABLE</span>
       </div>
@@ -1039,7 +1028,7 @@
         <input type="hidden" name="creator_seat_id" id="groupCreatorSeatId" value="">
         <input type="hidden" name="idempotency_key" value="{{ idempotency_token }}">
 
-        <label for="groupSession1" class="sub-label mt-1 mb-1 d-block">Your Session 1</label>
+        <label for="groupSession1" class="sub-label mt-1 mb-1 d-block">Group Session 1 (Same for All)</label>
         <select class="form-select form-select-sm mb-2 creator-session-dropdown" name="creator_session_ids" id="groupSession1" onchange="onSessionDropdownChange()" required>
           <option value="">Choose session...</option>
           {% for session in sessions %}
@@ -1047,7 +1036,7 @@
           {% endfor %}
         </select>
 
-        <label for="groupSession2" class="sub-label mt-1 mb-1 d-block">Your Session 2 (Optional)</label>
+        <label for="groupSession2" class="sub-label mt-1 mb-1 d-block">Group Session 2 (Optional · Same for All)</label>
         <select class="form-select form-select-sm mb-2 creator-session-dropdown" name="creator_session_ids" id="groupSession2" onchange="onSessionDropdownChange()">
           <option value="">None (1 session only)</option>
           {% for session in sessions %}
@@ -1056,42 +1045,16 @@
         </select>
 
         <div class="d-flex justify-content-between align-items-center mt-2 mb-1">
-          <span class="sub-label m-0">Invitees</span>
-          <span class="invitee-quota-pill" id="inviteeQuotaBadge">1 / 3 · 2/4 Seats</span>
+          <span class="sub-label m-0">Click 2–4 Seats in 3D</span>
+          <span class="invitee-quota-pill" id="inviteeQuotaBadge">0 / 4 Seats</span>
+        </div>
+        <div class="small text-muted mb-2" id="group3dHint" style="font-size:0.72rem;">
+          Click seats directly in 3D: 1st = Your seat, next 1–3 = Invitees (click again to unselect). All share the same sessions.
         </div>
 
-        <div id="inviteeRowsContainer">
-          <div class="invitee-row-card" data-row-idx="0">
-            <input type="hidden" name="invitee_row_indices" value="0">
-            <div class="d-flex justify-content-between align-items-center mb-1">
-              <strong class="small invitee-card-title"><i class="bi bi-person-check text-primary me-1"></i>Invitee #1</strong>
-            </div>
-            <select class="form-select form-select-sm mb-1" name="invitee_inst_id_0" required>
-              <option value="">Select student...</option>
-              {% for student in other_students %}
-              <option value="{{ student.institutional_id }}">{{ student.institutional_id }} — {{ student.first_name|default:student.username }}</option>
-              {% endfor %}
-            </select>
-            <select class="form-select form-select-sm mb-1" name="invitee_seat_id_0" required>
-              {% for seat in seats %}
-              <option value="{{ seat.id }}">{{ seat.seat_code }} — {{ seat.zone.name }}</option>
-              {% endfor %}
-            </select>
-            <select class="form-select form-select-sm" name="invitee_session_ids_0" required>
-              <option value="">Select session...</option>
-              {% for session in sessions %}
-              <option value="{{ session.id }}">{{ session.label }}</option>
-              {% endfor %}
-            </select>
-          </div>
-        </div>
+        <div id="inviteeRowsContainer"></div>
 
-        <button type="button" class="btn-add-invitee" id="addInviteeBtn" onclick="addInviteeRow()">
-          <i class="bi bi-person-plus-fill"></i>
-          <span id="addInviteeBtnText">Add Invitee (2 left)</span>
-        </button>
-
-        <button type="submit" class="btn-gradient-pass mt-2" id="confirmGroupPassBtn">Send Group Invites</button>
+        <button type="submit" class="btn-gradient-pass mt-2" id="confirmGroupPassBtn" disabled>Select 2–4 Seats in 3D</button>
       </form>
       {% else %}
       <div class="alert alert-light border small mt-2 mb-0">
@@ -1213,29 +1176,19 @@
 
 {% if user.role == 'STUDENT' %}
 <template id="inviteeRowTemplate">
-  <div class="invitee-row-card" data-row-idx="__IDX__">
+  <div class="invitee-row-card" data-row-idx="__IDX__" data-seat-code="__SEAT_CODE__">
     <input type="hidden" name="invitee_row_indices" value="__IDX__">
+    <input type="hidden" name="invitee_seat_id___IDX__" class="invitee-seat-id-input" value="__SEAT_ID__">
     <div class="d-flex justify-content-between align-items-center mb-1">
-      <strong class="small invitee-card-title"><i class="bi bi-person-check text-primary me-1"></i>Invitee #__NUM__</strong>
-      <button type="button" class="btn-remove-invitee" onclick="removeInviteeRow(this)">
-        <i class="bi bi-trash3"></i><span>Remove</span>
+      <strong class="small invitee-card-title"><i class="bi bi-person-check text-primary me-1"></i>Invitee #__NUM__ · <span class="badge bg-info-subtle text-info-emphasis">__SEAT_CODE__</span></strong>
+      <button type="button" class="btn-remove-invitee" onclick="removeGroupSeatByCode('__SEAT_CODE__')">
+        <i class="bi bi-x-lg"></i><span>Remove</span>
       </button>
     </div>
-    <select class="form-select form-select-sm mb-1" name="invitee_inst_id___IDX__" required>
+    <select class="form-select form-select-sm" name="invitee_inst_id___IDX__" required>
       <option value="">Select student...</option>
       {% for student in other_students %}
       <option value="{{ student.institutional_id }}">{{ student.institutional_id }} — {{ student.first_name|default:student.username }}</option>
-      {% endfor %}
-    </select>
-    <select class="form-select form-select-sm mb-1" name="invitee_seat_id___IDX__" required>
-      {% for seat in seats %}
-      <option value="{{ seat.id }}">{{ seat.seat_code }} — {{ seat.zone.name }}</option>
-      {% endfor %}
-    </select>
-    <select class="form-select form-select-sm" name="invitee_session_ids___IDX__" required>
-      <option value="">Select session...</option>
-      {% for session in sessions %}
-      <option value="{{ session.id }}">{{ session.label }}</option>
       {% endfor %}
     </select>
   </div>
@@ -1352,7 +1305,124 @@
     }
   }
 
+  let groupSelectedCodes = [];
+  const MAX_GROUP_SEATS = 4;
+
+  function isGroupModeActive() {
+    const groupForm = document.getElementById("groupReserveForm");
+    return Boolean(groupForm && !groupForm.classList.contains("d-none"));
+  }
+
+  function setActiveSeatTarget() {
+    const hostCard = document.getElementById("selectedSeatCard");
+    if (hostCard) hostCard.style.borderColor = "#2563eb";
+  }
+
+  function removeGroupSeatByCode(code) {
+    groupSelectedCodes = groupSelectedCodes.filter(c => c !== code);
+    syncGroupSeatsFrom3D();
+  }
+
+  function syncGroupSeatsFrom3D() {
+    const container = document.getElementById("inviteeRowsContainer");
+    const badge = document.getElementById("inviteeQuotaBadge");
+    const submitBtn = document.getElementById("confirmGroupPassBtn");
+    const grpSeatInput = document.getElementById("groupCreatorSeatId");
+    const tpl = document.getElementById("inviteeRowTemplate");
+
+    // Preserve currently chosen student IDs per seat code
+    const prevStudentBySeat = {};
+    if (container) {
+      container.querySelectorAll(".invitee-row-card").forEach(card => {
+        const sCode = card.getAttribute("data-seat-code");
+        const sel = card.querySelector('select[name^="invitee_inst_id_"]');
+        if (sCode && sel && sel.value) {
+          prevStudentBySeat[sCode] = sel.value;
+        }
+      });
+    }
+
+    // Index 0 = Host seat
+    const hostCode = groupSelectedCodes[0] || "";
+    const hostSeat = hostCode ? SEATS_3D.find(s => s.code === hostCode) : null;
+    currentSelectedCode = hostCode;
+    if (grpSeatInput) grpSeatInput.value = hostSeat ? hostSeat.id : "";
+
+    // Indices 1..3 = Invitees #1..#3
+    if (container && tpl) {
+      container.innerHTML = "";
+      groupSelectedCodes.slice(1).forEach((sCode, i) => {
+        const seatObj = SEATS_3D.find(s => s.code === sCode);
+        if (!seatObj) return;
+        const html = tpl.innerHTML
+          .replaceAll("__IDX__", String(i))
+          .replaceAll("__NUM__", String(i + 1))
+          .replaceAll("__SEAT_CODE__", seatObj.code)
+          .replaceAll("__SEAT_ID__", String(seatObj.id));
+        const wrapper = document.createElement("div");
+        wrapper.innerHTML = html.trim();
+        const card = wrapper.firstElementChild;
+        const sel = card.querySelector('select[name^="invitee_inst_id_"]');
+        if (sel && prevStudentBySeat[seatObj.code]) {
+          sel.value = prevStudentBySeat[seatObj.code];
+        }
+        container.appendChild(card);
+      });
+    }
+
+    const total = groupSelectedCodes.length;
+    if (badge) badge.textContent = `${total} / ${MAX_GROUP_SEATS} Seats`;
+    if (submitBtn) {
+      submitBtn.disabled = total < 2;
+      submitBtn.textContent = total >= 2
+        ? `Send Group Invites (${total} Seats)`
+        : "Select 2–4 Seats in 3D";
+    }
+
+    renderSeatsAndCallout();
+
+    // Reflect group summary on the selected seat card
+    if (isGroupModeActive()) {
+      const titleEl = document.getElementById("selectedSeatTitle");
+      const metaEl = document.getElementById("selectedSeatMeta");
+      if (hostSeat && titleEl && metaEl) {
+        titleEl.textContent = `Host: ${hostSeat.code} · ${hostSeat.zoneName}`;
+        metaEl.textContent = total > 1
+          ? `${total} of ${MAX_GROUP_SEATS} group seats selected (same schedule)`
+          : "Click 1–3 more seats in 3D for invitees";
+      }
+    }
+  }
+
   function chooseSeat(code, focusIn3D = false) {
+    const seatObj = SEATS_3D.find(s => s.code === code);
+    if (!seatObj) return;
+
+    if (isGroupModeActive()) {
+      if (groupSelectedCodes.includes(code)) {
+        groupSelectedCodes = groupSelectedCodes.filter(c => c !== code);
+        syncGroupSeatsFrom3D();
+        return;
+      }
+      const dispStatus = getSeatDisplayStatus(seatObj);
+      if (dispStatus !== "available") {
+        alert(`Seat ${code} is not available for this session.`);
+        return;
+      }
+      if (isStudyCarrelSeat(seatObj)) {
+        alert("Study Carrel seats are for individual quiet study only and cannot be used in Group bookings.");
+        return;
+      }
+      if (groupSelectedCodes.length >= MAX_GROUP_SEATS) {
+        alert("Maximum 4 seats allowed in a group booking (1 host + 3 invitees).");
+        return;
+      }
+      groupSelectedCodes.push(code);
+      syncGroupSeatsFrom3D();
+      if (focusIn3D && viewer3D) viewer3D.focusSeat(code);
+      return;
+    }
+
     currentSelectedCode = code;
     renderSeatsAndCallout();
     if (focusIn3D && viewer3D) viewer3D.focusSeat(code);
@@ -1468,7 +1538,17 @@
     indivForm.classList.toggle("d-none", isGroup);
     groupForm.classList.toggle("d-none", !isGroup);
     syncCarrelRestrictionsForMode(isGroup);
-    renderSeatsAndCallout();
+    if (isGroup) {
+      if (groupSelectedCodes.length === 0 && currentSelectedCode) {
+        const curSeat = SEATS_3D.find(s => s.code === currentSelectedCode);
+        if (curSeat && !isStudyCarrelSeat(curSeat) && getSeatDisplayStatus(curSeat) === "available") {
+          groupSelectedCodes = [currentSelectedCode];
+        }
+      }
+      syncGroupSeatsFrom3D();
+    } else {
+      renderSeatsAndCallout();
+    }
   }
 
   function pickTimelineSlot(el, sessionId, slotLabel) {
@@ -1569,7 +1649,8 @@
       getFilterState: () => ({
         zone: currentZone,
         statusFilter: currentStatusFilter,
-        selectedCode: currentSelectedCode
+        selectedCode: currentSelectedCode,
+        selectedCodes: isGroupModeActive() ? groupSelectedCodes : (currentSelectedCode ? [currentSelectedCode] : [])
       }),
       onSelectSeat: (code) => chooseSeat(code, false)
     });
