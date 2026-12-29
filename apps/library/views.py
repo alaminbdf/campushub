@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date, time, timedelta
 import re
 import uuid
 from django.contrib import messages
@@ -40,6 +40,31 @@ from apps.library.services import (
 )
 
 
+DEFAULT_DAILY_SESSIONS = [
+    (1, "Slot 1 (08:30 AM - 10:30 AM)", time(8, 30), time(10, 30)),
+    (2, "Slot 2 (10:30 AM - 12:30 PM)", time(10, 30), time(12, 30)),
+    (3, "Slot 3 (12:30 PM - 02:30 PM)", time(12, 30), time(14, 30)),
+    (4, "Slot 4 (02:30 PM - 04:30 PM)", time(14, 30), time(16, 30)),
+]
+
+
+def _ensure_sessions_for_date(target_date: date) -> list[LibrarySession]:
+    sessions = list(
+        LibrarySession.objects.filter(session_date=target_date).order_by("slot_order")
+    )
+    if not sessions:
+        for slot_order, label, start_t, end_t in DEFAULT_DAILY_SESSIONS:
+            LibrarySession.objects.get_or_create(
+                session_date=target_date,
+                slot_order=slot_order,
+                defaults={"label": label, "start_time": start_t, "end_time": end_t},
+            )
+        sessions = list(
+            LibrarySession.objects.filter(session_date=target_date).order_by("slot_order")
+        )
+    return sessions
+
+
 def _zone_slug(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
 
@@ -67,9 +92,7 @@ def index_view(request: HttpRequest) -> HttpResponse:
         elif selected_date > max_booking_date:
             selected_date = max_booking_date
 
-    sessions = list(
-        LibrarySession.objects.filter(session_date=selected_date).order_by("slot_order")
-    )
+    sessions = _ensure_sessions_for_date(selected_date)
     seats = list(
         LibrarySeat.objects.select_related("zone")
         .filter(is_active=True)
@@ -299,9 +322,7 @@ def operations_view(request: HttpRequest) -> HttpResponse:
     except ValueError:
         selected_date = today
 
-    sessions = list(
-        LibrarySession.objects.filter(session_date=selected_date).order_by("slot_order")
-    )
+    sessions = _ensure_sessions_for_date(selected_date)
     seats = list(
         LibrarySeat.objects.select_related("zone")
         .filter(is_active=True)

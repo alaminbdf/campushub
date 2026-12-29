@@ -682,9 +682,13 @@
   }
 
   .seg-btn.active {
-    background: #ffffff;
-    color: #0f172a;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    background: #0d9488;
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(13, 148, 136, 0.25);
+  }
+  #modeGroupBtn.active {
+    background: #4f46e5;
+    box-shadow: 0 3px 10px rgba(79, 70, 229, 0.25);
   }
 
   .btn-gradient-pass {
@@ -1185,12 +1189,14 @@
         <i class="bi bi-x-lg"></i><span>Remove</span>
       </button>
     </div>
-    <select class="form-select form-select-sm" name="invitee_inst_id___IDX__" required>
-      <option value="">Select student...</option>
-      {% for student in other_students %}
-      <option value="{{ student.institutional_id }}">{{ student.institutional_id }} — {{ student.first_name|default:student.username }}</option>
-      {% endfor %}
-    </select>
+    <input
+      type="text"
+      class="form-control form-control-sm"
+      name="invitee_inst_id___IDX__"
+      placeholder="Enter Student ID (e.g., STU-2026-002)"
+      autocomplete="off"
+      required
+    >
   </div>
 </template>
 {% endif %}
